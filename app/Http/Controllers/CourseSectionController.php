@@ -46,6 +46,7 @@ class CourseSectionController extends Controller
                                 'cu.section_id',
                                 'sec.name as section_name',
                                 DB::raw('GROUP_CONCAT(DISTINCT CONCAT(u.fname, " ", u.lname) SEPARATOR ",") AS teacher_names'),
+                                DB::raw('GROUP_CONCAT(DISTINCT u.email SEPARATOR ",") AS teacher_emails'),
                                 DB::raw('GROUP_CONCAT(DISTINCT CONCAT(up.name, " (", up.code, ")") SEPARATOR ",") as university_program_names')
                               )
                               ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {

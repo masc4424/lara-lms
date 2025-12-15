@@ -25,6 +25,7 @@ $hide_columns = implode(',',$hideColumns);
           <th>{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Program') }} Tagging</th>
           <th>{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Teachers') }}</th>
+          <th>{{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Email') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

@@ -18,6 +18,7 @@ window.onload = (function () {
         {data: 'section_name', name: 'section_name', width: '20%'},
         {data: 'university_program_names', name: 'university_program_names', width: '30%'},
         {data: 'teacher_names', name: 'teacher_names', width: '30%'},
+        {data: 'teacher_emails', name: 'teacher_emails', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -37,6 +38,22 @@ window.onload = (function () {
                   'data-bs-content="' + content + '" data-bs-original-title="Assigned Teachers"> +' + (uarray.length - 1) + ' more</a>'
                 : data;
 
+            } else {
+              return data;
+            }
+          }
+        },
+        {
+          targets: 3,
+          render: function ( data, type, row ) {
+            if(data) {
+              var emailArray = data.split(',');
+              const content = emailArray.map((email, index) => (index + 1) + '. ' + email).join('<hr>');
+              return emailArray.length > 1 
+                ? emailArray[0] + 
+                  '<a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" ' +
+                  'data-bs-content="' + content + '" data-bs-original-title="Teacher Emails"> +' + (emailArray.length - 1) + ' more</a>'
+                : data;
             } else {
               return data;
             }

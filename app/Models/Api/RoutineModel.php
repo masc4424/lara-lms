@@ -185,18 +185,18 @@ class RoutineModel extends Model
                         $join->where('cu.user_id','=', $user_id);
                       })
                       ->join('adm_mst_program as program','program.program_id','courses.program_id')
-                      ->join('adm_mst_program as ps','ps.program_id','courses.program_id')
+                      //->join('adm_mst_program as ps','ps.program_id','courses.program_id')
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_mst_section as section', function($join) { // Updated (AMIT)
                         $join->on('section.section_id','rhs.section_id');
                         //$join->on('cu.section_id', 'rhs.section_id');
                       })
-                      ->leftJoin('adm_trn_course_section_unprogram as csup', function($join) { // Updated (AMIT)
-                        $join->on('csup.term_id','courses.term_id');
-                        $join->on('csup.course_id', 'cu.course_id');
-                        $join->on('csup.section_id', 'rhs.section_id');
-                      })
-                      ->leftJoin('adm_mst_university_program as up2','up2.university_program_id','csup.university_program_id')
+                      // ->leftJoin('adm_trn_course_section_unprogram as csup', function($join) { // Updated (AMIT)
+                      //   $join->on('csup.term_id','courses.term_id');
+                      //   $join->on('csup.course_id', 'cu.course_id');
+                      //   $join->on('csup.section_id', 'rhs.section_id');
+                      // })
+                      // ->leftJoin('adm_mst_university_program as up2','up2.university_program_id','csup.university_program_id')
                       ->leftJoin('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_id','routine.routine_id')
                       ->leftJoin('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','rlps.teacher_lesson_plan_course_session_id')
                       ->leftJoin('adm_tran_lesson_plan as lp','lp.lesson_plan_id','tlpcs.lesson_plan_id')
@@ -255,8 +255,7 @@ class RoutineModel extends Model
                         END AS class_status,
                         IF(sa.student_attendence_id,'true','false') as present,
                         up.university_program_id as programId,
-                        if(up2.name IS NULL, up.name, up2.name) as programName,
-                        
+                        up.name as programName,
                         courses.id as courseId,
                         courses.title as courseName,
                         GROUP_CONCAT(DISTINCT section.section_id ORDER BY section.section_id SEPARATOR ',') as sectionId,

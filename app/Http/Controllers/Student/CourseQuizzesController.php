@@ -71,7 +71,7 @@ class CourseQuizzesController extends Controller
         'cc.media_title',
         'cc.media_content',
 
-        DB::raw("
+        /*DB::raw("
             CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
 		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
 				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN elps.start_time AND DATE_ADD(elps.start_time,INTERVAL e.grace_time MINUTE)) THEN 'yet_to_start' 
@@ -80,7 +80,52 @@ class CourseQuizzesController extends Controller
 				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND elps.end_time < '".$current_datetime."') THEN 'expired' 
 				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL e.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
 		END AS exam_scheduled_status
-        ")
+        ")*/
+      
+      DB::raw("CASE
+
+        /* 1. COMPLETED — if ANY attempt finished */
+        WHEN MAX(asgn_exm.end_at) IS NOT NULL
+            THEN 'completed'
+
+        /* 2. RESUME */
+        WHEN (
+            MAX(asgn_exm.start_time) IS NOT NULL
+            AND MAX(asgn_exm.end_at) IS NULL
+            AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time
+        ) THEN 'resume_exam'
+
+        /* 3. YET TO START */
+        WHEN (
+            MAX(asgn_exm.start_time) IS NULL
+            AND MAX(asgn_exm.end_at) IS NULL
+            AND e.grace_time IS NULL
+            AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time
+        ) THEN 'yet_to_start'
+
+        /* 4. UPCOMING */
+        WHEN elps.start_time > '".$current_datetime."'
+            THEN 'upcoming'
+
+        /* 5. EXPIRED (NO GRACE) */
+        WHEN (
+            MAX(asgn_exm.start_time) IS NULL
+            AND e.grace_time IS NULL
+            AND elps.end_time < '".$current_datetime."'
+        ) THEN 'expired'
+
+        /* 6. EXPIRED (WITH GRACE) */
+        WHEN (
+            MAX(asgn_exm.start_time) IS NULL
+            AND e.grace_time IS NOT NULL
+            AND DATE_ADD(elps.start_time, INTERVAL e.grace_time MINUTE)
+                < '".$current_datetime."'
+        ) THEN 'expired'
+
+    END AS exam_scheduled_status")
+
+
+
     )
     ->groupBy('e.examination_id')
     ->get();    
