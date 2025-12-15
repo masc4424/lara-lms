@@ -129,7 +129,7 @@ class RoutineModel extends Model
                       'lp.lesson_plan_id',
                       'lp.module_title as lesson_plan_title',
                       'rlps.partial_status as lesson_plan_status',
-                      DB::raw("IF(r.class_joining_link, r.class_joining_link, '') AS join_link"),
+                      DB::raw("IFNULL(r.class_joining_link, '') AS join_link"),
                       DB::raw("'' AS record_link"),
                       'r.teacher_name',
                       'r.teacher_image',
