@@ -269,7 +269,7 @@ class RoutineModel extends Model
                         lp.lesson_plan_id,
                         lp.module_title as lesson_plan_title,
                         rlps.partial_status as lesson_plan_status,
-                        IF(routine.class_joining_link,routine.class_joining_link,'') as join_link, 
+                        IFNULL(r.class_joining_link, '') AS join_link, 
                         '' as record_link,
                         concat(u.fname,' ',u.lname) as teacher_name,
                         user_img as teacher_image
