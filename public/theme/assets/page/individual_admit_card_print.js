@@ -51,6 +51,7 @@ window.onload = (function () {
       full_name : $('#full_name').val(),
       registration_no : $('#registration_no').val(),
       admit_card_number : $('#admit_card_number').val(),
+      program_id : $('#program_id').val(),
     
       datatable:true
     };

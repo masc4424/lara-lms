@@ -373,6 +373,16 @@ Route::prefix('question')->group(function (){
                     Route::prefix('global-settings')->group(function (){
                         Route::any('/', 'ClientGlobalSettingsController@create')->name('global-settings.create');
                     });
+                    Route::prefix('time-table-template')->group(function (){
+                        Route::any('/', 'TimeTableTemplateController@index')->name('time_table_template.index');
+                        Route::any('/create', 'TimeTableTemplateController@create')->name('time_table_template.create');
+                        Route::any('/edit/{id}', 'TimeTableTemplateController@edit')->name('time_table_template.edit');
+                        Route::any('/update/{id}', 'TimeTableTemplateController@update')->name('time_table_template.update');    
+                        Route::any('/slot-create', 'TimeTableTemplateController@slotCreate')->name('time_table_template.slot_create');
+                        Route::any('/change-status','TimeTableTemplateController@change_status')->name('time_table_template.change_status');
+                        Route::post('/delete/{id}','TimeTableTemplateController@delete')->name('time_table_template.delete');
+
+                    });
                 });
 
                 /*==== Account Management ===*/
@@ -1231,6 +1241,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/add-scrutinizer/{top_sheet_details_id}','TopsheetController@add_scrutinizer')->name('top_sheet.add_scrutinizer');
                     Route::any('/add-head-examiner/{top_sheet_details_id}','TopsheetController@add_head_examiner')->name('top_sheet.add_head_examiner');
                     Route::any('/foil-download/{top_sheet_details_id}', 'TopsheetController@foil_download')->name('top_sheet.foil_download');
+                    Route::get('/top-sheet/get-detail', 'TopsheetController@getTopSheetDetail')->name('top_sheet.get_detail');
                 });
 
                 Route::prefix('schedule-exam-setup')->group(function (){
@@ -1661,6 +1672,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/', 'RoutineController@index')->name('routine.index');
                     Route::any('/fetch-events', 'RoutineController@fetch_events')->name('routine.fetch_events');
                     Route::any('/create', 'RoutineController@create')->name('routine.create');
+                    Route::any('/add-repetition-row', 'RoutineController@addRepetitionRow')->name('routine.addRepetitionRow');
                     Route::post('/delete','RoutineController@deleteRoutine')->name('routine.delete');
                     Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
                     Route::any('/route_schedule/modify-delete/{id}','RoutineController@routeScheduleModifyDelete')->name('routine.routeScheduleModifyDelete');
@@ -1673,6 +1685,14 @@ Route::prefix('question')->group(function (){
                     Route::any('/attandance/{routine_id}','RoutineAttandanceController@attandance')->name('routine.attandance');
 
                     Route::any('/attandance_clear/{routine_id}','RoutineAttandanceController@attandance_clear')->name('routine.attandance_clear');
+                });
+
+                Route::prefix('time-table')->group(function (){
+                    Route::any('/', 'TimeTableController@index')->name('timetable.index');
+                    Route::any('/fetch-events', 'TimeTableController@fetchTimeTable')->name('timetable.fetch_events');
+                    Route::any('/create', 'TimeTableController@create')->name('timetable.create');
+                    Route::any('/get-template-details', 'TimeTableController@getTemplateDetails')->name('timetable.getTemplateDetails');
+                    Route::any('/check-existing-mapping', 'TimeTableController@checkExistingMapping')->name('ajax.checkExistingMapping');
                 });
 
 
@@ -2107,6 +2127,12 @@ Route::prefix('question')->group(function (){
                     Route::any('/bulkEdit_student_profile_image/{id}', 'BulkImportContoller@bulkEdit_student_profile_image')->name('bulkimport.bulkEdit_student_profile_image');
                     Route::post('/student_profile_image_delete/{bulk_import_details_id}', 'BulkImportContoller@student_profile_image_delete')->name('bulkimport.student_profile_image_delete');
 
+                    /* Student Signature Start*/
+                    Route::any('/signature_upload/{slug?}','BulkImportContoller@studentSignatureUpload')->name('bulkimport.studentSignatureUpload');
+                    Route::any('/bulkEdit_student_signature/{id}', 'BulkImportContoller@bulkEdit_student_signature_data')->name('bulkimport.bulkEdit_student_signature_data');
+                    Route::post('/student_signature_delete/{bulk_import_details_id}', 'BulkImportContoller@student_signature_data_delete')->name('bulkimport.student_signature_data_delete');
+                    /* Student Signature End*/
+
                     Route::any('/bulkEditstudent_class_attendance/{id}', 'BulkImportContoller@bulkEditstudent_class_attendance')->name('bulkimport.bulkEditstudent_class_attendance');
                     Route::any('/bulkEdit_exam_routine/{id}', 'BulkImportContoller@bulkEdit_exam_routine')->name('bulkimport.bulkEdit_exam_routine');
                     Route::any('/bulkEdit_seat_matrix/{id}', 'BulkImportContoller@bulkEdit_seat_matrix')->name('bulkimport.bulkEdit_seat_matrix');
@@ -2196,6 +2222,7 @@ Route::prefix('question')->group(function (){
                 Route::any('/template','CourseContainExamSetupController@template')->name('course_contain_exam_setup.template');
                 
                 Route::any('/edit/{id}/{cid?}/{lid?}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
+                Route::any('/schedule/{id}/{cid?}/{lid?}','CourseContainExamSetupController@scheduleQuizAssignment')->name('course_contain_exam_setup.scheduleQuizAssignment');
 
                 Route::any('/edit-assignment/{id}/{cid?}/{lid?}','CourseContainExamSetupController@assignmentEdit')->name('course_contain_exam_setup.assignmentEdit');
                 
@@ -2894,3 +2921,4 @@ Route::prefix('term-calendar')->group(function (){
 
     
 });
+Route::any('institute-lead','InstituteLeadController@index')->name('institute-lead.index');

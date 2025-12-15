@@ -15,6 +15,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
 @endsection
 @section('body')
 @php
@@ -38,7 +39,7 @@
 </div>
 <div class="row">
   <div class="col-12">
-    <form id="validation-form" class="g-3" method="post">
+    <form id="validation-form" class="g-3" method="post" data-action="{{ route('routine.create') }}">
       {{ csrf_field() }}
       <div class="card">
         <div class="card-body">
@@ -123,7 +124,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" 
+                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-identifier="class" data-next-id="faculty" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" 
                 
                 data-success-next-id="group_id" data-success-next-url="{{route('ajax.get_group_bysections')}}" 
                 
@@ -152,7 +153,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
-                <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
+                <select id="instructor_id" name="instructor_id" class="form-select select2 faculty" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
                   <option value="">{{ __('adminstaticword.Teacher') }}</option>
                 </select>
               </div>
@@ -194,7 +195,7 @@
             <div class="col-md-2">
               <label class="align-items-md-center switch">
                 <input type="checkbox" class="switch-input" name="isRepetition" id="isRepetition" value="1" {{(old('isRepetition') == '1') ? 'checked' : ''}}>
-                <span class="switch-label px-0">Repetitions</span>
+                <span class="switch-label px-0">Repetition</span>
                 <span class="switch-toggle-slider mx-1">
                   <span class="switch-on"></span>
                   <span class="switch-off"></span>
@@ -202,29 +203,9 @@
               </label>
             </div>
           </div>
-          <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
-            @foreach($weekdays as $key => $weekday)
-            <div class="col-md mb-md-0">
-              <div class="form-check custom-option custom-option-icon mb-2">
-                <label class="form-check-label custom-option-content" for="customCheckboxIcon{{$key}}">
-                  <span class="custom-option-body">
-                    <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
-                  </span>
-                  <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}"  
-                  @if(empty(old($weekday)))
-                    ""
-                  @elseif(!empty(old($weekday)) && old($weekday) == 'y')
-                    checked = "checked"
-                  @endif
-                  >
-                </label>
-              </div>
-            </div>
-            @endforeach
-          </div>
-          <div class="row">
-            <div class="col-md-6 mb-2">
-              <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
+          <div class="row mb-2">
+            <div class="col-md-4 mb-2">
+              <label for="start_date" class="form-label">Starts From <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="input-group {{($back_log_routine_enabled_data->back_log_routine_enabled == 'n') ? 'datepicker-disable-past' : 'datepicker'}}  has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
                   <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="{{ old('start_date') }}" autocomplete="off" data-input>
@@ -232,8 +213,8 @@
                 </div>
               </div>
             </div>
-            <div class="col-md-6 mb-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
-              <label for="end_date" class="form-label">End Date <span class="text-danger">*</span></label>
+            <div class="col-md-4 mb-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
+              <label for="end_date" class="form-label">Ends On <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="input-group {{($back_log_routine_enabled_data->back_log_routine_enabled == 'n') ? 'datepicker-disable-past' : 'datepicker'}} end-datepicker" id="datepickerEnd">
                   <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{ old('end_date') }}" autocomplete="off" data-input required>
@@ -241,19 +222,13 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="row">
-            <div class="col-md mb-md-0">
+            <div class="col-md-4 mb-md-0 non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}} form-group">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
-              <div class="form-group mb-2">
-                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
-              </div>
+              <input type="text" id="begin_at" name="begin_at" class="form-control timepicker-24" placeholder="00:00 hrs" value="{{ old('begin_at') }}">              
             </div>
-            <div class="col-md mb-md-0">
+            <div class="col-md-4 mb-md-0 form-group">
               <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
-              <div class="form-group mb-2">
-                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="60" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
-              </div>
+              <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
             </div>
           </div>
           <div class="row custom-platform {{(old('online_platform') != '3' || old('class_mode') == 'off') ? 'd-none' : ''}}">
@@ -266,7 +241,7 @@
           </div>
           <div class="row">
             <div class="col-md mb-md-0 mt-2 mb-3 offline-fields {{(old('class_mode') == 'on') ? 'd-none' : ''}}">
-                <label class="form-label" for="location">{{ __('adminstaticword.Location') }}<span class="text-danger">*</span></label>
+                <label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
                 <select id="location" name="location" class="form-select select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Location') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($venues as $val)
@@ -281,6 +256,52 @@
           </div>
         </div>
       </div>
+      <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}" id="repetition-container">
+        <div class="row repetition-item mb-3" data-key="0">
+          <div class="card mt-2">
+            <div class="card-body">
+              <div class="row mb-2">
+                <div class="col-md-12">
+                  <label for="" class="form-label">Start Time <span class="text-danger">*</span></label>
+                  <div class="form-group mb-2">
+                    <input type="text" 
+                          name="repetition_start_time[]" 
+                          class="form-control timepicker-24" 
+                          placeholder="00:00 hrs" 
+                          value="{{old('repetition_start_time.0')}}">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                @foreach($weekdays as $key => $weekday)
+                <div class="col-md mb-md-0">
+                  <div class="form-check custom-option custom-option-icon mb-2">
+                    <label class="form-check-label custom-option-content" for="customCheckboxIcon_0_{{$key}}">
+                      <span class="custom-option-body">
+                        <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
+                      </span>
+                      <input class="form-check-input repetition_week" 
+                            type="checkbox" 
+                            name="repetition_0_{{$weekday}}" 
+                            value="y" 
+                            id="customCheckboxIcon_0_{{$key}}"
+                            {{old('repetition_0_'.$weekday) == 'y' ? 'checked' : ''}}>
+                    </label>
+                  </div>
+                </div>
+                @endforeach
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
+        <button type="button" class="btn btn-sm text-primary" id="add-repetition-row">
+          <i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.More') }}
+        </button>
+      </div>
+
       <div class="col-12">
         @if(permissionCheck(['route_schedule.form']))
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit" name="create_routine" value="save">
@@ -300,16 +321,19 @@
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script>
 var page = "{{ $parent_title }}",
-    ajaxUrl = "{{ $route_list }}";
+    ajaxUrl = "{{ $route_list }}"
+    redirectUrl = 
 $( document ).ready(function() {
     if ($("#term_id").val()) {
         $("#term_id").trigger("change");
     }
 });
+  var incidentRow = "{{ route('routine.addRepetitionRow') }}";
 </script>
 <script src='{{asset(theme."assets/page/routine.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

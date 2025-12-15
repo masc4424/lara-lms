@@ -614,7 +614,7 @@ class AnswerSheetUploadAdminController extends Controller
         ];
     
         if (!empty($consolidated_answer_sheet->all_question_one_file_upload)) {
-            if (ImageHelper::file_exists_check('student_ans_files/'.$consolidated_answer_sheet->all_question_one_file_upload)) {
+            if (ImageHelper::file_get_path('student_ans_files/'.$consolidated_answer_sheet->all_question_one_file_upload)) {
                 $filePath = $consolidated_answer_sheet->all_question_one_file_upload;
                 $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                 

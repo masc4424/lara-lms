@@ -53,58 +53,6 @@ window.onload = (function () {
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 500);
 
-  $('.update-detail-btn').on('click', function () {
-    let top_sheet_details_id = $(this).data('id');
-    let $section = $(this).closest('.update-section');
-    
-    let data = {
-      top_sheet_details_id: top_sheet_details_id
-    };
-
-    if ($section.find('input[name="evaluator_recept_date"]').length > 0) {
-      data.section = 'evaluation';
-      data.evaluator_recept_date = $section.find('input[name="evaluator_recept_date"]').val();
-      data.evaluator_submition_date = $section.find('input[name="evaluator_submition_date"]').val();
-      data.evaluator_reback_date = $section.find('input[name="evaluator_reback_date"]').val();
-      data.evaluation_status = $section.find('select[name="evaluation_status"]').val();
-    } 
-    else if ($section.find('input[name="scrutinizer_recept_date"]').length > 0) {
-      data.section = 'scrutiny';
-      data.scrutinizer_recept_date = $section.find('input[name="scrutinizer_recept_date"]').val();
-      data.scrutinizer_submition_date = $section.find('input[name="scrutinizer_submition_date"]').val();
-      data.scrutinizer_reback_date = $section.find('input[name="scrutinizer_reback_date"]').val();
-      data.scrutinizer_status = $section.find('select[name="scrutinizer_status"]').val();
-    } 
-    else if ($section.find('input[name="head_examiner_recept_date"]').length > 0) {
-      data.section = 'head_examiner';
-      data.head_examiner_recept_date = $section.find('input[name="head_examiner_recept_date"]').val();
-      data.head_examiner_submition_date = $section.find('input[name="head_examiner_submition_date"]').val();
-      data.head_examiner_reback_date = $section.find('input[name="head_examiner_reback_date"]').val();
-      data.head_examiner_status = $section.find('select[name="head_examiner_status"]').val();
-    }
-
-    $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type: "post",
-      url: updateDetails,
-      data: data,
-      success: function (response) {
-        if (response.status === 'success') {
-          toastr.success(response.message);
-          window.location.reload();
-        } else if (response.status === 'no_change') {
-          toastr.warning(response.message);
-        }
-      },
-      error: function (xhr) {
-        let err = xhr.responseJSON;
-        toastr.error(err.message || 'An error occurred.');
-      }
-    });
-  });
-
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id'),
         status = $(this).data('inverse-status'),
@@ -137,4 +85,358 @@ window.onload = (function () {
       });
     }   
   });
+
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+        
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
+  $(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
+    e.preventDefault();
+    var form = $(this),
+        url = form.attr('action'),
+        formData = form.serialize();
+
+    $.ajax({
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        type: "post",
+        url: url,
+        data: formData,
+        dataType: "json",
+        beforeSend: function() {
+            form.find('button[type="submit"]').prop('disabled', true);
+        },
+        success: function(response) {
+            if(response.status) {
+                toastr.success(response.success);
+                if(response.redirect_url) {
+                    window.location.href = response.redirect_url;
+                }
+            } else {
+                toastr.error(response.message || "Something went wrong");
+            }
+        },
+        error: function(xhr) {
+            if(xhr.responseJSON && xhr.responseJSON.errors) {
+                $.each(xhr.responseJSON.errors, function(key, val) {
+                    toastr.error(val[0]);
+                });
+            } else {
+                toastr.error("Something went wrong! Please try again");
+            }
+        },
+        complete: function() {
+            form.find('button[type="submit"]').prop('disabled', false);
+        }
+    });
+  });
+
+
+  $(document).on('change', 'select[name="evaluation_status"]', function () {
+    let container = $(this).closest('.evaluator');
+
+    let received = container.find('input[name="evaluator_recept_date"]');
+    let expected = container.find('input[name="evaluator_expected_submition_date"]');
+    let submitted = container.find('input[name="evaluator_submition_date"]');
+    let returned = container.find('input[name="evaluator_reback_date"]');
+
+    let status = $(this).val();
+
+    let receivedVal = received.val();
+    let expectedVal = expected.val();
+    let submittedVal = submitted.val();
+
+    received.prop('disabled', true);
+    expected.prop('disabled', true);
+    submitted.prop('disabled', true);
+    returned.prop('disabled', true);
+  
+    if (status === 'r') {
+      received.prop('disabled', false);
+      expected.prop('disabled', false);
+    }
+
+    if (status === 's' && receivedVal !== "") {
+      submitted.prop('disabled', false);
+    }
+
+    if (status === 'rb' && receivedVal !== "" && submittedVal === "") {
+      returned.prop('disabled', false);
+    }
+  });
+
+  $(document).on('change', 'input[name="evaluator_recept_date"], input[name="evaluator_submition_date"]', function () {
+    $(this).closest('.evaluator').find('select[name="evaluation_status"]').trigger('change');
+  });
+
+  $(document).on('change', 'select[name="scrutinizer_status"]', function () {
+    let container = $(this).closest('.scrutinizer');
+
+    let received = container.find('input[name="scrutinizer_recept_date"]');
+    let expected = container.find('input[name="scrutinizer_expected_submition_date"]');
+    let submitted = container.find('input[name="scrutinizer_submition_date"]');
+    let returned = container.find('input[name="scrutinizer_reback_date"]');
+
+    let status = $(this).val();
+    
+    let receivedVal = received.val();
+    let expectedVal = expected.val();
+    let submittedVal = submitted.val();
+
+    received.prop('disabled', true);
+    expected.prop('disabled', true);
+    submitted.prop('disabled', true);
+    returned.prop('disabled', true);
+    
+    if (status === 'r') {
+      received.prop('disabled', false);
+      expected.prop('disabled', false);
+    }
+
+    if (status === 's' && receivedVal !== "") {
+      submitted.prop('disabled', false);
+    }
+
+    if (status === 'rb' && receivedVal !== "" && submittedVal === "") {
+      returned.prop('disabled', false);
+    }
+  });
+
+  $(document).on('change', 'input[name="scrutinizer_recept_date"], input[name="scrutinizer_submition_date"]', function () {
+    $(this).closest('.scrutinizer').find('select[name="scrutinizer_status"]').trigger('change');
+  });
+
+  $(document).on('change', 'select[name="head_examiner_status"]', function () {
+    let container = $(this).closest('.head_examiner');
+
+    let received = container.find('input[name="head_examiner_recept_date"]');
+    let expected = container.find('input[name="head_examiner_expected_submition_date"]');
+    let submitted = container.find('input[name="head_examiner_submition_date"]');
+    let returned = container.find('input[name="head_examiner_reback_date"]');
+
+    let status = $(this).val();
+    
+    let receivedVal = received.val();
+    let expectedVal = expected.val();
+    let submittedVal = submitted.val();
+    
+    received.prop('disabled', true);
+    expected.prop('disabled', true);
+    submitted.prop('disabled', true);
+    returned.prop('disabled', true);
+    
+    if (status === 'r') {
+      received.prop('disabled', false);
+      expected.prop('disabled', false);
+    }
+
+    if (status === 's' && receivedVal !== "") {
+      submitted.prop('disabled', false);
+    }
+
+    if (status === 'rb' && receivedVal !== "" && submittedVal === "") {
+      returned.prop('disabled', false);
+    }
+  });
+
+  $(document).on('change', 'input[name="head_examiner_recept_date"], input[name="head_examiner_submition_date"]', function () {
+    $(this).closest('.hoe').find('select[name="head_examiner_status"]').trigger('change');
+  });
+
+  $('.update-detail-btn').on('click', function (e) {
+    e.preventDefault();
+    
+    let top_sheet_details_id = $(this).data('id');
+    let section = $(this).data('section');
+    
+    let data = {
+      top_sheet_details_id: top_sheet_details_id,
+      section: section
+    };
+
+    if (section === 'evaluation') {
+      let receptInput = $('#evaluator_recept_date_' + top_sheet_details_id);
+      let expectedInput = $('#evaluator_expected_submition_date_' + top_sheet_details_id);
+      let submitInput = $('#evaluator_submition_date_' + top_sheet_details_id);
+      let rebackInput = $('#evaluator_reback_date_' + top_sheet_details_id);
+      let statusSelect = $('#evaluation_status_' + top_sheet_details_id);
+      
+      receptInput.prop('disabled', false);
+      expectedInput.prop('disabled', false);
+      submitInput.prop('disabled', false);
+      rebackInput.prop('disabled', false);
+      
+      data.evaluator_recept_date = receptInput.val();
+      data.evaluator_expected_submition_date = expectedInput.val();
+      data.evaluator_submition_date = submitInput.val();
+      data.evaluator_reback_date = rebackInput.val();
+      data.evaluation_status = statusSelect.val();
+    } 
+    else if (section === 'scrutiny') {
+      let scrutReceptInput = $('#scrutinizer_recept_date_' + top_sheet_details_id);
+      let scrutExpectedInput = $('#scrutinizer_expected_submition_date_' + top_sheet_details_id);
+      let scrutSubmitInput = $('#scrutinizer_submition_date_' + top_sheet_details_id);
+      let scrutRebackInput = $('#scrutinizer_reback_date_' + top_sheet_details_id);
+      let scrutStatusSelect = $('#scrutinizer_status_' + top_sheet_details_id);
+      
+      scrutReceptInput.prop('disabled', false);
+      scrutExpectedInput.prop('disabled', false);
+      scrutSubmitInput.prop('disabled', false);
+      scrutRebackInput.prop('disabled', false);
+      
+      data.scrutinizer_recept_date = scrutReceptInput.val();
+      data.scrutinizer_expected_submition_date = scrutExpectedInput.val();
+      data.scrutinizer_submition_date = scrutSubmitInput.val();
+      data.scrutinizer_reback_date = scrutRebackInput.val();
+      data.scrutinizer_status = scrutStatusSelect.val();
+    }
+    else if (section === 'head_examiner') {
+      let headReceptInput = $('#head_examiner_recept_date_' + top_sheet_details_id);
+      let headExpectedInput = $('#head_examiner_expected_submition_date_' + top_sheet_details_id);
+      let headSubmitInput = $('#head_examiner_submition_date_' + top_sheet_details_id);
+      let headRebackInput = $('#head_examiner_reback_date_' + top_sheet_details_id);
+      let headStatusSelect = $('#head_examiner_status_' + top_sheet_details_id);
+      
+      headReceptInput.prop('disabled', false);
+      headExpectedInput.prop('disabled', false);
+      headSubmitInput.prop('disabled', false);
+      headRebackInput.prop('disabled', false);
+      
+      data.head_examiner_recept_date = headReceptInput.val();
+      data.head_examiner_expected_submition_date = headExpectedInput.val();
+      data.head_examiner_submition_date = headSubmitInput.val();
+      data.head_examiner_reback_date = headRebackInput.val();
+      data.head_examiner_status = headStatusSelect.val();
+    }
+
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "post",
+      url: updateDetails,
+      data: data,
+      success: function (response) {
+        if (response.status === 'success') {
+          toastr.success(response.message);
+          window.location.reload();
+        } else if (response.status === 'no_change') {
+          toastr.warning(response.message);
+        }
+      },
+      error: function (xhr) {
+        let err = xhr.responseJSON;
+        if (section === 'evaluation' && xhr.status === 422) {
+          let submitInput = $('#evaluator_submition_date_' + top_sheet_details_id);
+          submitInput.val('');
+          
+          let datePickerInstance = submitInput[0]._flatpickr;
+          if (datePickerInstance) {
+            datePickerInstance.clear();
+          }
+          submitInput.trigger('change');
+
+          let statusSelect = $('#evaluation_status_' + top_sheet_details_id);
+          $.ajax({
+            url: getTopSheetDetail,
+            type: 'GET',
+            data: { top_sheet_details_id: top_sheet_details_id },
+            success: function (response) {
+              if (response.evaluation_status) {
+                statusSelect.val(response.evaluation_status).change();
+              }
+            }
+          });
+        }
+        else if (section === 'scrutiny' && xhr.status === 422) {
+          let submitInput = $('#scrutinizer_submition_date_' + top_sheet_details_id);
+          submitInput.val('');
+          
+          let datePickerInstance = submitInput[0]._flatpickr;
+          if (datePickerInstance) {
+            datePickerInstance.clear();
+          }
+          submitInput.trigger('change');
+
+          let statusSelect = $('#scrutinizer_status_' + top_sheet_details_id);
+          $.ajax({
+            url: getTopSheetDetail,
+            type: 'GET',
+            data: { top_sheet_details_id: top_sheet_details_id },
+            success: function (response) {
+              if (response.scrutinizer_status) {
+                statusSelect.val(response.scrutinizer_status).change();
+              }
+            }
+          });
+        } else if (section === 'head_examiner' && xhr.status === 422) {
+          let submitInput = $('#head_examiner_submition_date_' + top_sheet_details_id);
+          submitInput.val('');
+          
+          let datePickerInstance = submitInput[0]._flatpickr;
+          if (datePickerInstance) {
+            datePickerInstance.clear();
+          }
+          submitInput.trigger('change');
+
+          let statusSelect = $('#head_examiner_status_' + top_sheet_details_id);
+          $.ajax({
+            url: getTopSheetDetail,
+            type: 'GET',
+            data: { top_sheet_details_id: top_sheet_details_id },
+            success: function (response) {
+              if (response.head_examiner_status) {
+                statusSelect.val(response.head_examiner_status).change();
+              }
+            }
+          });
+        }
+        toastr.error(err.message || 'An error occurred.');
+      }
+    });
+  });
+
+  if (!evaluationDetailsCompleted) {
+    $('.update-detail-btn[data-section="scrutiny"]').prop('disabled', true);
+  } else {
+    $('.update-detail-btn[data-section="scrutiny"]').prop('disabled', false);
+  }
+
+  if (!scrutinyDetailsCompleted) {
+    $('.update-detail-btn[data-section="head_examiner"]').prop('disabled', true);
+  } else {
+    $('.update-detail-btn[data-section="head_examiner"]').prop('disabled', false);
+  }
 });

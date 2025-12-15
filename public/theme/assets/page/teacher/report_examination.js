@@ -1,6 +1,8 @@
 'use strict';
 
 window.onload = (function () {
+  var columns = [0, 1, 2, 3, 4, 5];
+
   var dt_basic_table = $('.datatables-basic'),
     dt_basic;
 
@@ -9,7 +11,7 @@ window.onload = (function () {
 
   if (dt_basic_table.length) {
     dt_basic = dt_basic_table.DataTable({
-      order: [[2, 'desc']],
+      order: [],
       dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100, 200],

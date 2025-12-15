@@ -33,7 +33,9 @@
         <i class="ti ti-eyeglass me-1"></i>Student View
       </a>
     @endif
+    @if(permissionCheck(['course_copy_content','All Permission']))
     <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.copy_content')}}"><i class="ti ti-copy me-1"></i>Copy</button>
+    @endif
     <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button> -->
   </div>
   <div class="d-flex right-button-groups">
@@ -54,9 +56,11 @@
 
     @foreach($templates as $key => $template)
     @if($template->parent_course_template_id == 0)
-    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.content_structure',$row->id)}}" data-template-id="{{$template->course_template_id}}" data-template-name="{{$template->name}}" data-parent-structure="0" data-parent-template-id="0" data-course-structure="" data-title="{{ __('adminstaticword.New') }} {{ $template->name }}">
-        <i class="ti ti-plus me-1"></i>{{ $template->name }}
-      </a>
+      @if(permissionCheck(['add_course_content','All Permission']))
+        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.content_structure',$row->id)}}" data-template-id="{{$template->course_template_id}}" data-template-name="{{$template->name}}" data-parent-structure="0" data-parent-template-id="0" data-course-structure="" data-title="{{ __('adminstaticword.New') }} {{ $template->name }}">
+          <i class="ti ti-plus me-1"></i>{{ $template->name }}
+        </a>
+      @endif
     @endif
     @endforeach
   </div>

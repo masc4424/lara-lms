@@ -48,6 +48,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('updateProfileDetails','Api\UserController@updateProfileDetails');
 		Route::post('updateProfileImage','Api\UserController@updateProfileImage');
 		Route::post('changePassword','Api\UserController@changePassword');
+    Route::post('matchFace','Api\UserController@matchFace');
 		
 		/* Home */
 		Route::get('getProfileDetails','Api\HomeController@getProfileDetails');
@@ -61,6 +62,7 @@ Route::prefix('arivoo')->group(function (){
 
 		/* My Class */
 		Route::get('getClassDetails','Api\RoutineController@getClassDetails'); // For Teacher & Student Both
+    Route::get('getClassJoiningLink','Api\RoutineController@getClassJoiningLink');
     Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass'); // For Teacher Only
 
 		/* My Course Details */

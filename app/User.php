@@ -323,9 +323,11 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->orWhereNull('users.suppot_user_type');
         });
             
-        if(Auth::User()->last_login_auth_struct) {
+        if(Auth::User()->last_login_auth_struct && Auth::User()->user_type != 'c') {
           $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
-        } // commented As discussed with Satya
+        } 
+
+        // commented As discussed with Satya
       // if(!empty($parentChildAccount)){
       //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
       // }

@@ -1579,7 +1579,8 @@ class StudentExaminationController extends Controller
                     sum(if(rd.answer_status='i',1,0))  as get_incorrect,
                     ecd.pass_marks,
                     rd.examination_configuration_details_id
-                    ,rd.examination_id
+                    ,rd.examination_id,
+                    rd.assign_exam_student_id
 
                     FROM
                         `adm_tran_result_details` AS rd
@@ -1598,9 +1599,9 @@ class StudentExaminationController extends Controller
                     WHERE
                         rd.examination_id = ".$this->data['exam_per_info']->examination_id."
                     GROUP BY
-                        rd.student_id
+                        rd.assign_exam_student_id
 
-                    ORDER BY get_marks DESC) as t1) as t2 where t2.id =".$student_id
+                    ORDER BY get_marks DESC) as t1) as t2 where t2.assign_exam_student_id =".$assign_exam_student_id
 
                     );
 

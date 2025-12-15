@@ -353,7 +353,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/upcoming','UpcomingExamController@index')->name('teacher.upcoming.index');
 		Route::get('/completed','ExamReportController@index')->name('teacher.completed.index');
 		Route::get('/exam_report','ExamSeriesController@exam_report')->name('teacher.student_exam_report');
-    Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
+    Route::get('/student_summary/{id}/{course_id?}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
 	Route::get('/student_summary_live/{id}','LiveExamController@studentSummary')->name('teacher.examination.student_summary.live');
 
 	Route::any('/create-zoom-meeting', 'LiveExamController@createZoomMeeting')->name('teacher.create.zoom.meeting');
@@ -465,6 +465,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/template','CourseContainExamSetupController@template')->name('teacher.course_contain_exam_setup.template');
 		
 		Route::any('/edit/{id}/{cid?}/{lid?}','CourseContainExamSetupController@edit')->name('teacher.course_contain_exam_setup.edit');
+		Route::any('/schedule/{id}/{cid?}/{lid?}','CourseContainExamSetupController@scheduleQuizAssignment')->name('teacher.course_contain_exam_setup.scheduleQuizAssignment');
 
 		Route::any('/edit-assignment/{id}/{cid?}/{lid?}','CourseContainExamSetupController@assignmentEdit')->name('teacher.course_contain_exam_setup.assignmentEdit');
 		

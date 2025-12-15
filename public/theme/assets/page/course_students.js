@@ -306,7 +306,8 @@ window.onload = (function () {
             if (response.status === 'true') {
               toastr.success(response.success);
               $('#section_tab'+response.section_id).html(response.total_student);
-              loadDT(dt_ajax_table, config); // Reload DataTable on success
+              location.reload();
+              // loadDT(dt_ajax_table, config); // Reload DataTable on success
             } else {
               toastr.error('Failed to delete student.');
             }

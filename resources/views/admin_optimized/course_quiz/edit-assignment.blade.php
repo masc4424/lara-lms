@@ -251,7 +251,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							</div>
 						</div>
 
-						<div class="row">
+						{{-- <div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
@@ -272,7 +272,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 									
 								</div>
 							</div>							
-						</div>
+						</div> --}}
 
 						<div class="row d-none">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
@@ -311,7 +311,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 				</div>
 			</div>
 			<div class="col-md-6 col-xs-12">
-				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
+				<h6>{{ __('adminstaticword.Assignment') }} {{ __('adminstaticword.Instruction') }}</h6>
 				<div class="form-group mb-3">
 					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($per_info->instruction) !!}</textarea>
 				</div>

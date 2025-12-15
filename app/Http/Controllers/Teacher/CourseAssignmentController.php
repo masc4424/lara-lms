@@ -38,7 +38,7 @@ class CourseAssignmentController extends Controller
     $user_id = Auth::id();
     if ($request->ajax()) {
        $query = ExaminationModel::from('adm_tran_examination as e')
-        ->join('adm_tran_assign_exam_student as asgn_exm', 'asgn_exm.examination_id', '=', 'e.examination_id')
+        ->leftjoin('adm_tran_assign_exam_student as asgn_exm', 'asgn_exm.examination_id', '=', 'e.examination_id')
         ->join('adm_tran_course_content as cc', 'e.examination_id', '=', 'cc.media_content')
         ->join('adm_tran_course_structure_content_session as cscs', 'cc.course_content_id', '=', 'cscs.course_content_id')
         ->join('adm_tran_course_structure as cs', function($join) use($id) {
@@ -56,14 +56,14 @@ class CourseAssignmentController extends Controller
           })
 
         ->where('e.exam_type', '=', 'a')
-        ->where(function ($query) use ($user_id) {
-          // Apply the condition based on `created_by`
-          $query->where('cscs.created_by', $user_id)
-                ->orWhere(function ($query) use ($user_id) {
-                    $query->where('cscs.created_by', '!=', $user_id)
-                          ->where('cscs.is_active', 'y');
-                });
-      })
+      //   ->where(function ($query) use ($user_id) {
+      //     // Apply the condition based on `created_by`
+      //     $query->where('cscs.created_by', $user_id)
+      //           ->orWhere(function ($query) use ($user_id) {
+      //               $query->where('cscs.created_by', '!=', $user_id)
+      //                     ->where('cscs.is_active', 'y');
+      //           });
+      // })
         ->select(
             'e.exam_type',
             'e.examination_id',
@@ -108,7 +108,7 @@ class CourseAssignmentController extends Controller
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
           
-          $btn .= '<a href="' . route("myexams.preprocessing", ["slug" => str_slug($row->media_title), "id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]) . '" class="dropdown-item">Start Exam</a>
+          $btn .= '<a href="' . route("myexams.preprocessing", ["slug" => str_slug($row->media_title), "id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]) . '" class="dropdown-item">View Assignment</a>
                    <div class="dropdown-divider"></div>';
       
           $btn .= '<form class="form-delete" id="form_delete_' . $row->examination_id . '" data-title="' . $row->exam_name . '" action="' . route("course.delete_content", [$row->course_id, $row->course_structure_content_session_id]) . '" method="post">
@@ -117,8 +117,8 @@ class CourseAssignmentController extends Controller
                    </form>
                    <div class="dropdown-divider"></div>';
       
-          $btn .= '<a href="' . route('teacher.assignments.student_summary', $row->examination_id) . '" class="dropdown-item">View Submissions</a>';
-      
+          // $btn .= '<a href="' . route('teacher.assignments.student_summary', $row->examination_id) . '" class="dropdown-item">View Submissions</a>'; 
+          $btn .= '<a href="' . route('teacher.examination.student_summary', [$row->media_content, $row->course_id]) . '" class="dropdown-item">View Submissions</a>';
           if (
               $row->result_process_status != 'c' &&
               now() > $row->end_at 
@@ -133,6 +133,12 @@ class CourseAssignmentController extends Controller
                           Publish Result
                        </a>';
           }
+
+          $btn .= '<div class="dropdown-divider"></div>
+                       <a href="' . route('teacher.reports.examination') . '" class="dropdown-item publish-result" 
+                          >
+                          View Result
+                       </a>';
       
           $btn .= '</div></div>';
 

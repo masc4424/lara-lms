@@ -884,6 +884,26 @@ class BulkImportContoller extends Controller
                             
                     return $btn;
                 })
+                ->addColumn('action', function($row) use ($slug) {
+                    if (strtolower($slug) === 'student_signature') {
+                      return '';
+                    }
+
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">';
+                      if(($row->total_recode > 0) && ($row->total_upload > 0) && ($row->total_upload == $row->total_recode))
+                      {
+                        $btn .= '<a href="'.route('bulkimport.showimportlogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                      } else{    
+                        $btn .= '<a href="'.route('bulkimport.showimportdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                      }
+                                                              
+                      $btn .= '</div>
+                            </div>';
+                            
+                    return $btn;
+                })
                 ->rawColumns(['status','total_counter','action','created_at'])
                 ->make(true);          
       }
@@ -931,7 +951,7 @@ class BulkImportContoller extends Controller
       try 
       {
       
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_image' || $slug=='student_profile_data' || $slug=='student_profile_bulk_data_modify' || $slug=='gender' || $slug=='course_master_bulk_data_modify' || $slug=='programs_bulk_data_modify' || $slug=='gender_bulk_data_modify' || $slug=='examination' || $slug=='examination_bulk_data_modify' || $slug=='question_difficulty' || $slug=='question_difficulty_bulk_data_modify' || $slug=='question_categories' || $slug=='question_categories_bulk_data_modify' || $slug=='grading_scheme' || $slug=='grading_scheme_bulk_data_modify' || $slug=='course_type' || $slug=='course_type_bulk_data_modify' || $slug=='degree_type' || $slug=='degree_type_bulk_data_modify' || $slug=='course_category' || $slug=='course_category_bulk_data_modify' || $slug=='award' || $slug=='award_bulk_data_modify' || $slug=='semester_nature' || $slug=='semester_nature_bulk_data_modify' || $slug=='holiday_type' || $slug=='holiday_type_bulk_data_modify' || $slug=='routine_categories' || $slug=='routine_categories_bulk_data_modify' || $slug=='camera' || $slug=='camera_bulk_data_modify' || $slug=='question_type' || $slug=='rfid' || $slug=='rfid_bulk_data_modify' || $slug=='section' || $slug=='section_bulk_data_modify' || $slug=='question_type_bulk_data_modify' || $slug=='term_type' || $slug=='term_type_bulk_data_modify' || $slug=='staff_bulk_data_modify' || $slug=='teacher_bulk_data_modify' || $slug=='student_bulk_data_modify' || $slug=='backlog_student_data_result_entry' || $slug=='student_class_attendance' || $slug=='exam_routine' || $slug=='seat_matrix')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_image' || $slug=='student_signature' || $slug=='student_profile_data' || $slug=='student_profile_bulk_data_modify' || $slug=='gender' || $slug=='course_master_bulk_data_modify' || $slug=='programs_bulk_data_modify' || $slug=='gender_bulk_data_modify' || $slug=='examination' || $slug=='examination_bulk_data_modify' || $slug=='question_difficulty' || $slug=='question_difficulty_bulk_data_modify' || $slug=='question_categories' || $slug=='question_categories_bulk_data_modify' || $slug=='grading_scheme' || $slug=='grading_scheme_bulk_data_modify' || $slug=='course_type' || $slug=='course_type_bulk_data_modify' || $slug=='degree_type' || $slug=='degree_type_bulk_data_modify' || $slug=='course_category' || $slug=='course_category_bulk_data_modify' || $slug=='award' || $slug=='award_bulk_data_modify' || $slug=='semester_nature' || $slug=='semester_nature_bulk_data_modify' || $slug=='holiday_type' || $slug=='holiday_type_bulk_data_modify' || $slug=='routine_categories' || $slug=='routine_categories_bulk_data_modify' || $slug=='camera' || $slug=='camera_bulk_data_modify' || $slug=='question_type' || $slug=='rfid' || $slug=='rfid_bulk_data_modify' || $slug=='section' || $slug=='section_bulk_data_modify' || $slug=='question_type_bulk_data_modify' || $slug=='term_type' || $slug=='term_type_bulk_data_modify' || $slug=='staff_bulk_data_modify' || $slug=='teacher_bulk_data_modify' || $slug=='student_bulk_data_modify' || $slug=='backlog_student_data_result_entry' || $slug=='student_class_attendance' || $slug=='exam_routine' || $slug=='seat_matrix')
         {
           $rs = BulkImportDetailsModel::from('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
@@ -1040,6 +1060,13 @@ class BulkImportContoller extends Controller
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
                     }
+                    if ($row->slug == 'student_signature') {
+                        $btn .= '
+                                <form class="form-delete" id="formdelete'.$row->bulk_import_details_id.'" data-title="'.$row->c1.'" action="'.route("bulkimport.student_signature_data_delete", $row->bulk_import_details_id).'" method="POST">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>';
+                    }
                     $btn .= '</div></div>';
 
 
@@ -1090,6 +1117,10 @@ class BulkImportContoller extends Controller
             elseif($row->slug == 'student_profile_image')
             {
               $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'student_signature')
+            {
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_signature_data", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_signature').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'student_profile_data')
             {
@@ -1409,6 +1440,10 @@ class BulkImportContoller extends Controller
             {
               $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
+            elseif($row->slug == 'student_signature')
+            {
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_signature", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_signature').'"><i class="text-primary ti ti-pencil"></i></a>';
+            }
 
             
             
@@ -1484,6 +1519,11 @@ class BulkImportContoller extends Controller
       {
         $this->data['title'] = __('adminstaticword.ShowFilesstudent_profile_image');
         return view(theme_admin.'.bulk_import.showuploadedData_student_profile_image', $this->data);
+      }
+      else if($slug == 'student_signature')
+      {
+        $this->data['title'] = __('adminstaticword.ShowFilesstudent_signature');
+        return view(theme_admin.'.bulk_import.showuploadedData_student_signature', $this->data);
       }
       else if($slug== 'student_profile_data')
       {
@@ -1747,7 +1787,6 @@ class BulkImportContoller extends Controller
         $rand_number = rand();
         $slug = $request->input('slug');
         $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
-
         $bulk_import_header_id = $request->input('bulk_import_header_id');
 
         
@@ -1799,6 +1838,25 @@ class BulkImportContoller extends Controller
               if (!empty($files)) {
                   $uploadedFiles = ImageHelper::multiple_file_upload($files, 'profile_img');
                   \Log::info('Files successfully moved to public/lms_media/profile_image', ['files' => $uploadedFiles]);
+              } else {
+                  \Log::warning('No files found in temp folder to move.');
+              }
+            }
+
+            if ($student_slug === 'student_signature') {
+              $sourcePath = storage_path('app/temp/');
+              $files = [];
+
+              \Log::info("Starting file move for slug = student_signature from: $sourcePath");
+
+              foreach (glob($sourcePath . '*') as $filePath) {
+                  \Log::info("File found: $filePath");
+                  $files[] = new \Symfony\Component\HttpFoundation\File\File($filePath);
+              }
+
+              if (!empty($files)) {
+                  $uploadedFiles = ImageHelper::multiple_file_upload($files, 'signature_img');
+                  \Log::info('Files successfully moved to public/lms_media/signature_img', ['files' => $uploadedFiles]);
               } else {
                   \Log::warning('No files found in temp folder to move.');
               }
@@ -2190,7 +2248,7 @@ class BulkImportContoller extends Controller
 
   $rand_number_is_unique = rand();
 
-  $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+  $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$header_id)->update(['rand_upload_lock'=>$rand_number_is_unique]);
 
   $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
 
@@ -2365,6 +2423,10 @@ class BulkImportContoller extends Controller
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'student_profile_image' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
+    }
+    elseif($slug == 'student_signature' )
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
@@ -3299,10 +3361,18 @@ class BulkImportContoller extends Controller
 
       elseif($slug == 'student_profile_image')
       {
-          $field_name = array(
-            'c1' => 'Image',
-            'c2' => 'Identification Number'
-          );
+        $field_name = array(
+          'c1' => 'Image',
+          'c2' => 'Identification Number'
+        );
+      }
+
+      elseif($slug == 'student_signature')
+      {
+        $field_name = array(
+          'c1' => 'Image',
+          'c2' => 'Identification Number'
+        );
       }
 
       elseif($slug == 'student_register')
@@ -3737,6 +3807,9 @@ class BulkImportContoller extends Controller
         else if($slug == 'student_profile_image'){
           $this->data['title'] = 'Student Profile Image Configuration';
         }
+        else if($slug == 'student_signature'){
+          $this->data['title'] = 'Student Signature Configuration';
+        }
         else if($slug == 'routine_categories'){
           $this->data['title'] = 'Routine Category Configuration';
         }
@@ -4032,6 +4105,13 @@ class BulkImportContoller extends Controller
             'c1' => 'Image',
             'c2' => 'Identification Number',
           );
+      }
+      elseif($slug == 'student_signature')
+      {
+        $field_name = array(
+          'c1' => 'Image',
+          'c2' => 'Identification Number'
+        );
       }
       elseif(($slug == 'student_profile_data'))
       {
@@ -4488,7 +4568,9 @@ class BulkImportContoller extends Controller
                             'module_name'  => $slug,
                             'field_name'   => $field_name,
                             'status'       => $decidetorecord,
-                            'client_id'       => Auth::User()->client_id
+                            'client_id'    => Auth::User()->client_id,
+                            'created_by'   => Auth::User()->id,
+                            'created_at'   => now(),
                           );
             BulkImportValidation::create($input);
           }
@@ -4504,7 +4586,9 @@ class BulkImportContoller extends Controller
                             'module_name'  => $slug,
                             'field_name'   => $field_name,
                             'status'       => $decidetorecord,
-                            'client_id'       => Auth::User()->client_id
+                            'client_id'    => Auth::User()->client_id,
+                            'updated_by'   =>Auth::User()->id,
+                            'updated_at'   => now(),
                           );
             BulkImportValidation::where('fieldvalidation_id', $validation_id)
           ->update($input);
@@ -6963,6 +7047,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7145,6 +7230,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7327,6 +7413,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7509,6 +7596,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7691,6 +7779,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7873,6 +7962,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8055,6 +8145,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8237,6 +8328,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8419,6 +8511,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8601,6 +8694,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8783,6 +8877,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8965,6 +9060,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9149,6 +9245,7 @@ class BulkImportContoller extends Controller
           $insertData['c4'] = $request->c4;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9215,6 +9312,7 @@ class BulkImportContoller extends Controller
           $insertData['c7'] = $request->c7;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9297,6 +9395,7 @@ class BulkImportContoller extends Controller
           $insertData['c14'] = $request->c14;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9370,6 +9469,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9552,6 +9652,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9735,6 +9836,7 @@ class BulkImportContoller extends Controller
           $insertData['c4'] = $request->c4;
 
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9922,6 +10024,7 @@ class BulkImportContoller extends Controller
           $insertData['c3'] = $request->c3;
 
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -10565,6 +10668,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -10848,6 +10952,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -11154,10 +11259,17 @@ class BulkImportContoller extends Controller
 
       elseif($slug == 'student_profile_image')
       {
-          $field_name = array(
-            'c1' => 'Image',
-            'c2' => 'Identification Number',
-          );
+        $field_name = array(
+          'c1' => 'Image',
+          'c2' => 'Identification Number',
+        );
+      }
+      elseif($slug == 'student_signature')
+      {
+        $field_name = array(
+          'c1' => 'Image',
+          'c2' => 'Identification Number',
+        );
       }
       elseif(($slug == 'student_profile_data'))
       {
@@ -11524,6 +11636,10 @@ class BulkImportContoller extends Controller
             elseif($row->slug == 'student_profile_image')
             {
               $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'student_signature')
+            {
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_signature", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_signature').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else
             {
@@ -12211,9 +12327,262 @@ class BulkImportContoller extends Controller
           ], 400);
       }
     }
+
+    public function studentSignatureUpload(Request $request, $slug)
+    {
+      $this->data['slug'] = $slug;
+
+      if ($request->isMethod('post')) {
+        $validator = Validator::make($request->all(), [
+          'file' => 'required|file|mimes:zip|max:51200', // 50MB max
+        ]);
+
+        $validator->after(function ($validator) use ($request) {
+          if ($request->hasFile('file')) {
+              $file = $request->file('file');
+              $zip = new ZipArchive;
+
+              if ($zip->open($file) === TRUE) {
+                  for ($i = 0; $i < $zip->numFiles; $i++) {
+                      $stat = $zip->statIndex($i);
+                      $sizeInMB = $stat['size'] / 1024 / 1024;
+                      if ($sizeInMB > 2) {
+                          $validator->errors()->add('file', 'Each file inside the ZIP must be less than 2MB.');
+                          break;
+                      }
+                  }
+                  $zip->close();
+              } else {
+                  $validator->errors()->add('file', 'Invalid ZIP file.');
+              }
+          }
+        });
+
+        if ($validator->fails()) {
+          if($request->ajax())
+          {
+            return response()->json([
+              'errors' => $validator->errors()->all()
+            ]);
+          }
+          else
+          {
+            return redirect()->back()->withErrors($validator)->withInput();
+          }
+        }
+
+        $file = $request->file('file');
+        
+        $result = ImageHelper::extractImages($file);
+
+        if (!$result) {
+          return response()->json(['error' => 'Failed to extract images.'], 500);
+        }
+
+        // Insert bulk import header record
+        $header = BulkImportHeader::create([
+            'module_name' => $slug,
+            'file_name'   => $result['zip_filename'],
+            'status'      => 3,
+            'created_by'  => Auth::user()->id,
+            'client_id'   => Auth::user()->client_id,
+        ]);
+
+        $headerID = $header->bulk_import_header_id;
+
+        // Insert each extracted file into the bulk import header details
+        foreach ($result['extracted_files'] as $file) {
+          BulkImportDetail::create([
+            'bulk_import_header_id' => $headerID,
+            'c1' => $file['filename_without_ext'],
+            'c2' => $file['filename_with_ext'],
+            'created_by' => Auth::user()->id,
+          ]);
+        }
+        
+
+        DB::select('call bulkUploadFromValidation(0, ?)', [$headerID]);
+
+        $rand_number_is_unique = rand();
+
+        $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$headerID)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+
+        $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+
+        $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+
+        
+        $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $headerID)->first();
+
+        if(is_null($details_data)){
+          return response()->json([
+            'error' => "Your Excel file did not upload successfully. Please review the file to ensure compatibility with our system. It's possible that the data format or content within the Excel file is not supported"
+          ]);
+        }
+
+        return response()->json([
+          'success' => 'ZIP file uploaded successfully.',
+          'redirect_url' => route('bulkimport.showimportdata',['student_signature', $headerID])
+        ]);
+      
+      }
+      return view(theme_admin . '.bulk_import.student_signature_upload', $this->data);
+    }
+
+    public function bulkEdit_student_signature_data(Request $request, $id)
+    {
+      if ($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+
+        if (!$user) {
+          return back()->with('error', 'User record not found.');
+        }
+
+        $rules = [
+          'c1' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        if ($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+
+        DB::beginTransaction();
+
+        try {
+          $user->c1 = $request->c1;
+
+          if ($request->hasFile('file')) {
+            $image = $request->file('file');
+            $originalFilename = $image->getClientOriginalName();
+
+            $destinationPath = storage_path('app/temp/');
+
+            // Remove old file if it exists
+            if (!empty($user->c2)) {
+              $oldFilePath = $destinationPath . $user->c2;
+              if (file_exists($oldFilePath)) {
+                  unlink($oldFilePath);
+              }
+            }
+
+            $image->move($destinationPath, $originalFilename);
+            $user->c2 = $originalFilename;
+          }
+
+          $user->updated_at = now();
+          $user->updated_by = Auth::id();
+          $user->save();
+
+          DB::commit();
+
+          DB::select('CALL bulkUploadFromValidation(?, ?)', [$id, 0]);
+
+          Session::flash('success', trans('flash.Updated', ['module' => __('adminstaticword.ShowFilesstudent_signature')]));
+          Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => $request->c1]));
+
+          $headerID = $user->bulk_import_header_id ?? null;
+          $slug = 'student_signature';
+
+          if (!$headerID) {
+            return back()->with('error', 'Missing header ID.');
+          }
+
+          $rand_number_is_unique = rand();
+
+          BulkImportDetailsModel::where('bulk_import_header_id', $headerID)->update(['updated_by' => Auth::id(), 'rand_upload_lock' => $rand_number_is_unique]);
+
+          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug, $rand_number_is_unique);
+          $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug, $rand_number_is_unique);
+
+          $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $headerID)->first();
+
+          if (is_null($details_data)) {
+            return response()->json([
+              'error' => "Your file did not upload successfully. Please review the file to ensure compatibility with our system.",
+            ]);
+          }
+
+          return redirect()->route('bulkimport.showimportdata', [$slug, $user->bulk_import_header_id]);
+
+          } catch (\Exception $e) {
+              DB::rollBack();
+              Log::error('Error in bulkEdit_student_signature: ' . $e->getMessage(), [
+                  'line' => $e->getLine(),
+                  'file' => $e->getFile(),
+                  'trace' => $e->getTraceAsString(),
+              ]);
+              return back()->with('error', 'An error occurred: ' . $e->getMessage())->withInput();
+          }
+
+      } else {
+
+          $this->data['row'] = BulkImportDetailsModel::where('bulk_import_details_id', $id)
+            ->first();
+
+          $this->data['student_signature'] = NULL; 
+          if(isset($this->data['row']->c2)) {
+            $filename = $this->data['row']->c2;
+            $path = storage_path("app/temp/{$filename}");
+            if(file_exists($path)) {
+              $file = file_get_contents($path);
+              $type = pathinfo($path, PATHINFO_EXTENSION);
+              $this->data['student_signature'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
+            }
+          }
+
+        if (!$this->data['row']) {
+          return response()->json(['error' => 'Data not found.']);
+        }
+
+        $this->data['signature_img'] = User::select('signature_img')->where('identification_number', $this->data['row']->c1)->first();
+
+        $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id', $this->data['row']->bulk_import_header_id)->first();
+
+        $this->data['title'] = $this->data['row']->c1;
+        $this->data['parent_title'] = __('adminstaticword.ShowFilesstudent_signature');
+        $this->data['route_list'] = route('bulkimport.index');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+
+        $formHtml = view(theme_admin . '.bulk_import.form_student_signature_data', $this->data)->render();
+        return \Response::json([
+          'html' => $formHtml,
+          'action' => route('bulkimport.bulkEdit_student_signature_data', $id)
+        ]);
+      }
+    }
+
+    public function student_signature_data_delete(Request $request, $bulk_import_details_id)
+    {
+      if ($request->ajax()) {
+        DB::beginTransaction();
+        try {
+          $data = Bulkimportdetail::findOrFail($bulk_import_details_id);
+
+          $data->delete();
+          DB::commit();
+
+          $response = [
+            'status' => 'true',
+            'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Signature')]),
+            'success_details' => trans('flash.DeletedSuccessfully', ['title'=>'signature'])
+          ];
+
+          return response()->json($response);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json([
+              'status' => false,
+              'error' => 'Something went wrong. Please try again.'
+            ], 500);
+        }
+      } else {
+          return response()->json([
+            'status' => false,
+            'error' => 'Invalid request type.'
+          ], 400);
+      }
+    }
 }
-
-
-
-
-

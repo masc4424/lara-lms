@@ -3,6 +3,7 @@ var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
   loadSelect2();
+  loadDateTimePicker();
   globalCourseId = $('#courseStructure0').data('course-id');
   globalCourseId = $('#courseId').val();
   
@@ -418,6 +419,7 @@ $(document).on('click', '.form-open', function() {
         $('input[name="section_id"]').val(section_id);
         if($('#detail').length>0) initCkeditor('detail')
         loadPlayer();
+        loadDateTimePicker();
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
