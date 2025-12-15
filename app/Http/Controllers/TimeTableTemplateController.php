@@ -358,7 +358,7 @@ class TimeTableTemplateController extends Controller
             ->where('routine_tamplate_header_id', $id)
             ->firstOrFail();
         
-        if($request->isMethod('post') || $request->isMethod('put')){
+        if($request->isMethod('post')){
             $data = [
                 'name' => 'required',
                 'period_name' => 'required|array|min:1',

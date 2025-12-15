@@ -143,7 +143,7 @@
   </li>
   @endif
 
-  @if(permissionCheck(['teacher_reports_course_activity','teacher_reports_attendance','teacher_reports_class_allotment','teacher_reports_question_analysis','teacher_reports_course_todays','teacher_reports_course_student','teacher_reports_course_instructor','reports_exam_list_attence','reports_exam_list_marks','All Permission']))
+  @if(permissionCheck(['teacher_reports_course_activity','teacher_reports_attendance','teacher_reports_class_allotment','teacher_reports_question_analysis','teacher_reports_course_todays','teacher_reports_course_student','teacher_reports_course_instructor','reports_exam_list_attence','reports_exam_list_marks','teacher_reports_examination','All Permission']))
   <!-- Report -->
   <li class="menu-item {{ Nav::isResource('teacher/report', null, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -165,12 +165,13 @@
         </a>
       </li> --}}
 
-      
-      <li class="menu-item {{ Nav::isRoute('teacher.reports.examination') }}">
-        <a href="{{route('teacher.reports.examination')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
-        </a>
-      </li>
+      @if(permissionCheck(['teacher_reports_examination','All Permission']))
+        <li class="menu-item {{ Nav::isRoute('teacher.reports.examination') }}">
+          <a href="{{route('teacher.reports.examination')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
+          </a>
+        </li>
+      @endif
       {{-- <li class="menu-item {{ Nav::isRoute('teacher.reports.term') }}">
         <a href="{{route('teacher.reports.term')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Term') }}">{{ __('adminstaticword.Term') }}</div>
