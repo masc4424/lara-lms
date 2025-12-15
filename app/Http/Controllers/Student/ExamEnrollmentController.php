@@ -95,7 +95,7 @@ class ExamEnrollmentController extends Controller
                 })      
                 ->addColumn('download_admit_card', function($row){
                     $btn = '';
-                    if ($row->is_generate_admit_card === 'y') {
+                    if ($row->is_generate_admit_card === 'y' && !empty($row->exam_schedule_student_id)) {
                         $btn = '<a href="'.route("student.exam-enrollment.admit_card_print", ['id' => $row->exam_schedule_student_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-download"></i></a>';
                     } else {
                         $btn = '-';
@@ -108,7 +108,7 @@ class ExamEnrollmentController extends Controller
                     if (strtolower($row['status']) == 'p') {
                         
                         if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
-                            $btn .= '<a href="' . route('student.exam-enrollment.create', parameters: ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
+                            $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
                                         Apply
                                     </a>';
                         }
@@ -831,7 +831,7 @@ class ExamEnrollmentController extends Controller
     public function admit_card_print(Request $request, $id)
     {
         $examScheduleStudent = ExamScheduleStudent::find($id);
-        $this->data['student_info'] = ExamScheduleStudent::getAdmitCards($examScheduleStudent->exam_schedule_student_id, $id);
+        $this->data['student_info'] = ExamScheduleStudent::getAdmitCards($examScheduleStudent->examination_schedule_id, $id);
         $this->data['client_details'] = ClientModel::getPerInfo();
         $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
 
