@@ -281,7 +281,6 @@ class RoutineModel extends Model
         else {
           $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
         }
-        $total_record = $classes->get();
         $data['total_record'] = $classes->distinct()->count('routine.routine_id');
         $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
         $data['classes'] = $classes->get();
