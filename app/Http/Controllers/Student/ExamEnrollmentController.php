@@ -95,7 +95,7 @@ class ExamEnrollmentController extends Controller
                 })      
                 ->addColumn('download_admit_card', function($row){
                     $btn = '';
-                    if ($row->is_generate_admit_card === 'y') {
+                    if ($row->is_generate_admit_card === 'y' && !empty($row->exam_schedule_student_id)) {
                         $btn = '<a href="'.route("student.exam-enrollment.admit_card_print", ['id' => $row->exam_schedule_student_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-download"></i></a>';
                     } else {
                         $btn = '-';
