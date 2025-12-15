@@ -408,139 +408,130 @@ class ExaminationEvaluationController extends Controller
 
   public function checkBulkPapers(Request $request, $exam_type, $id, $topsheetId)
   {
-
     // Get top sheet details
     $top_sheet_details = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
-    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
-    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
-    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
-    ->leftJoin('users as u_e','u_e.id','tsd.evaluator')
-    ->leftJoin('users as u_sq','u_sq.id','tsd.scrutinizer')
-    ->leftJoin('users as u_he','u_he.id','tsd.head_examiner')
-    ->leftJoin('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'esd.mst_courses_id')
-    ->where('tsd.top_sheet_details_id', $topsheetId)
-    ->select(['tsd.*',
-    'ec.total_marks',  
-    'e.examination_id',
-    'e.exam_configuration_id',
-    'amc.course_name',
-    'amc.course_code',
-    'e.pdf_question_paper'])
-    ->first();
+                                            ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+                                            ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                                            ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                                            ->leftJoin('users as u_e','u_e.id','tsd.evaluator')
+                                            ->leftJoin('users as u_sq','u_sq.id','tsd.scrutinizer')
+                                            ->leftJoin('users as u_he','u_he.id','tsd.head_examiner')
+                                            ->leftJoin('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'esd.mst_courses_id')
+                                            ->where('tsd.top_sheet_details_id', $topsheetId)
+                                            ->select([
+                                              'tsd.*',
+                                              'ec.total_marks',  
+                                              'e.examination_id',
+                                              'e.exam_configuration_id',
+                                              'amc.course_name',
+                                              'amc.course_code',
+                                              'e.pdf_question_paper'
+                                            ])
+                                            ->first();
 
     $questions = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
-    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
-    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
-    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
-    ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
-    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
-    ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
-    ->where('tsd.top_sheet_details_id', $topsheetId)
-    ->select(
-    [
-    'eq.*',
-    'e.examination_id',
-    'e.exam_configuration_id',
-    'e.pdf_question_paper',
-    'ec.total_marks',
-    'ecd.examination_configuration_details_id',
-    'ecd.group_name',
-    'ecd.max_attempt_question',
-    'ecd.total_number_question'
-    ]
-    )
-    ->orderBy('ecd.examination_configuration_details_id', 'ASC')
-    ->get();
-
-
+                                    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+                                    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                                    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                                    ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+                                    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+                                    ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                                    ->where('tsd.top_sheet_details_id', $topsheetId)
+                                    ->select([
+                                      'eq.*',
+                                      'e.examination_id',
+                                      'e.exam_configuration_id',
+                                      'e.pdf_question_paper',
+                                      'ec.total_marks',
+                                      'ecd.examination_configuration_details_id',
+                                      'ecd.group_name',
+                                      'ecd.max_attempt_question',
+                                      'ecd.total_number_question'
+                                    ])
+                                    ->orderBy('ecd.examination_configuration_details_id', 'ASC')
+                                    ->get();
     /*assign exam  teacher student*/
     $teacher_student_evlutor = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
-    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
-    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
-    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
-    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
-        $join->on('aet.teacher_id', '=', 'tsd.evaluator')
-             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
-    })
-    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
-    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
-    
-    ->join('users as u', 'u.id', '=', 'aes.student_id')
-    ->where('tsd.top_sheet_details_id', $topsheetId)
-    ->select([
-    'aets.*',
-    'aes.assign_exam_student_id',
-    'aes.student_id',
-    'u.identification_number',
-    'u.full_name',
-    'u.fname',
-    'u.lname',
-    'u.user_img'
-    ])
-    ->get();
+                                                  ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                                  ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+                                                  ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                                                  ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                                                  ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+                                                      $join->on('aet.teacher_id', '=', 'tsd.evaluator')
+                                                          ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                                          ->where('aet.role_id',1);
+                                                  })
+                                                  ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+                                                  ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+                                                  ->join('users as u', 'u.id', '=', 'aes.student_id')
+                                                  ->where('tsd.top_sheet_details_id', $topsheetId)
+                                                  ->select([
+                                                    'aets.*',
+                                                    'aes.assign_exam_student_id',
+                                                    'aes.student_id',
+                                                    'u.identification_number',
+                                                    'u.full_name',
+                                                    'u.fname',
+                                                    'u.lname',
+                                                    'u.user_img'
+                                                  ])
+                                                  ->get();
 
     $results = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
-    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
-    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
-    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
-    ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
-    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
-    ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
-    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
-        $join->on('aet.teacher_id', '=', 'tsd.evaluator')
-             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
-    })
-    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
-    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
-    ->join('users as u', 'u.id', '=', 'aet.teacher_id')
-    ->join('users as u_s', 'u_s.id', '=', 'aes.student_id')
-    ->leftJoin('adm_tran_result_details_tab_entry as rdte', function($join) {
-        $join->on('rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
-             ->on('rdte.examination_question_id', '=', 'eq.examination_question_id');
-    })
-    ->where('tsd.top_sheet_details_id',$topsheetId)
-    ->select(
-        [
-        
-        'rdte.result_details_tab_entry_id',
-        'rdte.answer_status',
-        'rdte.weightage',
-        'rdte.negative_marks',
-
-        'eq.examination_question_id',
-        'aes.assign_exam_student_id',
-        'aets.assign_exam_teacher_student_id',
-        
-        
-        
-        ]
-    )
-    ->get();
+                                  ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                  ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+                                  ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                                  ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                                  ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+                                  ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+                                  ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                                  ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+                                      $join->on('aet.teacher_id', '=', 'tsd.evaluator')
+                                          ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+                                  })
+                                  ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+                                  ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+                                  ->join('users as u', 'u.id', '=', 'aet.teacher_id')
+                                  ->join('users as u_s', 'u_s.id', '=', 'aes.student_id')
+                                  ->leftJoin('adm_tran_result_details_tab_entry as rdte', function($join) {
+                                      $join->on('rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
+                                          ->on('rdte.examination_question_id', '=', 'eq.examination_question_id');
+                                  })
+                                  ->where('tsd.top_sheet_details_id',$topsheetId)
+                                  ->select([
+                                    'rdte.result_details_tab_entry_id',
+                                    'rdte.answer_status',
+                                    'rdte.weightage',
+                                    'rdte.negative_marks',
+                                    'eq.examination_question_id',
+                                    'aes.assign_exam_student_id',
+                                    'aets.assign_exam_teacher_student_id'
+                                  ])
+                                  ->get();
 
     $evaluator_result = array();
-
+    $evaluator_max_weightage = [];
     foreach($results as $key=>$value)
     {
       $evaluator_result[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
-
+      if (!isset($evaluator_max_weightage[$value->assign_exam_teacher_student_id])) {
+        $evaluator_max_weightage[$value->assign_exam_teacher_student_id] = 0;
+      }
+      $evaluator_max_weightage[$value->assign_exam_teacher_student_id] += ($value->weightage ?? 0);
     }
-
-    $evaluator_max_weightage = [];
-    foreach($evaluator_result as $studentId => $studentQuestions) {
-        $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
-            // Find the examination_configuration_details_id for this question
-            $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
-            return $question ? $question->examination_configuration_details_id : null;
-        });
-        
-        $evaluator_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
-            return $sectionResults->max('weightage') ?? 0;
-        })->sum();
-    }
+    
+    // foreach($evaluator_result as $studentId => $studentQuestions) {
+    //   $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
+    //       // Find the examination_configuration_details_id for this question
+    //       $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
+    //       return $question ? $question->examination_configuration_details_id : null;
+    //   });
+    //   $evaluator_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
+    //       return $sectionResults->max('weightage') ?? 0;
+    //   })->sum();
+    // }
 
 
    /*End evelutor*/
@@ -548,88 +539,94 @@ class ExaminationEvaluationController extends Controller
    /*teacher_student_scutinizer*/
 
     $teacher_student_scutinizer = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
-    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
-    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
-    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
-    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
-        $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
-             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
-    })
-    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
-    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
-    
-    ->join('users as u', 'u.id', '=', 'aes.student_id')
-    ->where('tsd.top_sheet_details_id', $topsheetId)
-    ->select([
-    'aets.*',
-    'aes.assign_exam_student_id',
-    'aes.student_id',
-    'u.identification_number',
-    'u.full_name',
-    'u.fname',
-    'u.lname',
-    'u.user_img'
-    ])
-    ->get();
+                                                    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                                    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+                                                    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                                                    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                                                    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+                                                        $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
+                                                            ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                                            ->where('aet.role_id',2);
+                                                    })
+                                                    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+                                                    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+                                                    
+                                                    ->join('users as u', 'u.id', '=', 'aes.student_id')
+                                                    ->where('tsd.top_sheet_details_id', $topsheetId)
+                                                    ->select([
+                                                      'aets.*',
+                                                      'aes.assign_exam_student_id',
+                                                      'aes.student_id',
+                                                      'u.identification_number',
+                                                      'u.full_name',
+                                                      'u.fname',
+                                                      'u.lname',
+                                                      'u.user_img'
+                                                    ])
+                                                    ->get();
 
     $results_scutinizer = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
-    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
-    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
-    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
-    ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
-    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
-    ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
-    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
-        $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
-             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
-    })
-    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
-    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
-    ->join('users as u', 'u.id', '=', 'aet.teacher_id')
-    ->join('users as u_s', 'u_s.id', '=', 'aes.student_id')
-    ->leftJoin('adm_tran_result_details_tab_entry as rdte', function($join) {
-        $join->on('rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
-             ->on('rdte.examination_question_id', '=', 'eq.examination_question_id');
-    })
-    ->where('tsd.top_sheet_details_id',$topsheetId)
-    ->select(
-        [
-        'rdte.result_details_tab_entry_id',
-        'rdte.answer_status',
-        'rdte.weightage',
-        'rdte.negative_marks',
-
-        'eq.examination_question_id',
-        'aes.assign_exam_student_id',
-        'aets.assign_exam_teacher_student_id',
-        
-        ]
-    )
-    ->get();
+                                            ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+                                            ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                                            ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                                            ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+                                            ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+                                            ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                                            ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+                                                $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
+                                                    ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+                                            })
+                                            ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+                                            ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+                                            ->join('users as u', 'u.id', '=', 'aet.teacher_id')
+                                            ->join('users as u_s', 'u_s.id', '=', 'aes.student_id')
+                                            ->leftJoin('adm_tran_result_details_tab_entry as rdte', function($join) {
+                                                $join->on('rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
+                                                    ->on('rdte.examination_question_id', '=', 'eq.examination_question_id');
+                                            })
+                                            ->where('tsd.top_sheet_details_id',$topsheetId)
+                                            ->select([
+                                              'rdte.result_details_tab_entry_id',
+                                              'rdte.answer_status',
+                                              'rdte.weightage',
+                                              'rdte.negative_marks',
+                                              'eq.examination_question_id',
+                                              'aes.assign_exam_student_id',
+                                              'aets.assign_exam_teacher_student_id',
+                                            ])
+                                            ->get();
 
     //dd($results_scutinizer);
 
     $scutinizer_result = array();
-
+    $scutinizer_max_weightage = [];                                          
     foreach($results_scutinizer as $key=>$value)
     {
       $scutinizer_result[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
-
+      if (!isset($scutinizer_max_weightage[$value->assign_exam_teacher_student_id])) {
+        $scutinizer_max_weightage[$value->assign_exam_teacher_student_id] = 0;
+      }
+      $scutinizer_max_weightage[$value->assign_exam_teacher_student_id] += ($value->weightage ?? 0);
     }
 
-    $scutinizer_max_weightage = [];
-    foreach($scutinizer_result as $studentId => $studentQuestions) {
-        $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
-            $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
-            return $question ? $question->examination_configuration_details_id : null;
-        });
+    // foreach($results_scutinizer as $key=>$value)
+    // {
+    //   $scutinizer_result[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
+
+    // }
+
+    // $scutinizer_max_weightage = [];
+    // foreach($scutinizer_result as $studentId => $studentQuestions) {
+    //     $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
+    //         $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
+    //         return $question ? $question->examination_configuration_details_id : null;
+    //     });
         
-        $scutinizer_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
-            return $sectionResults->max('weightage') ?? 0;
-        })->sum();
-    }
+    //     $scutinizer_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
+    //         return $sectionResults->max('weightage') ?? 0;
+    //     })->sum();
+    // }
 
 
    /*End Scutinizer*/
@@ -644,7 +641,8 @@ class ExaminationEvaluationController extends Controller
     ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
     ->join('adm_tran_assign_exam_teacher as aet', function($join) {
         $join->on('aet.teacher_id', '=', 'tsd.head_examiner')
-             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+             ->where('aet.role_id',3);
     })
     ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
     ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
@@ -700,24 +698,34 @@ class ExaminationEvaluationController extends Controller
     ->get();
 
     $scutinizer_head_examiner = array();
+    $head_examiner_max_weightage = [];
 
     foreach($results_head_examiner as $key=>$value)
     {
       $scutinizer_head_examiner[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
-
+      if (!isset($head_examiner_max_weightage[$value->assign_exam_teacher_student_id])) {
+        $head_examiner_max_weightage[$value->assign_exam_teacher_student_id] = 0;
+      }
+      $head_examiner_max_weightage[$value->assign_exam_teacher_student_id] += ($value->weightage ?? 0);
     }
 
-    $head_examiner_max_weightage = [];
-    foreach($scutinizer_head_examiner as $studentId => $studentQuestions) {
-        $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
-            $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
-            return $question ? $question->examination_configuration_details_id : null;
-        });
+    // foreach($results_head_examiner as $key=>$value)
+    // {
+    //   $scutinizer_head_examiner[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
+
+    // }
+
+    // $head_examiner_max_weightage = [];
+    // foreach($scutinizer_head_examiner as $studentId => $studentQuestions) {
+    //     $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
+    //         $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
+    //         return $question ? $question->examination_configuration_details_id : null;
+    //     });
         
-        $head_examiner_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
-            return $sectionResults->max('weightage') ?? 0;
-        })->sum();
-    }
+    //     $head_examiner_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
+    //         return $sectionResults->max('weightage') ?? 0;
+    //     })->sum();
+    // }
 
 
    /*End Head Examiner*/
@@ -741,7 +749,8 @@ class ExaminationEvaluationController extends Controller
     $groupedQuestions = $questions->groupBy('examination_configuration_details_id');
 
     foreach ($groupedQuestions as $configDetailsId => $groupQuestions) {
-        $maxAttempt = $groupQuestions->first()->max_attempt_question ?? $groupQuestions->count();
+        //$maxAttempt = $groupQuestions->first()->max_attempt_question ?? $groupQuestions->count();
+        $maxAttempt = $groupQuestions->count();
         if ($maxAttempt == 0) {
             $maxAttempt = $groupQuestions->count();
         }
@@ -1064,7 +1073,8 @@ class ExaminationEvaluationController extends Controller
                         if ($questions_by_section && $questions_by_section->count() > 0) {
                             foreach ($questions_by_section as $section_questions) {
                                 $arr = $section_questions->toArray();
-                                $max = $arr[0]['max_attempt_question'] ?? 0;
+                                //$max = $arr[0]['max_attempt_question'] ?? 0;
+                                $max = 0;
                                 
                                 if ($max > 0) {
                                     // Sort by marks obtained (descending) to get highest marks first
@@ -1452,8 +1462,8 @@ class ExaminationEvaluationController extends Controller
                 ]);
             }
 
-            Session::flash('success', trans('flash.Done', ['module' => 'Marks Edit']));
-            Session::flash('success_details', trans('flash.CompletedSuccessfully', ['title' => 'Marks Edit']));
+            Session::flash('success', trans('flash.Done', ['module' => 'Marks Entry']));
+            Session::flash('success_details', trans('flash.CompletedSuccessfully', ['title' => 'Marks Entry']));
             return redirect()->back();
 
         } catch (Exception $e) {

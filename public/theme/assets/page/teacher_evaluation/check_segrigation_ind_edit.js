@@ -66,20 +66,23 @@ $(function () {
             });
             
             if (sectionMarks.length > 0) {
-                if (maxAttempt > 0) {
-                    // Sort descending and take only top N marks
-                    sectionMarks.sort((a, b) => b - a);
-                    const topMarks = sectionMarks.slice(0, maxAttempt);
+              sectionMarks.forEach(mark => {
+                total += mark;
+              });
+                // if (maxAttempt > 0) {
+                //     // Sort descending and take only top N marks
+                //     sectionMarks.sort((a, b) => b - a);
+                //     const topMarks = sectionMarks.slice(0, maxAttempt);
                     
-                    topMarks.forEach(mark => {
-                        total += mark;
-                    });
-                } else {
-                    // No max-attempt limit, sum all marks
-                    sectionMarks.forEach(mark => {
-                        total += mark;
-                    });
-                }
+                //     topMarks.forEach(mark => {
+                //         total += mark;
+                //     });
+                // } else {
+                //     // No max-attempt limit, sum all marks
+                //     sectionMarks.forEach(mark => {
+                //         total += mark;
+                //     });
+                // }
             }
         });
         

@@ -62,6 +62,7 @@ Route::prefix('arivoo')->group(function (){
 
 		/* My Class */
 		Route::get('getClassDetails','Api\RoutineController@getClassDetails'); // For Teacher & Student Both
+    Route::get('getClassJoiningLink','Api\RoutineController@getClassJoiningLink');
     Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass'); // For Teacher Only
 
 		/* My Course Details */
