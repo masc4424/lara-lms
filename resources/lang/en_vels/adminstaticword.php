@@ -1747,4 +1747,7 @@ return [
     'returned' => 'Returned',
     'TimeTable' => 'TimeTable',
     'Table' => 'Table',
+    'Expected' => 'Expected',
+    'student_signature' => 'student signature',
+    'ShowFilesstudent_signature' => 'Student Signature',
 ];

@@ -3,13 +3,19 @@
   $calc_total = 0;
   
   if(isset($questions_by_section) && $questions_by_section->count() > 0) {
-    foreach($questions_by_section as $questions) {
+    /*foreach($questions_by_section as $questions) {
       $arr = $questions->toArray();
       $max = $arr[0]['max_attempt_question'] ?? 0;
       
       usort($arr, fn($a, $b) => $b['question_weightage'] <=> $a['question_weightage']);
       
       foreach(array_slice($arr, 0, $max) as $q) {
+        $calc_total += $q['question_weightage'];
+      }
+    }*/
+    foreach($questions_by_section as $questions) {
+      $arr = $questions->toArray();
+      foreach($arr as $q) {
         $calc_total += $q['question_weightage'];
       }
     }
@@ -28,13 +34,13 @@
   <input type="hidden" name="assign_exam_teacher_student_id" value="{{$assign_exam_teacher_student_id}}">
   <input type="hidden" name="current_role_id" value="{{$current_role_id}}">
   
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <p>registration_no: {{$student_data->registration_no ?? ''}}</p>
+  <!-- <div class="d-flex justify-content-between align-items-center mb-3">
+    <p>Registration No.: {{$student_data->registration_no ?? ''}}</p>
     <h5 class="fw-bold mb-0">Edit Marks</h5>
     <div class="d-flex align-items-center gap-3 text-muted small">
       <div class="text-dark">Calculated Marks - <span class="text-dark" id="calculatedMarks" data-expected-score="{{ $student_data->student_score ?? 0 }}">{{ (int)$student_data->student_score ?? 0 }}</span>/<span id="totalMarks">{{ (int)$display_total_marks }}</span></div>
     </div>
-  </div>
+  </div> -->
   
   @if(isset($questions_by_section) && $questions_by_section->count() > 0)
     @php $global_question_counter = 0; @endphp
@@ -64,7 +70,7 @@
           $question_index = $global_question_counter;
           $display_number = $global_question_counter + 1;
         @endphp
-        <div class="col border p-3 text-center d-flex flex-column justify-content-center align-items-center">
+        <div class="col border p-3 text-center d-flex flex-column justify-content-center align-items-center @if($question['marks_obtain'] !== null) border-primary bg-light @endif">
           <div class="d-flex align-items-center justify-content-center mb-2">
             <strong class="me-2">Q{{$display_number}}</strong>
             <input type="number"

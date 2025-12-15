@@ -50,9 +50,9 @@
         <h5 class="mb-0">Evaluator Section</h5>
         <small class="text-muted">
           Evaluator:{{ \App\Models\User::find($top_sheet_details->evaluator)->full_name ?? 'N/A' }}
-        @if(Auth::user()->id == $top_sheet_details->evaluator)
+          @if(Auth::user()->id == $top_sheet_details->evaluator)
           <span class="badge bg-primary ms-2">You</span>
-        @endif
+          @endif
         </small>
       </div>
     </div>
@@ -60,7 +60,7 @@
     <div class="card-body p-0">
       @if(count($teacher_student) > 0)
         <div class="card-datatable table-responsive text-nowrap">
-          <table id="datatable_evaluator" class="datatables-basic table role-evaluation-table" 
+          <table id="datatable_evaluator" class="datatables-basic table table-bordered role-evaluation-table" 
                 data-role-id="1" data-can-edit="true">
             <thead>
               @if($questions->where('group_name', '!=', '')->count() > 0)
@@ -106,13 +106,18 @@
                         <small class="text-muted">{{ $student->identification_number ?? 'N/A' }}</small>
                       </div>
                     </div>
-                    @if($top_sheet_details->evaluator_recept_date && !$top_sheet_details->evaluator_submition_date && Auth::user()->id == $top_sheet_details->evaluator )
-                    <a href="javascript:void(0);" class="form-open" 
-                      data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
-                      data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
-                      data-exam="Bulk Paper Checking">
-                      <i class="ti ti-edit me-sm-1"></i>
-                    </a>
+                    
+                      @if($top_sheet_details->evaluator_recept_date && Auth::id() == $top_sheet_details->evaluator && $top_sheet_details->evaluation_status !== 's' &&
+                        (($top_sheet_details->evaluator_expected_submition_date && now()->lte($top_sheet_details->evaluator_expected_submition_date)) ||
+                        (!$top_sheet_details->evaluator_expected_submition_date)))
+                      <a href="javascript:void(0);" class="form-open" 
+                        data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
+                        data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
+                        data-exam="Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})"
+                        data-calculated-marks="{{ formatNumber($evaluator_max_weightage[$student->assign_exam_teacher_student_id] ?? 0) }}"
+                        data-total-marks="{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}">
+                        <i class="ti ti-edit me-sm-1"></i>
+                      </a>
                     @endif
                   </div>
                 </td>
@@ -160,7 +165,7 @@
   <div class="card mt-3">
     <div class="card-header d-flex align-items-center justify-content-between">
       <div>
-        <h5 class="mb-0">Scutinizer Section</h5>
+        <h5 class="mb-0">Scrutinizer Section</h5>
         <small class="text-muted">
           Scutinizer: {{ \App\Models\User::find($top_sheet_details->scrutinizer)->full_name ?? 'N/A' }}
           @if(Auth::user()->id == $top_sheet_details->scrutinizer)
@@ -179,6 +184,7 @@
               @if($questions->where('group_name', '!=', '')->count() > 0)
                 <tr>
                   <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">Student</th>
+                  <th class="border text-center align-middle" style="min-width: 80;" rowspan="2">Evaluator Total</th>
                   <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Total</th>
                   @foreach($questions->groupBy('group_name') as $groupName => $groupQuestions)
                     @if(!empty($groupName))
@@ -210,6 +216,14 @@
                 @php
                   // Define evaluatorStudent ONCE per student row
                   $evaluatorStudent = $teacher_student->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
+                  // Get scrutinizer max weightage for this student
+                    $evaluatorMarks = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
+                    $scrutinizerMax = $scutinizer_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
+                    
+                    // If scrutinizer hasn't marked yet, fall back to evaluator's max
+                    if ($scrutinizerMax == 0 && $evaluatorStudent) {
+                        $scrutinizerMax = $evaluatorMarks;
+                    }
                 @endphp
                 
                 <tr data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2">
@@ -224,28 +238,26 @@
                           <small class="text-muted">{{ $student->identification_number ?? 'N/A' }}</small>
                         </div>
                       </div>
-                      
-                      @if($top_sheet_details->scrutinizer_recept_date && !$top_sheet_details->scrutinizer_submition_date && Auth::user()->id == $top_sheet_details->scrutinizer )
-                      <a href="javascript:void(0);" class="form-open" 
-                        data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
-                        data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
-                        data-exam="Bulk Paper Checking">
-                        <i class="ti ti-edit me-sm-1"></i>
-                      </a>
+                      @if($top_sheet_details->scrutinizer_recept_date && Auth::id() == $top_sheet_details->scrutinizer && $top_sheet_details->scrutinizer_status !== 's' &&
+                        (($top_sheet_details->scrutinizer_expected_submition_date && now()->lte($top_sheet_details->scrutinizer_expected_submition_date)) ||
+                        (!$top_sheet_details->scrutinizer_expected_submition_date)))
+                        <a href="javascript:void(0);" class="form-open" 
+                          data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
+                          data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
+                          data-exam="Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})"
+                          data-calculated-marks="{{formatNumber($scrutinizerMax)}}"
+                          data-total-marks="{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}">
+                          <i class="ti ti-edit me-sm-1"></i>
+                        </a>
                       @endif
                     </div>
                   </td>
+
+                  <td class="border text-center total-marks-cell @if($evaluatorMarks !=$scrutinizerMax) text-danger fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2" style="min-width: 80px;">
+                      {{ formatNumber($evaluatorMarks) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
+                  </td>
                   
-                  <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2" style="min-width: 80px;">
-                      @php
-                          // Get scrutinizer max weightage for this student
-                          $scrutinizerMax = $scutinizer_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
-                          
-                          // If scrutinizer hasn't marked yet, fall back to evaluator's max
-                          if ($scrutinizerMax == 0 && $evaluatorStudent) {
-                              $scrutinizerMax = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
-                          }
-                      @endphp
+                  <td class="border text-center total-marks-cell @if($evaluatorMarks !=$scrutinizerMax) text-success fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2" style="min-width: 80px;">
                       {{ formatNumber($scrutinizerMax) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
                   </td>
                   
@@ -338,6 +350,8 @@
               @if($questions->where('group_name', '!=', '')->count() > 0)
                 <tr>
                   <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">Student</th>
+                  <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Evaluator Total</th>
+                  <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Scrutinizer Total</th>
                   <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Total</th>
                   @foreach($questions->groupBy('group_name') as $groupName => $groupQuestions)
                     @if(!empty($groupName))
@@ -366,104 +380,134 @@
            
             <tbody>
               @foreach($teacher_student_head_examiner as $key => $student)
-              <tr data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1">
-                <td class="border text-center" style="min-width: 200px;">
-                  <div class="align-items-center align-items-lg-start d-flex justify-content-between">
-                    <div class="d-flex align-items-center">
-                      <img src="{{ Avatar::create($student->full_name ?? 'Student')->toBase64() }}" 
-                          alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
-                      <div>
-                        <strong>{{ $student->full_name ?? 'N/A' }}</strong>
-                        <br>
-                        <small class="text-muted">{{ $student->identification_number ?? 'N/A' }}</small>
+                @php
+                  // Get evaluator student record and marks
+                  $evaluatorStudent = $teacher_student->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
+                  $evaluatorMarks = $evaluatorStudent ? ($evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0) : 0;
+
+                  // Get scrutinizer student record and marks
+                  $scrutinizerStudent = $teacher_student_scutinizer->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
+                  $scrutinizerMarks = $scrutinizerStudent ? ($scutinizer_max_weightage[$scrutinizerStudent->assign_exam_teacher_student_id] ?? 0) : 0;
+                  
+                  // Get head examiner marks
+                  $headExaminerMarks = $head_examiner_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
+                  
+                  // Calculate final total (head examiner > scrutinizer > evaluator)
+                  $finalTotal = $headExaminerMarks > 0 ? $headExaminerMarks : ($scrutinizerMarks > 0 ? $scrutinizerMarks : $evaluatorMarks);
+                @endphp
+                <tr data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1">
+                  <td class="border text-center" style="min-width: 200px;">
+                    <div class="align-items-center align-items-lg-start d-flex justify-content-between">
+                      <div class="d-flex align-items-center">
+                        <img src="{{ Avatar::create($student->full_name ?? 'Student')->toBase64() }}" 
+                            alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
+                        <div>
+                          <strong>{{ $student->full_name ?? 'N/A' }}</strong>
+                          <br>
+                          <small class="text-muted">{{ $student->identification_number ?? 'N/A' }}</small>
+                        </div>
                       </div>
+  
+                      @if($top_sheet_details->head_examiner_recept_date && Auth::id() == $top_sheet_details->head_examiner && $top_sheet_details->head_examiner_status !== 's' &&
+                        (($top_sheet_details->head_examiner_expected_submition_date && now()->lte($top_sheet_details->head_examiner_expected_submition_date)) ||
+                        (!$top_sheet_details->head_examiner_expected_submition_date)))
+                        <a href="javascript:void(0);" class="form-open" 
+                          data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
+                          data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
+                          data-exam="Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})"
+                          data-calculated-marks="{{ formatNumber($finalTotal) }}"
+                          data-total-marks="{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}">
+                          <i class="ti ti-edit me-sm-1"></i>
+                        </a>
+                      @endif
                     </div>
- 
-                    @if($top_sheet_details->head_examiner_recept_date && !$top_sheet_details->head_examiner_submition_date  && Auth::user()->id == $top_sheet_details->head_examiner)
-                    <a href="javascript:void(0);" class="form-open" 
-                      data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
-                      data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
-                      data-exam="Bulk Paper Checking">
-                      <i class="ti ti-edit me-sm-1"></i>
-                    </a>
-                    @endif
-                  </div>
-                </td>
-                
-                <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="3" style="min-width: 80px;">
-                    @php
-                        // Get head examiner max weightage for this student
-                        $headExaminerMax = $head_examiner_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
-                        
-                        // If head examiner hasn't marked, fall back to scrutinizer
-                        if ($headExaminerMax == 0) {
-                            $scrutinizerStudent = $teacher_student_scutinizer->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
-                            if ($scrutinizerStudent) {
-                                $headExaminerMax = $scutinizer_max_weightage[$scrutinizerStudent->assign_exam_teacher_student_id] ?? 0;
-                            }
-                            
-                            // If still 0, fall back to evaluator
-                            if ($headExaminerMax == 0) {
-                                $evaluatorStudent = $teacher_student->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
-                                if ($evaluatorStudent) {
-                                    $headExaminerMax = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
-                                }
-                            }
-                        }
-                    @endphp
-                    {{ formatNumber($headExaminerMax) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
-                </td>
-                
-                @foreach($questions as $key => $question)
-                <td class="border text-center" style="min-width: 100px;">
-                  <div class="d-flex justify-content-center align-items-center" style="height: 31px;">
-                    @php
-                        // Get head examiner marks for THIS head examiner's assignment
-                        $headExaminerMarks = isset($results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id]) 
-                            ? $results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage 
-                            : 0;
-                        
-                        // Get scrutinizer marks for the SAME STUDENT (using assign_exam_student_id as the key)
-                        $scrutinizerMarks = 0;
-                        
-                        // Find the scrutinizer's assign_exam_teacher_student_id for this student
-                        $scrutinizerStudent = collect($teacher_student_scutinizer)
-                            ->firstWhere('assign_exam_student_id', $student->assign_exam_student_id);
-                        
-                        if ($scrutinizerStudent && isset($results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id][$question->examination_question_id])) {
-                            $scrutinizerMarks = $results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
-                        }
-                        
-                        // If no scrutinizer marks, fall back to evaluator marks
-                        $evaluatorMarks = 0;
-                        if ($scrutinizerMarks == 0) {
-                            $evaluatorStudent = collect($teacher_student)
-                                ->firstWhere('assign_exam_student_id', $student->assign_exam_student_id);
-                            
-                            if ($evaluatorStudent && isset($results[$evaluatorStudent->assign_exam_teacher_student_id][$question->examination_question_id])) {
-                                $evaluatorMarks = $results[$evaluatorStudent->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
-                            }
-                        }
-                        
-                        // Priority: Head Examiner > Scrutinizer > Evaluator
-                        $displayMarks = $headExaminerMarks > 0 ? $headExaminerMarks : ($scrutinizerMarks > 0 ? $scrutinizerMarks : $evaluatorMarks);
-                    @endphp
-                    <span class="marks-display"
-                          data-question-id="{{ $question->examination_question_id }}"
-                          data-student-id="{{ $student->assign_exam_student_id }}"
-                          data-role-id="3"
-                          data-max-marks="{{ $question->weightage ?? 0 }}"
-                          data-config-details-id="{{ $question->examination_configuration_details_id ?? '' }}"
-                          data-marks-value="{{ $displayMarks ?? 0 }}">
-                      {{ formatNumber($displayMarks ?? 0) }}/{{ formatNumber($question->weightage ?? 0) }}
-                    </span>
-                  </div>
-                </td>
-                @endforeach
-              </tr>
+                  </td>
+
+                  <td class="border text-center total-marks-cell @if($evaluatorMarks != $scrutinizerMarks) text-danger fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
+                    {{ formatNumber($evaluatorMarks) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
+                  </td>
+
+                  <td class="border text-center total-marks-cell @if($evaluatorMarks != $scrutinizerMarks && $scrutinizerMarks > 0) text-danger fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2" style="min-width: 80px;">
+                    {{ formatNumber($scrutinizerMarks) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
+                  </td>
+
+                  <td class="border text-center total-marks-cell @if($scrutinizerMarks != $finalTotal && $finalTotal > 0) text-success fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="3" style="min-width: 80px;">
+                    {{ formatNumber($finalTotal) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
+                  </td>
+                  
+                  {{-- <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="3" style="min-width: 80px;">
+                      @php
+                          // Get head examiner max weightage for this student
+                          $headExaminerMax = $head_examiner_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
+                          
+                          // If head examiner hasn't marked, fall back to scrutinizer
+                          if ($headExaminerMax == 0) {
+                              $scrutinizerStudent = $teacher_student_scutinizer->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
+                              if ($scrutinizerStudent) {
+                                  $headExaminerMax = $scutinizer_max_weightage[$scrutinizerStudent->assign_exam_teacher_student_id] ?? 0;
+                              }
+                              
+                              // If still 0, fall back to evaluator
+                              if ($headExaminerMax == 0) {
+                                  $evaluatorStudent = $teacher_student->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
+                                  if ($evaluatorStudent) {
+                                      $headExaminerMax = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
+                                  }
+                              }
+                          }
+                      @endphp
+                      {{ formatNumber($headExaminerMax) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
+                  </td> --}}
+                  
+                  @foreach($questions as $key => $question)
+                  <td class="border text-center" style="min-width: 100px;">
+                    <div class="d-flex justify-content-center align-items-center" style="height: 31px;">
+                      @php
+                          // Get head examiner marks for THIS head examiner's assignment
+                          $headExaminerMarks = isset($results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id]) 
+                              ? $results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage 
+                              : 0;
+                          
+                          // Get scrutinizer marks for the SAME STUDENT (using assign_exam_student_id as the key)
+                          $scrutinizerMarks = 0;
+                          
+                          // Find the scrutinizer's assign_exam_teacher_student_id for this student
+                          $scrutinizerStudent = collect($teacher_student_scutinizer)
+                              ->firstWhere('assign_exam_student_id', $student->assign_exam_student_id);
+                          
+                          if ($scrutinizerStudent && isset($results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id][$question->examination_question_id])) {
+                              $scrutinizerMarks = $results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
+                          }
+                          
+                          // If no scrutinizer marks, fall back to evaluator marks
+                          $evaluatorMarks = 0;
+                          if ($scrutinizerMarks == 0) {
+                              $evaluatorStudent = collect($teacher_student)
+                                  ->firstWhere('assign_exam_student_id', $student->assign_exam_student_id);
+                              
+                              if ($evaluatorStudent && isset($results[$evaluatorStudent->assign_exam_teacher_student_id][$question->examination_question_id])) {
+                                  $evaluatorMarks = $results[$evaluatorStudent->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
+                              }
+                          }
+                          
+                          // Priority: Head Examiner > Scrutinizer > Evaluator
+                          $displayMarks = $headExaminerMarks > 0 ? $headExaminerMarks : ($scrutinizerMarks > 0 ? $scrutinizerMarks : $evaluatorMarks);
+                      @endphp
+                      <span class="marks-display"
+                            data-question-id="{{ $question->examination_question_id }}"
+                            data-student-id="{{ $student->assign_exam_student_id }}"
+                            data-role-id="3"
+                            data-max-marks="{{ $question->weightage ?? 0 }}"
+                            data-config-details-id="{{ $question->examination_configuration_details_id ?? '' }}"
+                            data-marks-value="{{ $displayMarks ?? 0 }}">
+                        {{ formatNumber($displayMarks ?? 0) }}/{{ formatNumber($question->weightage ?? 0) }}
+                      </span>
+                    </div>
+                  </td>
+                  @endforeach
+                </tr>
               @endforeach
             </tbody>
-     
           </table>
         </div>
 
