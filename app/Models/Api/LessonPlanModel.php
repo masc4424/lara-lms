@@ -27,7 +27,7 @@ class LessonPlanModel extends Model
         lpc.co_id, 
         co.co_order, 
         co.description,
-        IF(rlps.partial_status, 'p', 'i') as partial_status
+        rlps.is_complete as partial_status
       FROM adm_tran_teacher_lesson_plan_course AS tlpc
       JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
@@ -41,7 +41,7 @@ class LessonPlanModel extends Model
         FROM adm_mst_routine_lesson_plan_session AS rlps
         JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
         JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
-        WHERE rlps.partial_status = 'c'
+        WHERE rlps.is_complete = 'c'
       ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
       WHERE t2.lesson_plan_id IS NULL"));
 
@@ -70,7 +70,7 @@ class LessonPlanModel extends Model
         FROM adm_mst_routine_lesson_plan_session AS rlps
         JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
         JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
-        WHERE rlps.partial_status = 'c'
+        WHERE rlps.is_complete = 'c'
       ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
       WHERE t2.lesson_plan_id IS NULL"));
 
@@ -89,6 +89,7 @@ class LessonPlanModel extends Model
         lpu.order_of_units,
         lpu.unit_title,
         lpu.learning_outcome as unit_learning_outcome,
+        rlps.partial_status as unit_status,
         lpc.co_id,
         co.co_order,
         co.description
@@ -96,6 +97,7 @@ class LessonPlanModel extends Model
       JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
       JOIN adm_tran_lesson_plan_units as lpu on lpu.lesson_plan_id = lp.lesson_plan_id
+      LEFT JOIN adm_mst_routine_lesson_plan_session AS rlps ON rlps.teacher_lesson_plan_course_session_id = tlpcs.teacher_lesson_plan_course_session_id AND lpu.lesson_plan_units_id = rlps.lesson_plan_units_id
       LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id = lpu.lesson_plan_units_id
       LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
       WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId) as t1
@@ -105,7 +107,7 @@ class LessonPlanModel extends Model
         FROM adm_mst_routine_lesson_plan_session AS rlps
         JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
         JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
-        WHERE rlps.partial_status = 'c'
+        WHERE rlps.is_complete = 'c'
       ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
       WHERE t2.lesson_plan_id IS NULL"));
 
@@ -140,7 +142,7 @@ class LessonPlanModel extends Model
         FROM adm_mst_routine_lesson_plan_session AS rlps
         JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
         JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
-        WHERE rlps.partial_status = 'c'
+        WHERE rlps.is_complete = 'c'
       ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
       WHERE t2.lesson_plan_id IS NULL"));
 
@@ -176,7 +178,7 @@ class LessonPlanModel extends Model
         FROM adm_mst_routine_lesson_plan_session AS rlps
         JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
         JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
-        WHERE rlps.partial_status = 'c'
+        WHERE rlps.is_complete = 'c'
       ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
       WHERE t2.lesson_plan_id IS NULL"));
 
@@ -206,7 +208,7 @@ class LessonPlanModel extends Model
         FROM adm_mst_routine_lesson_plan_session AS rlps
         JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
         JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
-        WHERE rlps.partial_status = 'c'
+        WHERE rlps.is_complete = 'c'
       ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
       WHERE t2.lesson_plan_id IS NULL"));
 
@@ -217,7 +219,7 @@ class LessonPlanModel extends Model
       $btlGroup = $lessonPlansBTL->where('lesson_plan_id', $first->lesson_plan_id);
   
       // Fetch Units for this lesson plan
-      $unitGroup = $lessonPlansUnitsCO->where('lesson_plan_id', $first->lesson_plan_id)->map(function ($unit) use ($lessonPlansUnitsBTL, $lessonPlansUnitsCO) {
+      $unitGroup = $lessonPlansUnitsCO->where('lesson_plan_id', $first->lesson_plan_id)->unique('lesson_plan_units_id')->map(function ($unit) use ($lessonPlansUnitsBTL, $lessonPlansUnitsCO) {
           
         // Fetch class outcomes related to this specific unit (using `lesson_plan_units_id`)
         $unitClassOutcomes = $lessonPlansUnitsCO->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($item) => !is_null($item->co_id));
@@ -229,6 +231,7 @@ class LessonPlanModel extends Model
           'unitId'  => (int)$unit->lesson_plan_units_id,
           'unitTitle' => (string)$unit->unit_title,
           'unitLearingOutcomes' => (string)$unit->unit_learning_outcome,
+          'unitStatus' => (string)$unit->unit_status,
           'classOutcomes' => $unitClassOutcomes->map(fn($item) => [
               'id' => (int)$item->co_id,
               'title' => (string)'CO'.$item->co_order,

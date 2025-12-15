@@ -51,7 +51,8 @@ class EvaluateResultParameterController extends Controller
           ->leftJoin('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'rfmd.result_formate_header_id')
           ->leftJoin('adm_gc_marking_scheme_mst_course as msc', 'msc.mst_course_id', '=', 'courses.mst_courses_id')
           ->leftJoin('adm_mst_gc_marking_scheme_header as msh', 'msh.gc_marking_scheme_header_id', '=', 'msc.gc_marking_scheme_header_id')
-          ->where('courses.client_id', Auth::User()->client_id);
+          ->where('adm_mst_courses.client_id', Auth::User()->client_id)
+          ->where('adm_mst_courses.is_exam_paper','y');
     
         if ($request->university_program_id) {
           $courses->where('upc.university_program_id', $request->university_program_id);
@@ -63,10 +64,10 @@ class EvaluateResultParameterController extends Controller
           $courses = $courses->where('courses.id', $request->course_id);
         }
         if($request->code) {
-          $courses = $courses->where('courses.course_code','like','%'.$request->code.'%');
+          $courses = $courses->where('adm_mst_courses.course_code','like','%'.$request->code.'%');
         }
         if($request->course_type) {
-          $courses = $courses->where('courses.course_type_id',$request->course_type);
+          $courses = $courses->where('adm_mst_courses.course_type_id',$request->course_type);
         }
         if($request->gc_marking_scheme_header_id) {
           if($request->gc_marking_scheme_header_id == 'no_marking_scheme_applied') {
@@ -84,21 +85,22 @@ class EvaluateResultParameterController extends Controller
         }
         if($request->course_category_id)
         {
-          $courses =$courses->where('courses.course_category_id',$request->course_category_id);
+          $courses =$courses->where('adm_mst_courses.course_category_id',$request->course_category_id);
         }
 
         $courses = $courses->select([
-          'courses.id',
-          'courses.academic_struct_id',
-          'courses.course_code',
-          'courses.title',
-          'courses.is_active',
-          'rfmd.result_formate_marks_divition_id',
+          'adm_mst_courses.mst_courses_id as id',
+          'adm_mst_courses.academic_struct_id',
+          'adm_mst_courses.course_code',
+          'adm_mst_courses.title',
+          'adm_mst_courses.is_active',
+          'rfh.result_formate_header_id',
+          //'rfmd.result_formate_marks_divition_id',
           'rfh.name as result_format_name',
           'msc.gc_marking_scheme_header_id',
           'msh.name as marking_scheme_name',
       ])
-      ->groupBy('courses.id');
+      ->groupBy('adm_mst_courses.mst_courses_id');
     if(permissionCheck(['evaluate_result_parameter_grading_scheme', 'All Permission'])){
       $evaluate_result_parameter_grading_scheme = true;
     } else{
@@ -115,7 +117,7 @@ class EvaluateResultParameterController extends Controller
           return $row->title;
       })
       ->addColumn('grading_scheme', function($row) use($evaluate_result_parameter_grading_scheme){
-        if($row->result_formate_marks_divition_id){
+        if($row->result_formate_header_id){
           return $row->result_format_name ?? '-';
         } else {
           if($evaluate_result_parameter_grading_scheme){
@@ -187,7 +189,7 @@ class EvaluateResultParameterController extends Controller
           DB::beginTransaction();
           try {
               $course = Course::findOrFail($id);
-              $query = ResultFormateMarksDivision::applyGradingSchemeToCourse(Auth::id(),$id,$request->result_formate_header_id);
+              $query = MstCourse::where('mst_courses_id',$id)->update(['result_formate_header_id'=>$request->result_formate_header_id]);
               DB::commit();
 
               $successMsg = trans('flash.Assigned', ['module' => __('adminstaticword.Grading_Scheme')]);

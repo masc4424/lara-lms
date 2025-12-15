@@ -1,10 +1,17 @@
 'use strict';
+loadSelect2();
 
 window.onload = (function () {
+
+
   var dt_ajax_table = '.datatables-ajax';
   if (dt_ajax_table.length) {
     var config = {
       url: ajaxUrl,
+      data: {
+        section_id: $('#section_id').val(),
+        datatable: true
+      },
       language: {
         searchPlaceholder: "Search student here",
       },
@@ -42,6 +49,16 @@ window.onload = (function () {
     };
     loadDT(dt_ajax_table, config);
   }
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+ 
+      section_id: $('#section_id').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {

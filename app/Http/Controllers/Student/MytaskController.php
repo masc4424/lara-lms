@@ -54,9 +54,9 @@ class MytaskController extends Controller
                               if($row->exam_type == 'e'){
                                   $btn = date("d/m/Y",strtotime($row->end_time));
                               } else if($row->exam_type == 'q'){
-                                 $btn = date("d/m/Y",strtotime($row->end_date));
+                                 $btn = date("d/m/Y",strtotime($row->end_time));
                               } else if($row->exam_type == 'a'){
-                                  $btn = date("d/m/Y",strtotime($row->end_date));
+                                  $btn = date("d/m/Y",strtotime($row->end_time));
                               }
                             return $btn;
                           })

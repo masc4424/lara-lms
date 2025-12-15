@@ -64,7 +64,9 @@ class ExaminationModel extends Model
                   elps.start_time, 
                   exm.have_grace_time, 
                   exm.grace_time, 
-                  elps.end_time as end_at, 
+                  elps.end_time as end_at,
+                  elps.max_instruction_page_time,
+                  elps.max_answer_sheet_upload_time, 
                   exm.is_fixed_end_time, 
                   exm.instruction, 
                   exm.result_publish_type, 
@@ -78,16 +80,21 @@ class ExaminationModel extends Model
                   asgn_exm.is_paused, 
                   COALESCE(asgn_exm.time_elapsed,0) as time_elapsed, 
                   asgn_exm.end_at as exam_end_at,
+                  asgn_exm.upload_answer_sheet_start_time,
+                  asgn_exm.upload_answer_sheet_end_time,
                   IFNULL(exm.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
                   IF(exm.duration, least((exm.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time)), (TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
                   asgn_exm.is_photo_verification_required,
                   asgn_exm.all_question_one_file_upload,
-                  adm_mst_examination_name.name,exm.exam_type,exm_config.total_marks,exm.result_process_status,
+                  adm_mst_examination_name.name,exm.exam_type,
+                  exm_config.answer_sheet,
+                  exm_config.total_marks,exm.result_process_status,
                   CASE 
                     WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
                     WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
                     WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN elps.start_time AND DATE_ADD(elps.start_time,INTERVAL exm.grace_time MINUTE)) THEN 'yet_to_start'
                     WHEN(elps.start_time > '".$current_datetime."') THEN 'upcoming'
+                    WHEN(asgn_exm.is_excalate = 'y') THEN 'escalated'
                     WHEN(elps.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed'
                     WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NULL AND elps.end_time < '".$current_datetime."') THEN 'expired'
                     WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL exm.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'

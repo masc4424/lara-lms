@@ -31,8 +31,8 @@
             <div class="mt-4 card academy-content shadow-none border p-2">
               <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
             </div>
-          @elseif($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment')
-          <div class="d-flex">
+       {{--  @elseif($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment')
+           <div class="d-flex">
             @if(!$isExpired)
                 <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</span>
               @else
@@ -65,7 +65,17 @@
 
               @endif
             @endif
-            </div>
+            </div> --}}
+
+          @elseif($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment')
+            <div class="d-flex mt-4 justify-content-center">
+
+                <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.preprocessing',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> View {{ucfirst($course_structure_content_session->code)}}</button></form>
+
+
+            </div> 
+           
+
           @elseif($course_structure_content_session->code=='survey')
               <div class="d-flex mt-5 justify-content-center">
                 <a href="{{ route('survey.survey_view_response', ['id' => $course_structure_content_session->media_content, 'cid' => $course, 'sid' => $course_structure_content_session->course_structure_id]) }}" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect">

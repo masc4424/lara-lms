@@ -33,7 +33,7 @@
 
 
 <form class="row g-2" id="validation-form" method="get" action="{{route('teacher.reports.examination')}}" enctype="multipart/form-data">
-  <div class="col-md-2 mb-3">
+  {{-- <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
         <option value="">Programme</option>
@@ -42,7 +42,7 @@
         @endforeach
       </select>
     </div>
-  </div>
+  </div> --}}
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
@@ -104,7 +104,7 @@
                 <div class="d-flex justify-content-between align-items-start card-widget-2 pb-3 pb-sm-0">
                   <div>
                     <h6 class="mb-2">Duration</h6>
-                    <p class="mb-0 fw-medium">{{$exam_info->duration}} mins</p>
+                    <p class="mb-0 fw-medium">{{ !empty($exam_info->duration) ? round($exam_info->duration) . ' mins' : 'NA' }}</p>
                   </div>
                 </div>
                 <hr class="d-none d-sm-block d-lg-none">
@@ -124,7 +124,7 @@
         <div class="col-sm-12 col-lg-6">
           <div class="d-flex align-items-md-center justify-content-between align-items-start card-widget-2 pb-3 pb-sm-0">
             <div>
-             
+              {{-- <h6 class="mb-2">Question in which students performed least were 03,04,13,20</h6> --}}
             </div>
           </div>
         </div>
@@ -144,21 +144,61 @@
           <th>Correct</th>
           <th>Incorrect</th>
           <th>Accuracy</th>
-          
+          <th>Time</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
         @foreach($Rank_list as $key=>$value)
         <tr>
-          <td>1st</td>
+          <td>
+            @php
+                $rank = $value->student_rank;
+                if($rank == 1){ $rank .= 'st'; }
+                elseif($rank == 2){ $rank .= 'nd'; }
+                elseif($rank == 3){ $rank .= 'rd'; }
+                else { $rank .= 'th'; }
+            @endphp
+            {{ $rank }}
+          </td>
           <td>
             <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">{{$value->fname ? strtoupper(substr($value->fname,0,1)) : ''}} {{$value->lname ? strtoupper(substr($value->lname,0,1)) : ''}}</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span><small class="emp_post text-truncate text-muted">{{$value->id}}</small></div></div>
           </td>
-          <td><div class="d-flex justify-content-start align-items-center">{{$value->get_marks}} <sub>/{{$value->total_question}}</sub></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->get_marks}} <sub>/{{round($value->total_marks)}}</sub></div></td>
           <td><div class="d-flex justify-content-start align-items-center">{{$value->get_correct}} <sub>/{{$value->total_question}}</sub></div></td>
           <td><div class="d-flex justify-content-start align-items-center">{{$value->get_incorrect}} <sub>/{{$value->total_question}}</sub></div></td>
           <td><div class="d-flex justify-content-start align-items-center">{{round(100*$value->get_marks/$value->total_marks,2)}}%</div></td>
-          
+          <td>
+            <div class="d-flex justify-content-start align-items-center">
+              {{ $value->time_taken_minutes !== null ? $value->time_taken_minutes . ' min' : 'NA' }}
+              @if($value->time_taken_minutes !== null)
+                <sub>/ {{ $value->exam_duration_minutes }} min</sub>
+              @endif
+            </div>
+          </td>
+          <td>
+            <div class="d-inline-block">
+              <a href="javascript:void(0);" 
+                class="btn btn-sm btn-icon dropdown-toggle hide-arrow" 
+                data-bs-toggle="dropdown" 
+                aria-expanded="false">
+                <i class="text-primary ti ti-dots-vertical"></i>
+              </a>
+              <div class="dropdown-menu dropdown-menu-end m-0">
+                @if(permissionCheck(['teacher_reports_examination_view_response','All Permission']))
+                  <a class="dropdown-item" href="{{ route('myexams.view_exam_paper', $value->assign_exam_student_id) }}">
+                    View Response
+                  </a>
+                @endif
+                @if(permissionCheck(['teacher_reports_examination_view_exam_summary','All Permission']))
+                  <a class="dropdown-item" href="{{ route('myexams.result', $value->assign_exam_student_id) }}">
+                    View Exam Summary
+                  </a>
+                @endif
+              </div>
+            </div>
+          </td>
+
         </tr>
         @endforeach
       </tbody>
@@ -168,8 +208,8 @@
 @else
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
-    <h5 class="card-title">No Course Activity report lined up!</h5>
-    <p class="card-text">Please select a Term, Course & Section to view your exam reports !</p>
+    <h5 class="card-title">Please select a Term, Course & Exam</h5>
+    <p class="card-text">to view students Examination performance !</p>
   </div>
 </div>
 @endif

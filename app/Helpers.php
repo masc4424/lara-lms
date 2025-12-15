@@ -68,7 +68,8 @@
 
     function getexaminationState($examination_id,$user_id=NULL,$custom_param = null) // $custom_param = exam_lesson_plan_sesson_id or course_structure_content_session_id
     {
-      $current_datetime = date('Y-m-d H:i:s');
+    //   $current_datetime = date('Y-m-d H:i:s');
+    $current_datetime = \Carbon\Carbon::now('Asia/Kolkata')->format('Y-m-d H:i:s');
       $sql_obj = 	ExaminationModel::leftJoin("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
                                   ->leftJoin("users as u",function($join){
                                     $join->on("u.id", "=", "asgn_exm.student_id")
@@ -108,6 +109,7 @@
                                     WHEN(adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
                                     END AS exam_scheduled_status");
       $sql_obj = $sql_obj->orderBy('elps.start_time', 'ASC');
+    //   dd($sql_obj);
       return  $sql_obj->first();
     }
 
@@ -634,4 +636,21 @@ function decodeIdentificationNumber($id) {
 function getUserTypeByAPI($id)
 {
   return User::find($id)->user_type_mobile;
+}
+
+function getMimeFromExtension($filename)
+{
+  $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+  $map = [
+    'pdf' => 'application/pdf',
+    'jpg' => 'image/jpeg',
+    'jpeg' => 'image/jpeg',
+    'png' => 'image/png',
+    'gif' => 'image/gif',
+    'doc' => 'application/msword',
+    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ];
+
+  return $map[$ext] ?? 'application/octet-stream';
 }

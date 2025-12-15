@@ -108,8 +108,8 @@ class RoutineContoller extends Controller
       $class_event =  $class_event->selectRaw("
                               routine.routine_id as id,
                               routine_head.description as title,
-                              CONCAT(routine.date, 'T', routine_head.start_time) as start,
-                              CONCAT(routine.date, 'T', routine_head.end_time) as end,
+                              CONCAT(routine.date, 'T', routine.start_time) as start,
+                              CONCAT(routine.date, 'T', routine.end_time) as end,
                               concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
                               concat(u.fname,' ',u.lname) as instructor_full_name,
                               routine_head.routine_type,

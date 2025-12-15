@@ -546,6 +546,7 @@ use App\Course;
         Route::get('/get-institutes-from-city','AjaxController@getInstitutesFromCity')->name('ajax.getInstitutesFromCity');
         
 
+        Route::get('/get-term-details', 'AjaxController@getTermDetails')->name('ajax.getTermDetails');
 
         Route::get('/getsc_detailsBySchedule', 'AjaxController@getsc_detailsBySchedule')->name('ajax.getsc_detailsBySchedule');
         Route::get('/getsc_detailsByScheduleWithoutSlot', 'AjaxController@getsc_detailsByScheduleWithoutSlot')->name('ajax.getsc_detailsByScheduleWithoutSlot');

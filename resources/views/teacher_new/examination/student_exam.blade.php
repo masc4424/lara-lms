@@ -39,6 +39,54 @@
   </div>
 </div>
 
+@if($exam_details->exam_type != 'e')
+  <div class="row g-2 mb-3">
+    <div class="accordion mt-2" id="accordionExample">
+      <div class="card accordion-item">
+        <h2 class="accordion-header" id="headingTwo">
+          <button type="button"
+            class="accordion-button collapsed"
+            data-bs-toggle="collapse"
+            data-bs-target="#accordionTwo"
+            aria-expanded="true"
+            aria-controls="accordionTwo">
+            {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+          </button>
+        </h2>
+        <div id="accordionTwo"
+          class="accordion-collapse collapse"
+          aria-labelledby="headingTwo"
+          data-bs-parent="#accordionExample">
+          <div class="accordion-body">
+            
+              <div class="col-md-4 mb-3">
+                <div class="form-group">
+                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Section">
+                    <option value="">Section</option>
+                    @foreach($section as $val)
+                    <option value="{{$val->section_id}}" {{ $section_id ==  $val->section_id ? 'selected' : ''}}>{{$val->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+
+              <div class="justify-content-center mt-3 text-center">
+                <a href="{{route('reports.teacher_activity_course_performance')}}" class="btn btn-label-primary waves-effect">
+                  Reset
+                </a>
+                <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">
+                  {{ __('adminstaticword.Search') }}
+                </button>
+              </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  @endif
+
+
+
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
@@ -60,7 +108,8 @@
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.Examination')}}",
-    ajaxUrl = "{{route('teacher.examination.student_summary',$id)}}",
+    //ajaxUrl = "{{route('teacher.examination.student_summary',$id)}}",
+    ajaxUrl = "{{$ajaxUrl}}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/teacher/teacher_examination_center.js?v=".time())}}'></script>

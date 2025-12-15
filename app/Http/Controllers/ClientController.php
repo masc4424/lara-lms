@@ -1398,6 +1398,7 @@ class ClientController extends Controller
           'activity_log_enable_with_third_party_api_enable' => isset($request->activity_log_enable_with_third_party_api_enable) ? 'y' : 'n',
           'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
           'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
+          'is_exam_schedule_date_remove' => isset($request->is_exam_schedule_date_remove) ? 'y' : 'n',
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
           'examination_max_time' => $request->examination_max_time,
           'at_a_time_no_of_whatsapp_msg' => $request->at_a_time_no_of_whatsapp_msg,

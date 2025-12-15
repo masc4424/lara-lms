@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 
+use Carbon\Carbon;
+
 use DB;
 use Validator;
 use App\Models\Api\ExaminationModel;
@@ -83,8 +85,12 @@ class ExaminationController extends BaseController
             'resultStatus' => $resultStatus,
             'exam_method' =>$result->exam_method,
             'termName' => $result->term_name,
-            'requirePhotoVerification' => $result->is_photo_verification_required,
-            'answerSheet' => $result->all_question_one_file_upload ? ImageHelper::file_get_path('student_ans_files/' . $result->all_question_one_file_upload) : NULL
+            'requirePhotoVerification' => $result->is_photo_verification_required=='y' ? true : false,
+            'isAnswerUploadRequired' => ($result->answer_sheet == 'ue' ? false : true),
+            'answerSheetUploadStartTime' => $result->upload_answer_sheet_start_time,
+            'answerSheetUploadEndTime' => $result->upload_answer_sheet_end_time,
+            'answerSheet' => ($result->all_question_one_file_upload ? ImageHelper::file_get_path('student_ans_files/' . $result->all_question_one_file_upload) : NULL),
+            'answerSheetMimeType' => ($result->all_question_one_file_upload ? getMimeFromExtension($result->all_question_one_file_upload) : NULL),
           );
         }
         else
@@ -105,8 +111,12 @@ class ExaminationController extends BaseController
             'examStatus' => $result->exam_status,
             'exam_method' =>$result->exam_method,
             'termName' => $result->term_name,
-            'requirePhotoVerification' => 'n',
-            'answerSheet' => NULL
+            'requirePhotoVerification' => false,
+            'isAnswerUploadRequired' => false,
+            'answerSheetUploadStartTime' => NULL,
+            'answerSheetUploadEndTime' => NULL,
+            'answerSheet' => NULL,
+            'answerSheetMimeType' => NULL
           );
         }
 				
@@ -146,7 +156,21 @@ class ExaminationController extends BaseController
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
 				$questions = ExaminationModel::prepare_examination_questions($userId,$examDetails->assign_exam_student_id);
 				$current_datetime = date('Y-m-d H:i:s');
-				DB::table('adm_tran_assign_exam_student')->where('examination_id',$examId)->where('student_id',$userId)->update(['start_time'=>$current_datetime]);
+
+        $start_time = $current_datetime;
+        $duration_pending = $examDetails->duration_pending;
+        $upload_answer_sheet_start_time = Carbon::parse($start_time)->addSeconds((int)$duration_pending)->format('Y-m-d H:i:s');
+        $max_answer_sheet_upload_time = $examDetails->max_answer_sheet_upload_time ? $examDetails->max_answer_sheet_upload_time : 10;
+        $upload_answer_sheet_end_time = Carbon::parse($upload_answer_sheet_start_time)->addMinutes((int)$max_answer_sheet_upload_time)->format('Y-m-d H:i:s');
+
+        $update_data = [
+          'start_time'  => $current_datetime,
+          'upload_answer_sheet_start_time'  => $upload_answer_sheet_start_time,
+          'upload_answer_sheet_end_time' => $upload_answer_sheet_end_time,
+          'updated_by' => $userId
+        ];
+				DB::table('adm_tran_assign_exam_student')->where('examination_id',$examId)->where('student_id',$userId)->update($update_data);
+
 				$questionGroupLists = [];
 				foreach($questionGroups as $questionGroup)
 				{
@@ -425,6 +449,8 @@ class ExaminationController extends BaseController
 				//Update DB Data
 				$update_data = array(
 						'all_question_one_file_upload' => $filename,
+            'is_upload_one_pdf' => 'y',
+            'is_answer_sheet_upload' => 'y',
 						'all_question_one_comment' => $answerComments,
             'end_at' => $current_datetime,
 						'updated_by' => $userId

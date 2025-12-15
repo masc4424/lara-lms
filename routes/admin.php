@@ -373,6 +373,16 @@ Route::prefix('question')->group(function (){
                     Route::prefix('global-settings')->group(function (){
                         Route::any('/', 'ClientGlobalSettingsController@create')->name('global-settings.create');
                     });
+                    Route::prefix('time-table-template')->group(function (){
+                        Route::any('/', 'TimeTableTemplateController@index')->name('time_table_template.index');
+                        Route::any('/create', 'TimeTableTemplateController@create')->name('time_table_template.create');
+                        Route::any('/edit/{id}', 'TimeTableTemplateController@edit')->name('time_table_template.edit');
+                        Route::any('/update/{id}', 'TimeTableTemplateController@update')->name('time_table_template.update');    
+                        Route::any('/slot-create', 'TimeTableTemplateController@slotCreate')->name('time_table_template.slot_create');
+                        Route::any('/change-status','TimeTableTemplateController@change_status')->name('time_table_template.change_status');
+                        Route::post('/delete/{id}','TimeTableTemplateController@delete')->name('time_table_template.delete');
+
+                    });
                 });
 
                 /*==== Account Management ===*/
@@ -1661,6 +1671,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/', 'RoutineController@index')->name('routine.index');
                     Route::any('/fetch-events', 'RoutineController@fetch_events')->name('routine.fetch_events');
                     Route::any('/create', 'RoutineController@create')->name('routine.create');
+                    Route::any('/add-repetition-row', 'RoutineController@addRepetitionRow')->name('routine.addRepetitionRow');
                     Route::post('/delete','RoutineController@deleteRoutine')->name('routine.delete');
                     Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
                     Route::any('/route_schedule/modify-delete/{id}','RoutineController@routeScheduleModifyDelete')->name('routine.routeScheduleModifyDelete');
@@ -1673,6 +1684,14 @@ Route::prefix('question')->group(function (){
                     Route::any('/attandance/{routine_id}','RoutineAttandanceController@attandance')->name('routine.attandance');
 
                     Route::any('/attandance_clear/{routine_id}','RoutineAttandanceController@attandance_clear')->name('routine.attandance_clear');
+                });
+
+                Route::prefix('time-table')->group(function (){
+                    Route::any('/', 'TimeTableController@index')->name('timetable.index');
+                    Route::any('/fetch-events', 'TimeTableController@fetchTimeTable')->name('timetable.fetch_events');
+                    Route::any('/create', 'TimeTableController@create')->name('timetable.create');
+                    Route::any('/get-template-details', 'TimeTableController@getTemplateDetails')->name('timetable.getTemplateDetails');
+                    Route::any('/check-existing-mapping', 'TimeTableController@checkExistingMapping')->name('ajax.checkExistingMapping');
                 });
 
 
@@ -2196,6 +2215,7 @@ Route::prefix('question')->group(function (){
                 Route::any('/template','CourseContainExamSetupController@template')->name('course_contain_exam_setup.template');
                 
                 Route::any('/edit/{id}/{cid?}/{lid?}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
+                Route::any('/schedule/{id}/{cid?}/{lid?}','CourseContainExamSetupController@scheduleQuizAssignment')->name('course_contain_exam_setup.scheduleQuizAssignment');
 
                 Route::any('/edit-assignment/{id}/{cid?}/{lid?}','CourseContainExamSetupController@assignmentEdit')->name('course_contain_exam_setup.assignmentEdit');
                 
@@ -2893,3 +2913,4 @@ Route::prefix('term-calendar')->group(function (){
 
     
 });
+Route::any('institute-lead','InstituteLeadController@index')->name('institute-lead.index');

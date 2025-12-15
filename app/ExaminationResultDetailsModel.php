@@ -468,7 +468,38 @@ FROM
 	public Static function prepare_exam_result($examination_id, $examination_lesson_plan_schedule_id = null)
 	{
 
-		
+		DB::statement("INSERT INTO `adm_tran_result_details`(
+				`assign_exam_student_id`,
+				`examination_id`,
+				`exam_configuration_id`,
+				`examination_configuration_details_id`,
+				`student_id`,
+				`question_id`,
+				`question_type_id`,
+				`answer_status`,
+				`weightage`,
+				`created_by`,
+				negative_marks
+		)
+ 
+			SELECT
+					rdte.`assign_exam_student_id`,
+					rdte.`examination_id`,
+					rdte.`exam_configuration_id`,
+					rdte.`examination_configuration_details_id`,
+					rdte.`student_id`,
+					rdte.`question_id`,
+					rdte.`question_type_id`,
+					rdte.`answer_status`,
+					rdte.`weightage`,
+					rdte.`created_by`,
+					0 as negative_marks
+			FROM
+					`adm_tran_result_details_tab_entry` as rdte
+					LEFT JOIN adm_tran_result_details as rd on
+					rd.assign_exam_student_id=rdte.assign_exam_student_id
+				AND rd.question_id=rdte.question_id
+					where rdte.examination_id = ".$examination_id." and rd.result_details_id is null;");
 		
 
 		DB::statement("INSERT INTO `adm_tran_result_details`(

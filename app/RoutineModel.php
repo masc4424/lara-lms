@@ -361,19 +361,11 @@ class RoutineModel extends Model
           ,t1.start_time
           ,t1.end_time
           ,t1.created_by
-          ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
-          else 0
-          end  as active_day
+          
           FROM `adm_tran_routine_header` as t1
           join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
           WHERE t1.routine_header_id=".$routineInsertId."
-          ) as t1 where active_day=1;"
+          ) as t1;"
         );
     }
 

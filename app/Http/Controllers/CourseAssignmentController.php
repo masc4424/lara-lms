@@ -36,8 +36,9 @@ class CourseAssignmentController extends Controller
   {
     $user_id = Auth::id();
     if ($request->ajax()) {
+       $currentTime = \Carbon\Carbon::now()->toDateTimeString();
        $query = ExaminationModel::from('adm_tran_examination as e')
-        ->join('adm_tran_assign_exam_student as asgn_exm', 'asgn_exm.examination_id', '=', 'e.examination_id')
+        ->leftjoin('adm_tran_assign_exam_student as asgn_exm', 'asgn_exm.examination_id', '=', 'e.examination_id')
         ->join('adm_tran_course_content as cc', 'e.examination_id', '=', 'cc.media_content')
         ->join('adm_tran_course_structure_content_session as cscs', 'cc.course_content_id', '=', 'cscs.course_content_id')
         ->join('adm_tran_course_structure as cs', function($join) use($id) {
@@ -53,14 +54,14 @@ class CourseAssignmentController extends Controller
         
         })
         ->where('e.exam_type', '=', 'a')
-        ->where(function ($query) use ($user_id) {
-          // Apply the condition based on `created_by`
-          $query->where('cscs.created_by', $user_id)
-                ->orWhere(function ($query) use ($user_id) {
-                    $query->where('cscs.created_by', '!=', $user_id)
-                          ->where('cscs.is_active', 'y');
-                });
-      })
+      //   ->where(function ($query) use ($user_id) {
+      //     // Apply the condition based on `created_by`
+      //     $query->where('cscs.created_by', $user_id)
+      //           ->orWhere(function ($query) use ($user_id) {
+      //               $query->where('cscs.created_by', '!=', $user_id)
+      //                     ->where('cscs.is_active', 'y');
+      //           });
+      // })
         ->select(
             'e.exam_type',
             'e.examination_id',
@@ -76,19 +77,19 @@ class CourseAssignmentController extends Controller
 
           DB::raw("
               CASE 
-                  WHEN (asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND CURRENT_TIMESTAMP BETWEEN elps.start_time AND elps.end_time) 
+                  WHEN (asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '$currentTime' BETWEEN elps.start_time AND elps.end_time) 
                       THEN 'yet_to_start'
-                  WHEN (asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND CURRENT_TIMESTAMP BETWEEN elps.start_time AND elps.end_time) 
+                  WHEN (asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '$currentTime' BETWEEN elps.start_time AND elps.end_time) 
                       THEN 'resume_exam'
-                  WHEN (asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND CURRENT_TIMESTAMP BETWEEN elps.start_time AND DATE_ADD(elps.start_time, INTERVAL e.grace_time MINUTE)) 
+                  WHEN (asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND '$currentTime' BETWEEN elps.start_time AND DATE_ADD(elps.start_time, INTERVAL e.grace_time MINUTE)) 
                       THEN 'yet_to_start'
-                  WHEN (elps.start_time > CURRENT_TIMESTAMP) 
+                  WHEN (elps.start_time > '$currentTime') 
                       THEN 'upcoming'
-                  WHEN (elps.start_time < CURRENT_TIMESTAMP) 
+                  WHEN (elps.start_time < '$currentTime') 
                       THEN 'completed'
-                  WHEN (asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND elps.end_time < CURRENT_TIMESTAMP) 
+                  WHEN (asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND elps.end_time < '$currentTime') 
                       THEN 'expired'
-                  WHEN (asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(elps.start_time, INTERVAL e.grace_time MINUTE) < CURRENT_TIMESTAMP) 
+                  WHEN (asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(elps.start_time, INTERVAL e.grace_time MINUTE) < '$currentTime') 
                       THEN 'expired'
               END as exam_scheduled_status
           ")
@@ -102,7 +103,7 @@ class CourseAssignmentController extends Controller
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">';
                       
-                        $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]).'" class="dropdown-item">Start Exam</a>
+                        $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]).'" class="dropdown-item">View Assignment</a>
                         <div class="dropdown-divider"></div>
                         ';
                     
