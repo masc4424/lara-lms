@@ -46,26 +46,55 @@
           <div class="col-12">
             <h6>{{__('adminstaticword.Profile')}} {{__('adminstaticword.details')}}</h6>
           </div>
-          <div class="d-flex align-items-start align-items-sm-center gap-4">
-            @if(!empty($row->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$row->user_img))
-              <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$row->user_img)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
-            @else
-          {{-- <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar"> !--}}
-              {!! default_user_profile_image($row->short_name,'w-px-100 h-px-100') !!}
+          <div class="row align-items-start">
+            <div class="col-md-6 d-flex align-items-start align-items-sm-center gap-4">
+              @if(!empty($row->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$row->user_img))
+                <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$row->user_img)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+              @else
+              {{-- <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar"> !--}}
+                {!! default_user_profile_image($row->short_name,'w-px-100 h-px-100') !!}
 
-            @endif
-            <div class="button-wrapper">
-              <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
-                <span class="d-none d-sm-block">@if(!empty($row->user_img)) Update @else Add @endif photo</span>
-                <i class="ti ti-upload d-block d-sm-none"></i>
-                <input type="file" id="upload" name="user_img" class="account-file-input" hidden="" accept="image/png, image/jpeg">
-              </label>
-              <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect">
-                <i class="ti ti-refresh-dot d-block d-sm-none"></i>
-                <span class="d-none d-sm-block">Reset</span>
-              </button>
-              <div class="text-muted">{{__('adminstaticword.filetype')}}</div>
+              @endif
+              <div class="button-wrapper">
+                <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
+                  <span class="d-none d-sm-block">@if(!empty($row->user_img)) Update @else Add @endif photo</span>
+                  <i class="ti ti-upload d-block d-sm-none"></i>
+                  <input type="file" id="upload" name="user_img" class="account-file-input" hidden="" accept="image/png, image/jpeg">
+                </label>
+                <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect">
+                  <i class="ti ti-refresh-dot d-block d-sm-none"></i>
+                  <span class="d-none d-sm-block">Reset</span>
+                </button>
+                <div class="text-muted">{{__('adminstaticword.filetype')}}</div>
+              </div>
             </div>
+            @if($is_student)
+              <div class="col-md-6 d-flex align-items-start gap-4">
+                <p>Signature</p>
+                <div class="border border-1 rounded avatar-preview">
+                  @if(!empty($row->signature_img) && App\Helpers\ImageHelper::file_exists_check('signature_img/'.$row->signature_img))
+                    <img src="{{ App\Helpers\ImageHelper::file_get_path('signature_img/'.$row->signature_img) }}" 
+                        alt="Signature" 
+                        class="d-block w-px-100 h-px-100 rounded" 
+                        id="uploadedSignature">
+                  @endif
+                </div>
+                {{-- <div class="button-wrapper">
+                  <label for="signature_img" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
+                    <span class="d-none d-sm-block">
+                      @if(!empty($row->signature_img) && App\Helpers\ImageHelper::file_exists_check('signature_img/'.$row->signature_img))
+                        Update Signature
+                      @else
+                        Add Signature
+                      @endif
+                    </span>
+                    <i class="ti ti-upload d-block d-sm-none"></i>
+                    <input type="file" id="signature_img" name="signature_img" class="account-file-input" hidden="" accept="image/png, image/jpeg, image/jpg" onchange="validateFileSize(this)">
+                  </label>
+                  <div class="text-muted">Allowed JPG, JPEG or PNG. Max size of 50 KB</div>
+                </div> --}}
+              </div>
+            @endif
           </div>
         </div>
         <hr class="my-0">
