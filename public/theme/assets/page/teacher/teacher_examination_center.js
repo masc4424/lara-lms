@@ -45,19 +45,59 @@ window.onload = (function () {
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      drawCallback: function(settings) {
+        console.log('Draw callback triggered');
+        console.log('Settings JSON:', settings.json);
+        console.log('Total Student:', settings.json ? settings.json.totalStudent : 'undefined');
+        
+        // Update total student count from AJAX response
+        if (settings.json && settings.json.totalStudent !== undefined) {
+          console.log('Updating total student to:', settings.json.totalStudent);
+          $('#total-student').text(settings.json.totalStudent);
+        } else {
+          console.log('No totalStudent in response');
+        }
+      }
     };
     loadDT(dt_ajax_table, config);
   }
 
-  $(document).on('click', '#search', function() {
-    config.data = {
+  // $(document).on('click', '#search', function() {
+  //   config.data = {
  
-      section_id: $('#section_id').val(),
+  //     section_id: $('#section_id').val(),
     
-      datatable:true
+  //     datatable:true
+  //   };
+  //   loadDT(dt_ajax_table, config);
+  // });
+
+  $(document).on('click', '#search', function() {
+    var section_id = $('#section_id').val();
+    
+    config.data = {
+      section_id: section_id,
+      datatable: true
     };
+    
     loadDT(dt_ajax_table, config);
+    
+    // Separate AJAX call to update total student count
+    $.ajax({
+      url: ajaxUrl,
+      type: 'GET',
+      data: {
+        section_id: section_id,
+        datatable: true,
+        _: new Date().getTime() // Cache buster
+      },
+      success: function(response) {
+        if (response && response.totalStudent !== undefined) {
+          $('#total-student').text(response.totalStudent);
+        }
+      }
+    });
   });
 
   // Change Status

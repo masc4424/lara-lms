@@ -487,6 +487,14 @@ class ExaminationContoller extends Controller
       try
       {
         sleep(1);
+        $totalStudentQuery = "
+            SELECT COUNT(DISTINCT aes.assign_exam_student_id) as total
+            FROM adm_tran_assign_exam_teacher_student AS tc_al
+            JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
+            $joinCourseStudent
+            WHERE tc_al.examination_id = $id
+        ";
+        $totalStudent = DB::selectOne($totalStudentQuery)->total;
         $examinations = DB::select("
         SELECT 
         t1.*,
@@ -613,6 +621,7 @@ class ExaminationContoller extends Controller
           
           return $btn;
       })
+      ->with('totalStudent', $totalStudent)
        ->rawColumns(['name','is_active','action'])
       ->make(true);
     }
