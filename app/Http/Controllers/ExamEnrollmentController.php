@@ -72,6 +72,8 @@ class ExamEnrollmentController extends Controller
                 );
                 $firstRow = (clone $data)->first();
                 $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');
+                $exam_enrolment_student_method = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+                    ->value('exam_enrolment_student_method');
                      
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
@@ -157,7 +159,7 @@ class ExamEnrollmentController extends Controller
                 })
                 
                                     
-                ->addColumn('actions', function ($row) use ($examination_schedule_id) {
+                ->addColumn('actions', function ($row) use ($examination_schedule_id, $exam_enrolment_student_method) {
                     $btn = '<div class="btn-group" role="group">';
                 
                     if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
@@ -167,20 +169,44 @@ class ExamEnrollmentController extends Controller
                     } else {
                         switch (strtolower($row['status'])) {
                             case 'sa':
-                                if (strtolower($row['final']) == 'n') {
-                                    $btn  = '<a href="' 
-                                    . route('exam-enrollment.pay_now', ['student_id' => $row['student_primary_id'],
-                                    'examination_schedule_id' => $examination_schedule_id]) 
-                                    . '" class="btn btn-sm btn-primary">Pay and Complete Process</a>';                                        
+                                if ($exam_enrolment_student_method == 'dabs') {
+                                    if (strtolower($row['final']) == 'n') {
+                                        $btn .= '<a href="javascript:void(0);" 
+                                            class="btn btn-sm btn-primary individual-approve-btn" 
+                                            data-id="' . $row['id'] . '">
+                                            Approve
+                                        </a>';
+                                    }
+                                } else {
+                                    if (strtolower($row['final']) == 'n') {
+                                        $btn .= '<a href="' 
+                                            . route('exam-enrollment.pay_now', [
+                                                'student_id' => $row['student_primary_id'],
+                                                'examination_schedule_id' => $examination_schedule_id
+                                            ]) 
+                                            . '" class="btn btn-sm btn-success">Pay and Complete Process</a>';
+                                    }
                                 }
-                
+                                break;
+                                
                             case 'wp':
+                                if ($exam_enrolment_student_method == 'dabs') {
+                                    if (strtolower($row['final']) == 'n') {
+                                        $btn .= '<a href="' 
+                                            . route('exam-enrollment.pay_now', [
+                                                'student_id' => $row['student_primary_id'],
+                                                'examination_schedule_id' => $examination_schedule_id
+                                            ]) 
+                                            . '" class="btn btn-sm btn-success">Pay and Complete Process</a>';
+                                    }
+                                } 
+                                break;
+                                
                             case 'c':
                                 $btn .= '<a href="' . route('exam-enrollment.student_details', [
                                     'student_id' => $row['student_primary_id'],
                                     'examination_schedule_id' => $examination_schedule_id
                                 ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
-                
                                 break;
                             case 'r':
                                 $btn .= '<a href="' . route('exam-enrollment.student_details', [
@@ -188,12 +214,18 @@ class ExamEnrollmentController extends Controller
                                     'examination_schedule_id' => $examination_schedule_id
                                 ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
                                 break;
+                                
                             case 'p':
-                                $btn .= '<a href="javascript:void(0);" class="disabled" title="" aria-disabled="true">
-                                            N/A
-                                        </a>';
+                                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-secondary disabled" title="Not Applicable" aria-disabled="true">
+                                    N/A
+                                </a>';
                                 break;
-
+                                
+                            default:
+                                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-outline-secondary disabled">
+                                    No Action
+                                </a>';
+                                break;
                         }
                     }
                 
@@ -349,6 +381,9 @@ class ExamEnrollmentController extends Controller
         $this->data['application_id'] = $application_id;
         $this->data['is_enrollment_finalise'] = $examinationSchedule->is_enrollment_finalise; 
         $this->data['profile_leftbar'] = view(theme_admin.'.exam_enrollment.user_profile_leftbar', $this->data)->render();
+        $exam_enrolment_student_method = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+            ->value('exam_enrolment_student_method');
+        $this->data['exam_enrolment_student_method'] = $exam_enrolment_student_method;
         return view(theme_admin . '.exam_enrollment.student_details', $this->data);     
     }
 
@@ -371,6 +406,7 @@ class ExamEnrollmentController extends Controller
         try {
             $application = ExaminationScheduleApplication::where('student_id', $student_id)
                 ->where('examination_schedule_id', $examination_schedule_id)
+                ->where('program_id', $program_id)
                 ->first();
 
             $existingCoursesCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application->examination_schedule_application_id)

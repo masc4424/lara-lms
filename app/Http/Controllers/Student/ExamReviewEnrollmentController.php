@@ -4,9 +4,6 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
 use App\CommonModel;
 use App\Terms;
@@ -258,12 +255,8 @@ class ExamReviewEnrollmentController extends Controller
 
     public function student_details(Request $request)
     {
-      try {
         $returnHTML = view(view_student.'.review_exam_enrollment.side_modal')->render();
         return response()->json(array('success' => true, 'html'=>$returnHTML) );
-        } catch (\Throwable $e) {    
-          return response()->json(['errors' => "Some error occurred!"]);
-        } 
     }
 
     public function new_enrollment(Request $request)

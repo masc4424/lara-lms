@@ -229,10 +229,14 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   Route::prefix('exam-enrollment')->group(function () {
     Route::any('/', 'ExamEnrollmentController@index')->name('student.exam-enrollment.index');
     Route::any('/create/{examination_schedule_id}', 'ExamEnrollmentController@create')->name('student.exam-enrollment.create');
+    Route::any('/dabs_create/{examination_schedule_id}/{program_id}/{university_program_id}', 'ExamEnrollmentController@dabs_create')->name('student.exam-enrollment.dabs_create');
     Route::any('/new/{examination_schedule_id}', 'ExamEnrollmentController@new_enrollment')->name('student.exam-enrollment.new_enrollment');
+    Route::any('/dabs_new/{examination_schedule_id}', 'ExamEnrollmentController@dabs_new_enrollment')->name('student.exam-enrollment.dabs_new_enrollment');
     Route::any('/details', 'ExamEnrollmentController@student_details')->name('student.exam-enrollment.student_details');
     Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('student.exam-enrollment.submit');
+    Route::post('/dabs_submit',  'ExamEnrollmentController@dabs_submitSelectedCourses')->name('student.exam-enrollment.dabs_submit');
     Route::any('/review/{examination_schedule_id}', 'ExamEnrollmentController@reviewSelectedCourses')->name('student.exam-enrollment.review');
+    Route::any('/dabs-review/{examination_schedule_id}', 'ExamEnrollmentController@dabs_reviewSelectedCourses')->name('student.exam-enrollment.dabs_review');
     Route::any('/payment/{examination_schedule_id}', 'ExamEnrollmentController@payment')->name('student.exam-enrollment.payment');
     Route::any('/status/{application_id}', 'ExamEnrollmentController@status')->name('student.exam-enrollment.status');
     Route::any('/pay-now/{examination_schedule_id}/{program_id}', 'ExamEnrollmentController@pay_now')->name('student.exam-enrollment.pay_now');

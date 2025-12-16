@@ -43,7 +43,6 @@ window.onload = (function () {
     var button = $(this);
     var courseRow = button.closest('.card');
     
-    // Debug: Log the values
     console.log('Examination Schedule Applicant Course ID:', examinationScheduleApplicntCourseId);
     
     if (!examinationScheduleApplicntCourseId) {
