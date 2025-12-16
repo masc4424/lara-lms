@@ -2799,6 +2799,16 @@ Route::prefix('exam-enrollment')->group(function () {
     Route::get('/after-approval-info/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@afterApprovalInfo')->name('exam-enrollment.after-approval-info');
 });
 
+Route::prefix('paper-review')->group(function (){
+    Route::any('/','PaperReviewController@index')->name('paper_review.index');
+    // Route::any('/create','TermsController@create')->name('terms.create');
+    // Route::any('/update/{id}','TermsController@update')->name('terms.update');
+    // Route::post('/delete/{id}','TermsController@delete')->name('terms.delete');
+    // Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
+    // Route::post('/change-admission','TermsController@change_admission')->name('terms.change_admission');
+    // Route::any('/create-active-course/{term_id}','TermsController@createTermActiveCourse')->name('terms.createTermActiveCourse');
+});
+
 /*==== Review Exam Enrollment ===*/
 Route::prefix('review-exam-enrollment')->group(function () {
     Route::any('/', 'ExamReviewEnrollmentController@index')->name('review-exam-enrollment.index');
