@@ -766,7 +766,8 @@ class OnlineExaminationController extends Controller
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
       'has_manual_submit' => $current_exam->has_manual_submit,
-      'custom_param' => $custom_param
+      'custom_param' => $custom_param,
+      'max_answer_sheet_upload_time' => $current_exam->max_answer_sheet_upload_time
     ]);
     StudentExaminationModel::init_student_exam($student_id,$examination_id);
     // ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
