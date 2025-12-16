@@ -162,7 +162,7 @@
             {{ $rank }}
           </td>
           <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">{{$value->fname ? strtoupper(substr($value->fname,0,1)) : ''}} {{$value->lname ? strtoupper(substr($value->lname,0,1)) : ''}}</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span><small class="emp_post text-truncate text-muted">{{$value->id}}</small></div></div>
+            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">{{$value->fname ? strtoupper(substr($value->fname,0,1)) : ''}} {{$value->lname ? strtoupper(substr($value->lname,0,1)) : ''}}</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span><small class="emp_post text-truncate text-muted">{{$value->identification_number}}</small></div></div>
           </td>
           <td><div class="d-flex justify-content-start align-items-center">{{$value->get_marks}} <sub>/{{round($value->total_marks)}}</sub></div></td>
           <td><div class="d-flex justify-content-start align-items-center">{{$value->get_correct}} <sub>/{{$value->total_question}}</sub></div></td>

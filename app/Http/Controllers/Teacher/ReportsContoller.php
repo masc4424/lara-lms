@@ -152,42 +152,45 @@ class ReportsContoller extends Controller
         {
 
             $exam_info = DB::select("
-
-                  SELECT
-                c.examination_id,
-                IF(
-                    c.exam_type = 'e',
-                    'Examination',
+                SELECT
+                    c.examination_id,
                     IF(
-                        c.exam_type = 'q',
-                        'Quizze',
-                        'Assessment'
-                    )
-                ) AS exam_type,
-                elps.start_time,
-                elps.end_time,
-                c.name,
-                if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
-                if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
-                c.duration,
-                sum(cd.pass_marks) as pass_marks,
-                sum(ec.total_marks) as total_marks,
-                sum(cd.max_attempt_question) as max_attempt_question,
-                sum(cd.total_number_question) as total_number_question 
-                FROM
-                adm_tran_examination AS c
-                JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
-                JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-                JOIN adm_tran_examination_lesson_plan_schedule as elps on elps.examination_id = c.examination_id
-                left JOIN courses as c1 on c1.id = cd.course_id
-                LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-
-
-
-                WHERE
-                c.examination_id = ".$request->exam_id."  group by c.examination_id having c.examination_id is not null Limit 1"
-                      
-            );
+                        c.exam_type = 'e',
+                        'Examination',
+                        IF(c.exam_type = 'q', 'Quizze', 'Assessment')
+                    ) AS exam_type,
+                    elps.start_time,
+                    elps.end_time,
+                    c.name,
+                    IF(
+                        ec.schedule_type = 'nt',
+                        'No timer',
+                        IF(ec.schedule_type = 'npt', 'No Pause Time', 'Pause Time')
+                    ) AS schedule_type,
+                    IF(
+                        ec.exam_template_type = 'ns',
+                        'Non-Sectional',
+                        IF(ec.exam_template_type = 'st', 'Sectional With Time', 'Sectional without time')
+                    ) AS exam_template_type,
+                    COALESCE(c.duration, ec.duration, elps.duration) AS duration,
+                    SUM(cd.pass_marks) AS pass_marks,
+                    SUM(ec.total_marks) AS total_marks,
+                    SUM(cd.max_attempt_question) AS max_attempt_question,
+                    SUM(cd.total_number_question) AS total_number_question
+                FROM adm_tran_examination c
+                LEFT JOIN adm_mst_examination_configuration ec
+                    ON ec.examination_configuration_id = c.exam_configuration_id
+                LEFT JOIN adm_mst_examination_configuration_details cd
+                    ON cd.examination_configuration_id = ec.examination_configuration_id
+                LEFT JOIN adm_tran_examination_lesson_plan_schedule elps
+                    ON elps.examination_id = c.examination_id
+                LEFT JOIN courses c1
+                    ON c1.id = cd.course_id
+                LEFT JOIN adm_mst_program p
+                    ON p.program_id = c1.program_id
+                WHERE c.examination_id = ".$request->exam_id."
+                LIMIT 1
+            ");
 
             // dd($exam_info);
           
@@ -204,7 +207,7 @@ class ReportsContoller extends Controller
                 ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
                 from(
                     SELECT
-                    u.id ,u.fname ,u.mname ,u.lname ,u.email ,
+                    u.id,u.identification_number ,u.fname ,u.mname ,u.lname ,u.email ,
                     ecd.group_name,
                     ec.configuration_name,
                     SUM(rd.weightage) AS get_marks,
@@ -229,7 +232,7 @@ class ReportsContoller extends Controller
                     END AS time_taken_minutes,
                     elps.start_time AS exam_start_time,
                     elps.end_time AS exam_end_time,
-                    TIMESTAMPDIFF(MINUTE, elps.start_time, elps.end_time) AS exam_duration_minutes
+                    CAST(COALESCE(c.duration, ec.duration, elps.duration) AS UNSIGNED) AS exam_duration_minutes
 
                 FROM adm_tran_result_details AS rd
                 JOIN adm_mst_examination_configuration_details AS ecd ON ecd.examination_configuration_details_id = rd.examination_configuration_details_id
@@ -238,7 +241,8 @@ class ReportsContoller extends Controller
                 JOIN adm_tran_examination_question AS eq ON eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
                 JOIN adm_tran_student_examination_final AS se ON se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                 JOIN adm_tran_assign_exam_student AS aes ON aes.assign_exam_student_id = rd.assign_exam_student_id
-                JOIN users as u on u.id=rd.student_id and u.user_type = 's'   
+                JOIN users as u on u.id=rd.student_id and u.user_type = 's' 
+                JOIN adm_tran_examination c ON c.examination_id = rd.examination_id  
                 WHERE
                     rd.examination_id = ".$request->exam_id."
                 GROUP BY
