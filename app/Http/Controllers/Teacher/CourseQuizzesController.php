@@ -78,6 +78,8 @@ class CourseQuizzesController extends Controller
 
         DB::raw("
             CASE 
+                WHEN (elps.start_time IS NULL AND elps.end_time IS NULL) 
+                      THEN 'not_scheduled'
                 WHEN (asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND CURRENT_TIMESTAMP BETWEEN elps.start_time AND elps.end_time) 
                     THEN 'yet_to_start'
                 WHEN (asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND CURRENT_TIMESTAMP BETWEEN elps.start_time AND elps.end_time) 

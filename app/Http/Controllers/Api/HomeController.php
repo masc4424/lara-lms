@@ -244,15 +244,7 @@ class HomeController extends BaseController
           } else if($result->exam_type == 'a') {
             $examTypeName = 'Assignment';
           }
-          if($result->exam_status == 'completed') {
-            $resultStatus = "inprogress";
-            if(($result->result_publish_type == 'ba' && $result->result_process_status == 'c') || ($result->result_publish_type != 'ba'))
-            {
-              $resultStatus = "published";
-            }
-          } else {
-            $resultStatus = "";
-          }
+          $resultStatus = "";
           $this->data['examLists'][] = array(
             "examId" => (int)$result->examination_id,
             "examStudentAssignedId" => (int)$result->assign_exam_student_id,

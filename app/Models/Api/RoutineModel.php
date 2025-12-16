@@ -246,7 +246,7 @@ class RoutineModel extends Model
                         t.term_name,
                         t.term_id,
                         CASE WHEN routine_head.routine_type = 'on' THEN 'Online' ELSE 'Offline' END as class_mode,
-                        CONCAT(routine.date, 'T', routine_head.start_time) as date,
+                        CONCAT(routine.date, 'T', routine.start_time) as date,
                         CASE
                           WHEN routine.date > '$currentDate' THEN 'Upcoming'
                           WHEN routine.date = '$currentDate' AND routine.start_time >= '$currentTime' THEN 'Scheduled'
