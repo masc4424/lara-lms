@@ -190,10 +190,15 @@
                       </div>
                     </div>
                   </div>  
+                  @if ($loop->last)
+                    <div class="text-center">
+                      <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="evaluation" {{ $evaluation_button_disabled ? 'disabled' : '' }}>
+                        {{ __('adminstaticword.Update') }}
+                      </button>
+                    </div>
+                  @endif
                 @endforeach
-                <div class="text-center">
-                  <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="evaluation" {{ $sheet->evaluation_status == 's' ? 'disabled' : '' }}>{{ __('adminstaticword.Update') }}</button>
-                </div>
+                
               </div>
               <hr>
 
@@ -305,10 +310,15 @@
                       </div>
                     </div>
                   </div>  
+                  @if ($loop->last)
+                    <div class="text-center">
+                      <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="scrutiny" {{ ($scrutiny_button_disabled || !$evaluation_details_completed) ? 'disabled' : '' }}>
+                        {{ __('adminstaticword.Update') }}
+                      </button>
+                    </div>
+                  @endif
                 @endforeach
-                <div class="text-center">
-                  <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="scrutiny" {{ $sheet->scrutinizer_status == 's' ? 'disabled' : '' }}>{{ __('adminstaticword.Update') }}</button>
-                </div>
+                
               </div>
               <hr>
 
@@ -426,10 +436,14 @@
                       </div>
                     </div>
                   </div>  
+                  @if ($loop->last)
+                    <div class="text-center">
+                      <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="head_examiner" {{ ($head_examiner_button_disabled || !$scrutiny_details_completed) ? 'disabled' : '' }}>
+                        {{ __('adminstaticword.Update') }}
+                      </button>
+                    </div>
+                  @endif
                 @endforeach
-                <div class="text-center">
-                  <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="head_examiner" {{ $sheet->head_examiner_status == 's' ? 'disabled' : '' }}>{{ __('adminstaticword.Update') }}</button>
-                </div>
               </div>
             </div>
           </div>
@@ -466,6 +480,8 @@
   var updateDetails = "{{ route('top_sheet.updateDetail') }}";
   var evaluationDetailsCompleted = @json($evaluation_details_completed);
   var scrutinyDetailsCompleted = @json($scrutiny_details_completed);
+  var scrutinyButtonDisabled = @json($scrutiny_button_disabled);
+  var headExaminerButtonDisabled = @json($head_examiner_button_disabled);
   var getTopSheetDetail = "{{ route('top_sheet.get_detail') }}";
 </script>
 <script src='{{ asset(theme."assets/page/top_sheet_view.js?v=".RELEASE_VERSION) }}'></script>
