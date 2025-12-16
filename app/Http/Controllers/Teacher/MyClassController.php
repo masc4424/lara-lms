@@ -1829,4 +1829,13 @@ class MyClassController extends Controller
     $this->data['route_list'] = route('routine.index');
     return view(view_teacher.'.myclass.lesson_plan_view',$this->data); 
   }
+
+  public function joinClassCustomLink(Request $request, $routine_id)
+  {
+      $routine = RoutineModel::where('routine_id', $routine_id)->first();
+      $routine->update([
+          'is_conducted' => 'y',
+      ]);
+      return redirect()->away($routine->class_joining_link);
+  }
 }
