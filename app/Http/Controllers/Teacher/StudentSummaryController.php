@@ -46,11 +46,12 @@ class StudentSummaryController extends Controller
           $examinations = DB::select("
             SELECT 
             t1.*,
-            CONCAT(SUM(rd.weightage),'/',t1.total_marks) as marks,
+            COALESCE(t2.total_weightage, 0) as student_marks,
+            CONCAT(COALESCE(t2.total_weightage, 0),'/',t1.total_marks) as marks,
             t1.evaluation_time
             FROM 
             (
-              SELECT
+              SELECT DISTINCT
               tc_al.assign_exam_teacher_student_id
               ,tc_al.assign_exam_student_id
               ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
@@ -80,7 +81,7 @@ class StudentSummaryController extends Controller
                 AND cs.client_id = ".Auth::user()->client_id."
                 AND cs.is_active = 'y'
               
-              -- Match with teacher's sections (removed assign_exam_teacher filter)
+              
               INNER JOIN adm_trn_course_user as cu ON cu.section_id = cs.section_id
                 AND cu.user_id = ".Auth::user()->id." 
                 AND cu.client_id = ".Auth::user()->client_id."
@@ -124,13 +125,18 @@ class StudentSummaryController extends Controller
                 " . ($status == 'im' ? " AND tc_al.paper_checking_status = 'p'" : "") . "
                 " . ($status == 'c' ? " AND tc_al.paper_checking_status = 'c'" : "") . "
             ) as t1 
-            LEFT JOIN adm_tran_result_details_tab_entry as rd ON rd.assign_exam_student_id = t1.assign_exam_student_id
-            GROUP BY t1.assign_exam_student_id
+            LEFT JOIN (
+              SELECT 
+                assign_exam_student_id,
+                SUM(weightage) as total_weightage
+              FROM adm_tran_result_details_tab_entry
+              GROUP BY assign_exam_student_id
+            ) as t2 ON t2.assign_exam_student_id = t1.assign_exam_student_id
             ORDER BY 
               " . ($sort_by == 'name_asc' ? "t1.name ASC" : "") . "
               " . ($sort_by == 'name_desc' ? "t1.name DESC" : "") . "
-              " . ($sort_by == 'score_asc' ? "SUM(rd.weightage) ASC" : "") . "
-              " . ($sort_by == 'score_desc' ? "SUM(rd.weightage) DESC" : "") . "
+              " . ($sort_by == 'score_asc' ? "t2.total_weightage ASC" : "") . "
+              " . ($sort_by == 'score_desc' ? "t2.total_weightage DESC" : "") . "
               " . (!$sort_by ? "t1.is_active DESC" : "") . "
           ");
           // dd($examinations);
