@@ -935,7 +935,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
   {
       $request->validate([
           'token' => 'required',
-          'file' => 'required|file|mimes:pdf|max:102400' // PDF only, 100MB max (100 * 1024 = 102400 KB)
+          'file' => 'required|file|mimes:pdf|max:102400' // PDF only, 100MB max
       ]);
       
       try {
@@ -990,20 +990,33 @@ class StudentSummaryInvigilatorAdminController extends Controller
               
               $clientId = $user->client_id;
               
-              // Manual file upload without helper
-              $extension = $pdf_file->getClientOriginalExtension();
-              $filename = time() . uniqid() . rand(1, 99) . '.' . $extension;
-              $directory = 'student_ans_files';
-              $location = public_path('lms_media') . '/' . $directory . '/';
-              
-              // Create directory if it doesn't exist
-              if (!file_exists($location)) {
-                  mkdir($location, 0755, true);
-              }
-              
-              // Move the file
-              $pdf_file->move($location, $filename);
-              $path = $filename;
+              // ✅ Use ImageHelper::file_upload() which respects S3 configuration
+              try {
+                  $path = ImageHelper::file_upload($pdf_file, 'student_ans_files');
+                  
+                  \Log::info('File uploaded successfully', [
+                      'filename' => $path,
+                      'user_id' => $examLink->user_id,
+                      'examination_id' => $examLink->examination_id
+                  ]);
+              } catch (\Exception $e) {
+                \Log::error('Exam upload error: ' . $e->getMessage(), [
+                    'token' => $request->token,
+                    'user_id' => $examLink->user_id ?? 'unknown',
+                    'trace' => $e->getTraceAsString()
+                ]);
+                
+                // Return actual error in development
+                $message = config('app.debug') 
+                    ? $e->getMessage() 
+                    : 'Upload failed. Please try again or contact the Administrator.';
+                
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                    'error' => config('app.debug') ? $e->getTraceAsString() : null
+                ], 500);
+            }
               
               // Find the assign_exam_student record
               $assignExamStudent = AssignExamStudentModel::where('student_id', $examLink->user_id)
@@ -1042,8 +1055,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
               
               return response()->json([
                   'success' => true,
-                  'message' => 'Answer sheet uploaded successfully!',
-                  'redirect' => route('dashboard') // Or use url('/dashboard') or your specific dashboard route
+                  'message' => 'Answer sheet uploaded successfully!'
               ]);
           }
           
@@ -1062,7 +1074,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
           
           return response()->json([
               'success' => false,
-              'message' => 'Upload failed: ' . $e->getMessage()
+              'message' => 'Upload failed. Please try again or contact the Administrator.'
           ], 500);
       }
   }
