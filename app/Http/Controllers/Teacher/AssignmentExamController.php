@@ -186,10 +186,22 @@ class AssignmentExamController extends Controller
                   // Conditions
                   $examEnded = now() > $row->end_at;
                   $resultPublished = $row->result_process_status == 'c';
+                  $examStarted = $row->start_time && now()->gte($row->start_time);
+
+                  if ($examStarted) {
+                      $btn .= '<a href="'.route('teacher.checkIndividualPaper', ['a', $row->examination_id]).'" 
+                                class="dropdown-item">
+                                  View Submissions
+                              </a>';
+                  } else {
+                      $btn .= '<button class="dropdown-item disabled" type="button">
+                                  View Submissions
+                              </button>';
+                  }
 
                   // View Submissions logic
                   // if (!$resultPublished && $examEnded) {
-                  $btn .= '<a href="'.route('teacher.checkIndividualPaper', ['a', $row->examination_id]).'" class="dropdown-item">View Submissions</a>';
+                  // $btn .= '<a href="'.route('teacher.checkIndividualPaper', ['a', $row->examination_id]).'" class="dropdown-item">View Submissions</a>';
                   // } else {
                   //     $btn .= '<button class="dropdown-item" disabled>View Submissions</button>';
                   // }
