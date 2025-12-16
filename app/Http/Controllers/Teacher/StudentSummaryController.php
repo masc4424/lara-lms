@@ -41,105 +41,129 @@ class StudentSummaryController extends Controller
       {
         // Check if exam_type is 'a' - use studentSummary logic
         if ($exam_type == 'a') {
-          sleep(1);
-          
-          $examinations = DB::select("
-            SELECT 
-            t1.*,
-            COALESCE(t2.total_weightage, 0) as student_marks,
-            CONCAT(COALESCE(t2.total_weightage, 0),'/',t1.total_marks) as marks,
-            t1.evaluation_time
-            FROM 
-            (
-              SELECT DISTINCT
-              tc_al.assign_exam_teacher_student_id
-              ,tc_al.assign_exam_student_id
-              ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
-              ,u.email
-              ,u.identification_number as student_id
-              ,up.name as program_name
-              ,tc_al.paper_checking_status as is_active
-              ,'-' as ranking
-              ,t_s_status.marks as total_marks
-              ,aes.end_at
-              ,aes.start_time
-              ,aes.all_question_one_file_upload
-              ,t_s_status.result_process_status
-              ,tc_al.updated_at as evaluation_time
-              ,cs.section_id
-              FROM
-              adm_tran_assign_exam_teacher_student AS tc_al
-              JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
-              JOIN users as u on u.id = aes.student_id
-              
-              LEFT JOIN adm_tran_program_student as ps on ps.user_id = aes.student_id AND ps.is_active = 'y'
-              LEFT JOIN adm_mst_university_program as up on up.university_program_id = ps.university_program_id
-              
-              -- Student's course and section
-              INNER JOIN adm_tran_course_student as cs ON cs.user_id = aes.student_id 
-                AND cs.client_id = ".Auth::user()->client_id."
-                AND cs.is_active = 'y'
-              
-              
-              INNER JOIN adm_trn_course_user as cu ON cu.section_id = cs.section_id
-                AND cu.user_id = ".Auth::user()->id." 
-                AND cu.client_id = ".Auth::user()->client_id."
-                AND cu.is_active = 'y'
-              
-              LEFT JOIN adm_mst_section as sec ON sec.section_id = cs.section_id
-              
-              JOIN(
-                SELECT
-                  ec.examination_configuration_id,
-                  adm_tran_examination.examination_id,
-                  adm_tran_examination.name,
-                  elps.start_time AS SCHEDULE,
-                  adm_tran_examination.result_process_status,
-                  ec.total_marks AS marks,
-                  SUM(ec.duration) AS duration
-                FROM
-                  adm_tran_examination
-                JOIN adm_mst_examination_configuration AS ec
-                ON
-                  ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
-                JOIN adm_mst_examination_configuration_details AS ecd
-                ON
-                  ecd.examination_configuration_id = ec.examination_configuration_id
-                JOIN adm_tran_examination_lesson_plan_schedule as elps 
-                ON 
-                  elps.examination_id = adm_tran_examination.examination_id
-                GROUP BY
-                  adm_tran_examination.examination_id
-                HAVING
-                  adm_tran_examination.examination_id = ".$id." 
-              ) AS t_s_status
-              ON
-                t_s_status.examination_id = tc_al.examination_id
-              WHERE
-                tc_al.examination_id = ".$id."
-                " . ($search && isset($search['value']) && $search['value'] ? " AND u.fname LIKE '%".$search['value']."%'" : "") . "
-                " . ($section ? " AND cs.section_id = ".$section : "") . "
-                " . ($status == 'um' ? " AND tc_al.paper_checking_status = 'n' AND aes.end_at IS NOT NULL" : "") . "
-                " . ($status == 'ns' ? " AND tc_al.paper_checking_status = 'n' AND aes.end_at IS NULL" : "") . "
-                " . ($status == 'im' ? " AND tc_al.paper_checking_status = 'p'" : "") . "
-                " . ($status == 'c' ? " AND tc_al.paper_checking_status = 'c'" : "") . "
-            ) as t1 
-            LEFT JOIN (
-              SELECT 
-                assign_exam_student_id,
-                SUM(weightage) as total_weightage
-              FROM adm_tran_result_details_tab_entry
-              GROUP BY assign_exam_student_id
-            ) as t2 ON t2.assign_exam_student_id = t1.assign_exam_student_id
-            ORDER BY 
-              " . ($sort_by == 'name_asc' ? "t1.name ASC" : "") . "
-              " . ($sort_by == 'name_desc' ? "t1.name DESC" : "") . "
-              " . ($sort_by == 'score_asc' ? "t2.total_weightage ASC" : "") . "
-              " . ($sort_by == 'score_desc' ? "t2.total_weightage DESC" : "") . "
-              " . (!$sort_by ? "t1.is_active DESC" : "") . "
-          ");
-          // dd($examinations);
-          
+            sleep(1);
+            
+            $client_id = Auth::user()->client_id;
+            $user_id = Auth::user()->id;
+            
+            $examinations = DB::select("
+                SELECT 
+                    t1.*,
+                    COALESCE(t2.total_weightage, 0) AS student_marks,
+                    CONCAT(COALESCE(t2.total_weightage, 0), '/', t1.total_marks) AS marks,
+                    t1.evaluation_time
+                FROM 
+                (
+                    SELECT DISTINCT
+                        tc_al.assign_exam_teacher_student_id,
+                        tc_al.assign_exam_student_id,
+                        CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) AS name,
+                        u.email,
+                        u.verified,
+                        u.identification_number AS student_id,
+                        up.name AS program_name,
+                        tc_al.paper_checking_status AS is_active,
+                        '-' AS ranking,
+                        t_s_status.marks AS total_marks,
+                        aes.end_at,
+                        aes.start_time,
+                        aes.all_question_one_file_upload,
+                        t_s_status.result_process_status,
+                        tc_al.updated_at AS evaluation_time,
+                        cs.section_id,
+                        sec.name AS section_name,
+                        cs.course_id,
+                        c.title AS course_name
+                    FROM adm_tran_assign_exam_teacher_student AS tc_al
+                    
+                    -- Join exam assignment
+                    JOIN adm_tran_assign_exam_student AS aes 
+                        ON aes.assign_exam_student_id = tc_al.assign_exam_student_id
+                    
+                    -- Join user/student
+                    JOIN users AS u 
+                        ON u.id = aes.student_id
+                    
+                    -- Program information
+                    LEFT JOIN adm_tran_program_student AS ps 
+                        ON ps.user_id = aes.student_id 
+                        AND ps.is_active = 'y'
+                    LEFT JOIN adm_mst_university_program AS up 
+                        ON up.university_program_id = ps.university_program_id
+                    
+                    -- Student's course and section
+                    INNER JOIN adm_tran_course_student AS cs 
+                        ON cs.user_id = aes.student_id 
+                        AND cs.client_id = {$client_id}
+                        AND cs.is_active = 'y'
+                    
+                    -- Join course
+                    INNER JOIN courses AS c 
+                        ON c.id = cs.course_id
+                        AND c.is_active = 'y'
+                    
+                    -- Teacher's section access
+                    INNER JOIN adm_trn_course_user AS cu 
+                        ON cu.section_id = cs.section_id
+                        AND cu.course_id = cs.course_id
+                        AND cu.user_id = {$user_id}
+                        AND cu.client_id = {$client_id}
+                        AND cu.is_active = 'y'
+                    
+                    -- Section information
+                    LEFT JOIN adm_mst_section AS sec 
+                        ON sec.section_id = cs.section_id
+                    
+                    -- Examination details subquery
+                    JOIN (
+                        SELECT
+                            ec.examination_configuration_id,
+                            adm_tran_examination.examination_id,
+                            adm_tran_examination.name,
+                            elps.start_time AS SCHEDULE,
+                            adm_tran_examination.result_process_status,
+                            ec.total_marks AS marks,
+                            SUM(ec.duration) AS duration
+                        FROM adm_tran_examination
+                        JOIN adm_mst_examination_configuration AS ec
+                            ON ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
+                        JOIN adm_mst_examination_configuration_details AS ecd
+                            ON ecd.examination_configuration_id = ec.examination_configuration_id
+                        JOIN adm_tran_examination_lesson_plan_schedule AS elps 
+                            ON elps.examination_id = adm_tran_examination.examination_id
+                        WHERE adm_tran_examination.examination_id = {$id}
+                        GROUP BY adm_tran_examination.examination_id
+                    ) AS t_s_status
+                        ON t_s_status.examination_id = tc_al.examination_id
+                    
+                    WHERE tc_al.examination_id = {$id}
+                        " . ($search && isset($search['value']) && $search['value'] ? " AND (u.fname LIKE '%{$search['value']}%' OR u.lname LIKE '%{$search['value']}%')" : "") . "
+                        " . ($section ? " AND cs.section_id = {$section}" : "") . "
+                        " . ($status == 'um' ? " AND tc_al.paper_checking_status = 'n' AND aes.end_at IS NOT NULL" : "") . "
+                        " . ($status == 'ns' ? " AND tc_al.paper_checking_status = 'n' AND aes.end_at IS NULL" : "") . "
+                        " . ($status == 'im' ? " AND tc_al.paper_checking_status = 'p'" : "") . "
+                        " . ($status == 'c' ? " AND tc_al.paper_checking_status = 'c'" : "") . "
+                ) AS t1 
+                
+                -- Student marks from result details
+                LEFT JOIN (
+                    SELECT 
+                        assign_exam_student_id,
+                        SUM(weightage) AS total_weightage
+                    FROM adm_tran_result_details_tab_entry
+                    GROUP BY assign_exam_student_id
+                ) AS t2 
+                    ON t2.assign_exam_student_id = t1.assign_exam_student_id
+                
+                ORDER BY 
+                    " . ($sort_by == 'name_asc' ? "t1.name ASC" : "") . "
+                    " . ($sort_by == 'name_desc' ? "t1.name DESC" : "") . "
+                    " . ($sort_by == 'score_asc' ? "t2.total_weightage ASC" : "") . "
+                    " . ($sort_by == 'score_desc' ? "t2.total_weightage DESC" : "") . "
+                    " . (!$sort_by ? "t1.is_active DESC, t1.name ASC" : "") . "
+            ");
+            
+            // dd($examinations);
         } else {
           // Original logic for other exam types
           // Step 1: Subquery for t_s_status
