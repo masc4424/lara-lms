@@ -23,6 +23,7 @@ use App\CoursePageModel;
 use App\Course;
 use App\Terms;
 use App\ExaminationModel;
+use Carbon\Carbon;
 
 class CourseQuizzesController extends Controller
 {
@@ -129,17 +130,29 @@ class CourseQuizzesController extends Controller
     )
     ->groupBy('e.examination_id')
     ->get();    
-      
+    //dd($query);
       return DataTables::of($query)
         ->addIndexColumn()
         ->addColumn('action', function($row){
           // Check if the exam status is 'yet_to_start' or 'resume_exam'
+          $endAt = Carbon::parse($row->end_at);
+          $now   = Carbon::now();
           if (in_array($row->exam_scheduled_status, ['yet_to_start', 'resume_exam'])) {
               $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
                         
               $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]).'" class="dropdown-item">Start Quiz</a>
+                          </div>
+                      </div>';
+              return $btn;
+          }
+          else if($row->exam_scheduled_status == "completed" && $endAt->greaterThanOrEqualTo($now)){
+            $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">';
+                        
+              $btn .= '<a href="'.Route("myexams.reattempt_exam",["slug" => str_slug($row->media_title),"id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]).'" class="dropdown-item">Re-attempt Quiz</a>
                           </div>
                       </div>';
               return $btn;
