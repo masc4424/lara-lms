@@ -45,7 +45,7 @@
       <div class="card accordion-item">
         <h2 class="accordion-header" id="headingTwo">
           <button type="button"
-            class="accordion-button collapsed"
+            class="accordion-button"
             data-bs-toggle="collapse"
             data-bs-target="#accordionTwo"
             aria-expanded="true"
@@ -54,7 +54,7 @@
           </button>
         </h2>
         <div id="accordionTwo"
-          class="accordion-collapse collapse"
+          class="accordion-collapse collapse show"
           aria-labelledby="headingTwo"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
