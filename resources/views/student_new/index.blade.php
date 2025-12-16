@@ -211,7 +211,12 @@ use Carbon\Carbon;
                     @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
                       <td>
                         <div class="d-flex gap-2">
+                          @if($value->online_platform == 3)
+                          <a class="btn {{ $value->is_conducted == 'y' ? 'btn-primary' : 'btn-secondary disabled' }} waves-effect waves-light " href="{{ $value->class_joining_link }}" data-routine_id = "{{ $value->routine_id }}" >{{ __('adminstaticword.Joinhere') }}</a>
+                          @else
                           <button class="btn {{ $value->is_conducted == 'y' ? 'btn-primary' : 'btn-secondary disabled' }} waves-effect waves-light " href="" id="joinMeetingZoom" data-routine_id = "{{ $value->routine_id }}" >{{ __('adminstaticword.Joinhere') }}</button>
+                          @endif
+
                           @if($value->hasLessonPlan)
                             <a class="align-items-center bg-label-primary btn btn-sm d-flex rounded-circle waves-effect" href="{{route('student.routine.pre_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
                           @else

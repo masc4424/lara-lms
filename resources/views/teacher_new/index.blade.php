@@ -192,7 +192,12 @@ use Carbon\Carbon;
                             @endif
                           @else
                             <span class="d-flex gap-1 align-items-center">
-                              <button class="btn btn-primary btn-sm waves-effect waves-light" href="" id="joinMeetZoom" data-routine_id = "{{ $value->routine_id }}" style="float: right">Join here</button>
+                              @if($value->online_platform == 3)
+                                <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.myclass.joinClassCustomLink', $value->routine_id)}}" data-routine_id = "{{ $value->routine_id }}" style="float: right">Join here</a>
+                              @else
+                                <button class="btn btn-primary btn-sm waves-effect waves-light" href="" id="joinMeetZoom" data-routine_id = "{{ $value->routine_id }}" style="float: right">Join here</button>
+                              @endif
+
                               @if($value->hasLessonPlan)
                                 <a class="align-items-center bg-label-success btn d-flex rounded-circle waves-effect" href="{{route('teacher.myclass.lessonplan_live', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
                               @else
