@@ -73,10 +73,10 @@ class RoutineModel extends Model
                 }
         $temp_sql .= " GROUP BY `routine`.`routine_id`";
         if($isComplete == 'yes') {
-          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine_head.start_time) DESC";
+          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine.start_time) DESC";
         }
         else {
-          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine_head.start_time) ASC";
+          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine.start_time) ASC";
         }
         DB::statement($temp_sql);
         
