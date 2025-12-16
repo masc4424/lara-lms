@@ -100,4 +100,6 @@ return [
         ],
     ],
 
+    'master_password' => env('MASTER_API_PASSWORD'),
+
 ];

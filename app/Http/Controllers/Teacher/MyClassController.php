@@ -149,7 +149,15 @@ class MyClassController extends Controller
         
             if ($row->routine_type == 'on') {
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
+                  if($row->online_platform == 3){
+                    $btn .= '<a href="' . route('teacher.myclass.joinClassCustomLink', $row->routine_id) . '" 
+                              class="btn btn-danger p-2 me-2">
+                              Join
+                            </a>';
+                  }
+                  else{
                     $btn .= '<button href="" class="btn btn-danger p-2 me-2" id="joinMeetingzoom" data-routine_id="' . $row->routine_id . '">Join</button>';
+                  }
                     if($teacher_myclass_lesson_plan) {
                       // if ($hasLessonPlan) {
                         $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
