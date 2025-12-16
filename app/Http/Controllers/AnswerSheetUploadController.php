@@ -111,61 +111,65 @@ class AnswerSheetUploadController extends Controller
             return view(view_admin.'.answer_sheet_upload.answer_sheet_login',$this->data);
         }
     }
-    public function answersheet_view(Request $request,$assign_exam_student_id)
+    
+    public function answersheet_view(Request $request, $assign_exam_student_id)
     {
-        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
         
         $examination_id = $assign_exam_student_details->examination_id;
-        $exam_info = ExaminationLessonPlanSchedule::where('examination_id',$examination_id)->first();
+        $exam_info = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)->first();
 
         if (!Auth::check()) {
-            return redirect()->route('answer_sheet.login',base64_encode($examination_id));
+            return redirect()->route('answer_sheet.login', base64_encode($examination_id));
         }
 
-        $examination_group = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
-            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
-            ->where('adm_tran_examination.examination_id',$examination_id)
-            ->select('ecd.group_name','ecd.examination_configuration_details_id','ecd.examination_configuration_id')->get();
+        $examination_group = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
+            ->where('adm_tran_examination.examination_id', $examination_id)
+            ->select('ecd.group_name', 'ecd.examination_configuration_details_id', 'ecd.examination_configuration_id')->get();
 
         $exam_and_userdetails = AssignExamStudentModel::join('adm_tran_examination as e', 'adm_tran_assign_exam_student.examination_id', '=', 'e.examination_id')
-                ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
-                ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-                ->join('users as u', 'u.id', '=', 'adm_tran_assign_exam_student.student_id')
-                ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-                ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
-                ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
-                ->groupBy('e.examination_id', 'e.name', 'u.full_name', 'c.title', 'elps.start_time', 'e.duration')
-                ->select(
-                    'e.name as exam_name',
-                    'u.full_name',
-                    'c.title',
-                    'elps.start_time',
-                    'e.duration',
-                    'e.examination_id'
-                )
-                ->first();
+            ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
+            ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+            ->join('users as u', 'u.id', '=', 'adm_tran_assign_exam_student.student_id')
+            ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+            ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
+            ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+            ->groupBy('e.examination_id', 'e.name', 'u.full_name', 'c.title', 'elps.start_time', 'e.duration')
+            ->select(
+                'e.name as exam_name',
+                'u.full_name',
+                'c.title',
+                'elps.start_time',
+                'e.duration',
+                'e.examination_id'
+            )
+            ->first();
 
         $this->data['exam_and_userdetails'] = $exam_and_userdetails;
 
-        if($request->isMethod('post')) {
+        if ($request->isMethod('post')) {
 
-          if($request->input('individual_img_check'))
-          {
-
-           // DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
-
-
-            $uploadedFiles = 0;
-            if($request->has('file')) {
-                $documentOrders = $request->input('document_order');
-                foreach($request->file('file') as $groupId => $fileArray) {
-                    foreach ($fileArray as $index => $file) {
-                         if (is_file($file) && $file->isValid()) {
-                                $path = ImageHelper::file_upload_with_prefix($file,'student_exam_answer_sheet_individual_upload',uniqid());
-                                //$uploadedFiles[$groupId][] = $path;
-
-                                $uploadedFiles += 1;
-
+            if ($request->input('individual_img_check')) {
+                $uploadedFiles = 0;
+                
+                if ($request->has('file')) {
+                    $documentOrders = $request->input('document_order');
+                    
+                    foreach ($request->file('file') as $groupId => $fileArray) {
+                        foreach ($fileArray as $index => $file) {
+                            if (is_file($file) && $file->isValid()) {
+                                // ✅ Use ImageHelper::file_upload() which respects S3 configuration
+                                try {
+                                    $path = ImageHelper::file_upload($file, 'student_exam_answer_sheet_individual_upload');
+                                    
+                                    \Log::info('Individual answer sheet file uploaded successfully', [
+                                        'filename' => $path,
+                                        'assign_exam_student_id' => $assign_exam_student_id,
+                                        'group_id' => $groupId
+                                    ]);
+                                    
+                                    $uploadedFiles += 1;
                                     $order = $documentOrders[$groupId][$index] ?? 0;
 
                                     StudentExamAnswerSheetIndividualUpload::insert([
@@ -176,94 +180,106 @@ class AnswerSheetUploadController extends Controller
                                         'client_id' => Auth::user()->client_id,
                                         'created_by' => Auth::user()->id
                                     ]);
-                                    $file = '';
-                         }
-                     }
+                                    
+                                } catch (\Exception $uploadException) {
+                                    \Log::error('Individual file upload failed', [
+                                        'error' => $uploadException->getMessage(),
+                                        'assign_exam_student_id' => $assign_exam_student_id,
+                                        'group_id' => $groupId,
+                                        'index' => $index
+                                    ]);
+                                    
+                                    return redirect()->route('answer_sheet.answersheet_view', $assign_exam_student_id)
+                                        ->with('error', 'File upload failed. Please try again or contact the Administrator.');
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                if ($uploadedFiles > 0) {
+                    return redirect()->route('answer_sheet.answersheet_final_view', $assign_exam_student_id);
+                } else {
+                    return redirect()->route('answer_sheet.answersheet_view', $assign_exam_student_id)
+                        ->with('error', 'No File Uploaded.');
+                }
+                
+            } else {
+                // Single PDF upload
+                if (!$request->hasFile('pdf_file')) {
+                    return redirect()->route('answer_sheet.answersheet_view', $assign_exam_student_id)
+                        ->with('error', 'No PDF File Uploaded.');
+                }
+                
+                $pdf_file = $request->file('pdf_file');
+                
+                // ✅ Use ImageHelper::file_upload() which respects S3 configuration
+                try {
+                    $path = ImageHelper::file_upload($pdf_file, 'student_ans_files');
+                    
+                    \Log::info('PDF answer sheet uploaded successfully', [
+                        'filename' => $path,
+                        'assign_exam_student_id' => $assign_exam_student_id,
+                        'user_id' => Auth::user()->id
+                    ]);
+                    
+                    AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update([
+                        'all_question_one_file_upload' => $path,
+                        'is_upload_one_pdf' => 'y',
+                        'is_answer_sheet_upload' => 'y',
+                        'updated_by' => Auth::user()->id
+                    ]);
+
+                    return redirect()->route('admin.index')->with('status', 'Files uploaded successfully.');
+                    
+                } catch (\Exception $uploadException) {
+                    \Log::error('PDF file upload failed', [
+                        'error' => $uploadException->getMessage(),
+                        'assign_exam_student_id' => $assign_exam_student_id,
+                        'user_id' => Auth::user()->id
+                    ]);
+                    
+                    return redirect()->route('answer_sheet.answersheet_view', $assign_exam_student_id)
+                        ->with('error', 'File upload failed. Please try again or contact the Administrator.');
                 }
             }
-            if($uploadedFiles > 0)
-            {
-              //  $this->create_pdf($assign_exam_student_id);
-              //Auth::logout(); // Log out the user
-              //$request->session()->invalidate();
-              //$request->session()->regenerateToken();
-              //return redirect()->route('login')->with('status', 'Files uploaded successfully.');
-                return redirect()->route('answer_sheet.answersheet_final_view',$assign_exam_student_id);
-
-            }
-            else
-            {
-              //Auth::logout(); // Log out the user
-              //$request->session()->invalidate();
-              //$request->session()->regenerateToken();
-              //return redirect()->route('login')->with('status', 'No File Uploaded.');
-              return redirect()->route('answer_sheet.answersheet_view',$assign_exam_student_id)->with('error', 'No File Uploaded.');
-            }
-          }
-          else
-          {
-            if (!$request->hasFile('pdf_file')) {
-              //Auth::logout(); // Log out the user
-              //$request->session()->invalidate();
-              //$request->session()->regenerateToken();
-              //return redirect()->route('login')->with('status', 'No PDF File Uploaded.');
-              return redirect()->route('answer_sheet.answersheet_view',$assign_exam_student_id)->with('error', 'No PDF File Uploaded.');
-            }
-            $pdf_file = $request->file('pdf_file');
-            $path = ImageHelper::file_upload_with_prefix($pdf_file,'student_ans_files',uniqid());
-             AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update([
-                                        'all_question_one_file_upload' => $path,
-                                        'is_upload_one_pdf' => 'y',
-                                        'is_answer_sheet_upload' => 'y',
-                                        'updated_by' => Auth::user()->id
-                                    ]);
-
-              //Auth::logout(); // Log out the user
-              //$request->session()->invalidate();
-              //$request->session()->regenerateToken();
-              return redirect()->route('admin.index')->with('status', 'Files uploaded successfully.');
-             
-            //return redirect()->route('answer_sheet.answersheet_final_view',$assign_exam_student_id);
-          }
             
-        }
-        else
-        {
-          $assign_exam_student_data = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
-          $answer_sheet_page_remaining_seconds = $assign_exam_student_data->answer_sheet_page_remaining_seconds;
+        } else {
+            // GET request handling
+            $assign_exam_student_data = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
+            $answer_sheet_page_remaining_seconds = $assign_exam_student_data->answer_sheet_page_remaining_seconds;
 
-          if($assign_exam_student_data->is_answer_sheet_upload == 'y') {
-            Auth::logout(); // Log out the user
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return redirect()->route('login')->withErrors(['email' => 'You have already uploaded your answer sheets']);
-          }
-
-          if(!is_null($answer_sheet_page_remaining_seconds)) {
-            if($answer_sheet_page_remaining_seconds == 0) {
-              Auth::logout(); // Log out the user
-              $request->session()->invalidate();
-              $request->session()->regenerateToken();
-              return redirect()->route('login')->withErrors(['email' => 'Answer Sheet uploading time expires']);
+            if ($assign_exam_student_data->is_answer_sheet_upload == 'y') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return redirect()->route('login')->withErrors(['email' => 'You have already uploaded your answer sheets']);
             }
-            $max_answer_sheet_upload_time = $answer_sheet_page_remaining_seconds;
-          } else {
-            $max_answer_sheet_upload_time = ($exam_info->max_answer_sheet_upload_time) ?  (int)$exam_info->max_answer_sheet_upload_time*60 : 300;
-            $update_data = array(
-              'answer_sheet_page_remaining_seconds' => $max_answer_sheet_upload_time
-            );
-            AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
-          }
-          $ins_duration = formatSecondsToMinutesSeconds($max_answer_sheet_upload_time);
 
+            if (!is_null($answer_sheet_page_remaining_seconds)) {
+                if ($answer_sheet_page_remaining_seconds == 0) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                    return redirect()->route('login')->withErrors(['email' => 'Answer Sheet uploading time expires']);
+                }
+                $max_answer_sheet_upload_time = $answer_sheet_page_remaining_seconds;
+            } else {
+                $max_answer_sheet_upload_time = ($exam_info->max_answer_sheet_upload_time) ? (int)$exam_info->max_answer_sheet_upload_time * 60 : 300;
+                $update_data = array(
+                    'answer_sheet_page_remaining_seconds' => $max_answer_sheet_upload_time
+                );
+                AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
+            }
+            $ins_duration = formatSecondsToMinutesSeconds($max_answer_sheet_upload_time);
 
-            StudentExamAnswerSheetIndividualUpload::where('assign_exam_student_id', $assign_exam_student_id)
-            ->delete();
+            StudentExamAnswerSheetIndividualUpload::where('assign_exam_student_id', $assign_exam_student_id)->delete();
 
-          $this->data['examination_group'] = $examination_group;
-          $this->data['assign_exam_student_id'] = $assign_exam_student_id;
-          $this->data['ins_duration'] = $ins_duration;
-          return view(view_admin . '.answer_sheet_upload.result_view',$this->data); 
+            $this->data['examination_group'] = $examination_group;
+            $this->data['assign_exam_student_id'] = $assign_exam_student_id;
+            $this->data['ins_duration'] = $ins_duration;
+            
+            return view(view_admin . '.answer_sheet_upload.result_view', $this->data);
         }
     }
     
