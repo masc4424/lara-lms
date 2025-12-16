@@ -528,7 +528,7 @@ class AnswerSheetUploadAdminController extends Controller
 
     }
 
-     public function answersheet_paper(Request $request, $assign_exam_student_id)
+    public function answersheet_paper(Request $request, $assign_exam_student_id)
     {
         $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
         $examination_id = $assign_exam_student_details->examination_id;
@@ -614,11 +614,13 @@ class AnswerSheetUploadAdminController extends Controller
         ];
     
         if (!empty($consolidated_answer_sheet->all_question_one_file_upload)) {
-            if (ImageHelper::file_get_path('student_ans_files/'.$consolidated_answer_sheet->all_question_one_file_upload)) {
+            // Check existence using file_exists_check (same as images)
+            if (ImageHelper::file_exists_check('student_ans_files/'.$consolidated_answer_sheet->all_question_one_file_upload)) {
                 $filePath = $consolidated_answer_sheet->all_question_one_file_upload;
                 $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                 
-                $consolidated_file_data['download_url'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+                // Get path using file_get_path (same as images)
+                $consolidated_file_data['download_url'] = ImageHelper::file_get_path('student_ans_files/' . $filePath);
                 $consolidated_file_data['file_type'] = $fileExtension;
                 $consolidated_file_data['exists'] = true;
                 
@@ -651,7 +653,7 @@ class AnswerSheetUploadAdminController extends Controller
                     $filePath = $group->document_name;
                     $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                     
-                    $group->download_url = AWS_PATH_SHOW . '/student_exam_answer_sheet/' . $filePath;
+                     $group->download_url = ImageHelper::file_get_path('student_exam_answer_sheet/' . $filePath);
                     $group->file_type = $fileExtension;
                     
                     // Set appropriate file name based on type
