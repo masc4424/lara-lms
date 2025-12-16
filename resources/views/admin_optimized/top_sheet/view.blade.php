@@ -192,7 +192,7 @@
                   </div>  
                 @endforeach
                 <div class="text-center">
-                  <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="evaluation">{{ __('adminstaticword.Update') }}</button>
+                  <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="evaluation" {{ $sheet->evaluation_status == 's' ? 'disabled' : '' }}>{{ __('adminstaticword.Update') }}</button>
                 </div>
               </div>
               <hr>
@@ -307,7 +307,7 @@
                   </div>  
                 @endforeach
                 <div class="text-center">
-                  <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="scrutiny">{{ __('adminstaticword.Update') }}</button>
+                  <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="scrutiny" {{ $sheet->scrutinizer_status == 's' ? 'disabled' : '' }}>{{ __('adminstaticword.Update') }}</button>
                 </div>
               </div>
               <hr>
@@ -428,7 +428,7 @@
                   </div>  
                 @endforeach
                 <div class="text-center">
-                  <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="head_examiner">{{ __('adminstaticword.Update') }}</button>
+                  <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="head_examiner" {{ $sheet->head_examiner_status == 's' ? 'disabled' : '' }}>{{ __('adminstaticword.Update') }}</button>
                 </div>
               </div>
             </div>
