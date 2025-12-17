@@ -275,10 +275,10 @@ class RoutineModel extends Model
                     ")
                     ->groupBy('routine.routine_id');
         if($isComplete == 'yes') {
-          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) DESC");
+          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine.start_time) DESC");
         }
         else {
-          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
+          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine.start_time) ASC");
         }
         $data['total_record'] = $classes->distinct()->count('routine.routine_id');
         $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
@@ -394,8 +394,8 @@ class RoutineModel extends Model
                           routine_head.description as eventName,
                           IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
                           IF(routine_head.routine_type = 'on', '#ff9f43', '#7367f0') as eventColor,
-                          CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
-                          CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
+                          CONCAT(routine.date, 'T', routine.start_time) as startDate,
+                          CONCAT(routine.date, 'T', routine.end_time) as endDate,
                           IFNULL(v.name,NULL) as location,
                           NULL as description,
                           routine.is_conducted as isConducted,
@@ -479,8 +479,8 @@ class RoutineModel extends Model
                           routine_head.description as eventName,
                           IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
                           IF(routine_head.routine_type = 'on', '#ff9f43', '#7367f0') as eventColor,
-                          CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
-                          CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
+                          CONCAT(routine.date, 'T', routine.start_time) as startDate,
+                          CONCAT(routine.date, 'T', routine.end_time) as endDate,
                           IFNULL(v.name,NULL) as location,
                           NULL as description,
                           routine.is_conducted as isConducted,
