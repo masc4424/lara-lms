@@ -31,14 +31,14 @@ class CourseModel extends Model
         INNER JOIN `users` ON `course_students`.`user_id` = `users`.`id`
         INNER JOIN `courses` ON `course_students`.`course_id` = `courses`.`id`
         INNER JOIN `adm_mst_program` AS `p` ON `p`.`program_id` = `courses`.`program_id`
-        INNER JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
+        LEFT JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
         LEFT JOIN `adm_tran_course_structure_content_session` AS `course_structure_content_sessions` ON `course_structure_content_sessions`.`course_structure_id` = `course_structures`.`course_structure_id` AND `course_structure_content_sessions`.`course_content_id` IS NOT NULL
         LEFT JOIN `adm_tran_course_content` AS `course_contents` ON `course_contents`.`course_content_id` = `course_structure_content_sessions`.`course_content_id`
         LEFT JOIN `adm_tran_course_student_performance` AS `course_student_performances` ON `course_student_performances`.`course_structure_content_session_id` = `course_structure_content_sessions`.`course_structure_content_session_id` AND `course_students`.`user_id` = '.$userId.' AND `course_student_performances`.`student_id` = `course_students`.`user_id`
         LEFT JOIN `adm_trn_course_user` AS `cu` ON `cu`.`course_id` = `courses`.`id` AND `cu`.`section_id` = `course_students`.`section_id`
         LEFT JOIN `users` AS `u` ON `cu`.`user_id` = `u`.`id`
         WHERE
-            `course_contents`.`course_content_id` IS NOT NULL AND `courses`.`is_active` = "y" AND `course_students`.`user_id` = '.$userId.' AND `courses`.`client_id` = '.$clientId.'
+            `courses`.`is_active` = "y" AND `course_students`.`user_id` = '.$userId.' AND `courses`.`client_id` = '.$clientId.'
         GROUP BY
             `course_students`.`course_student_id`
         ) AS t1'))
