@@ -34,10 +34,26 @@ function getConfigurationData() {
 	}); // ajax call closing
 }
 
+$.validator.addMethod("marksCalculation", function(value, element) {
+	var haveSameMarks = $('input[name="have_same_marks[0]"]:checked').val();
+	
+	if (haveSameMarks === 'on') {
+		var totalQuestions = parseInt($('input[name="total_number_question[0]"]').val()) || 0;
+		var questionMarks = parseInt($('input[name="question_marks[0]"]').val()) || 0;
+		var totalMarks = parseInt($('input[name="total_marks"]').val()) || 0;
+		
+		var calculatedMarks = questionMarks * totalQuestions;
+		return calculatedMarks === totalMarks;
+	}
+	
+	return true;
+}, "The calculation doesn't match: (Marks per question × Total questions) must equal Total marks");
+
 $('#exam_configuration_form').validate({
 	rules: {
 		total_marks: {
 			required: true,
+			marksCalculation: true
 		},
 		'duration[0]': {
 			required: true,
