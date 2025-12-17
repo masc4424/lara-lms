@@ -25,7 +25,7 @@ class CourseModel extends Model
         COUNT(course_student_performances.course_student_performance_id) AS content_read_count,
         SUM(course_student_performances.performance_percentage) AS total_read_performance,
         GROUP_CONCAT(DISTINCT CONCAT(u.id, "|", u.full_name, "|", COALESCE(u.user_img, "default123.jpg")) ORDER BY users.id ASC) AS teacher_details,
-        MAX(course_student_performances.updated_at) AS last_updated_at
+        MAX(COALESCE(course_student_performances.updated_at,course_student_performances.created_at)) AS last_updated_at
         FROM
             `adm_tran_course_student` AS `course_students`
         INNER JOIN `users` ON `course_students`.`user_id` = `users`.`id`
@@ -48,8 +48,7 @@ class CourseModel extends Model
         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
         ->leftJoin('adm_tran_course_student_performance as csp', function($join) {
             $join->on('csp.student_id', '=', 't1.user_id')
-                ->on('csp.updated_at', '=', 't1.last_updated_at')
-                ->whereNotNull('csp.updated_at');
+                 ->on(DB::raw('COALESCE(csp.updated_at, csp.created_at)'),'=','t1.last_updated_at');
         })
         ->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_structure_content_session_id', '=', 'csp.course_structure_content_session_id')
         ->leftJoin('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'cscs.course_content_id')

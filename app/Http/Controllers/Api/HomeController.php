@@ -295,7 +295,10 @@ class HomeController extends BaseController
       $default_course_img = $default_course_img ? $default_course_img : NULL;
       $default_profile_img = default_user_profile_image_api();
       $default_profile_img = $default_profile_img ? $default_profile_img : NULL;
+      /*print laravel query log*/
+      //DB::enableQueryLog();
 			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
+      //dd(DB::getQueryLog());
       $this->data['numberOfPages'] =  $results['total_record'] ? ceil($results['total_record']/$limit) : 0;
 			if($results['courses'] && !empty($results['courses'])){
 				foreach($results['courses'] as $val){						
