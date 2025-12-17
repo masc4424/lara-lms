@@ -50,3 +50,9 @@ ALTER TABLE `adm_tran_routine_header`
   DROP `end_time`;
 
 ALTER TABLE `adm_tran_bulk_import_header` ADD `term_id` INT NULL DEFAULT NULL AFTER `section_id`, ADD `exam_schedule_id` INT NULL DEFAULT NULL AFTER `term_id`, ADD `university_program_id` INT NULL DEFAULT NULL AFTER `exam_schedule_id`, ADD `semester_id` INT NULL DEFAULT NULL AFTER `university_program_id`, ADD `exam_schedule_details_id` INT NULL DEFAULT NULL COMMENT 'Paper' AFTER `semester_id`;
+
+ALTER TABLE `adm_tran_top_sheet_details` ADD `evaluator_expected_submition_date` TIMESTAMP NULL DEFAULT NULL AFTER `evaluator_recept_date`;
+ 
+ALTER TABLE `adm_tran_top_sheet_details` ADD `scrutinizer_expected_submition_date` TIMESTAMP NULL DEFAULT NULL AFTER `scrutinizer_recept_date`;
+ 
+ALTER TABLE `adm_tran_top_sheet_details` ADD `head_examiner_expected_submition_date` TIMESTAMP NULL DEFAULT NULL AFTER `head_examiner_recept_date`;
