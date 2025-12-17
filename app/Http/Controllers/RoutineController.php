@@ -345,7 +345,9 @@ class RoutineController extends Controller
                           program.name as program_name,
                           courses.title as course_name,
                           GROUP_CONCAT( DISTINCT section.name) as section_name,
-                          GROUP_CONCAT( DISTINCT g.name) as group_name
+                          GROUP_CONCAT( DISTINCT g.name) as group_name,
+                          routine.online_platform,
+                          routine.class_joining_link
                       ")
                       ->groupBy('routine.routine_id')   
                        ->toBase() 

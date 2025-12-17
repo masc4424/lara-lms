@@ -119,7 +119,9 @@ class RoutineContoller extends Controller
                               program.name as program_name,
                               courses.title as course_name,
                               section.name as section_name,
-                              g.name as group_name 
+                              g.name as group_name,
+                              routine.online_platform,
+                              routine.class_joining_link
                           ")->groupBy('routine.routine_id')->toBase()->get();
       $exam_event = ExaminationModel::join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
       ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
