@@ -651,9 +651,31 @@ class CourseContentController extends Controller
 
       // dd($content_exam_details);
 
-      $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
+      // $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
       // dd($isExpired);
+      // $this->data['isExpired'] = $isExpired;
+
+      $assign_exam_student = AssignExamStudentModel::where([
+        'examination_id' => $examination_id,
+        'student_id' => Auth::user()->id
+      ])->first();
+
+      $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
+      $isCompleted = false;
+      $isResultPublished = false;
+
+      if ($assign_exam_student && 
+        $assign_exam_student->start_time !== null && 
+        $assign_exam_student->is_result_publish === 'y') {
+        
+        $isCompleted = true;
+        $isResultPublished = true;
+        $isExpired = false;
+      }
+
       $this->data['isExpired'] = $isExpired;
+      $this->data['isCompleted'] = $isCompleted;
+      $this->data['isResultPublished'] = $isResultPublished;
 
       if (!$isExpired) {
         $remainingTime = $expirationDate->diff(Carbon::now());
