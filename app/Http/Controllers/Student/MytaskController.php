@@ -62,9 +62,10 @@ class MytaskController extends Controller
                           })
                           ->addColumn('action', function($row){
 
-                            $action = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                            $action = 
+                            // <div class="d-inline-block">
+                        // <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        // <div class="dropdown-menu dropdown-menu-end m-0">';
                               $exam_type = '';
                               if($row->exam_type == 'e'){
                                   $exam_type = 'Examination';
@@ -85,11 +86,13 @@ class MytaskController extends Controller
                               }
                               else if($row->exam_scheduled_status == 'expired')
                               {
-                                $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#">'.csrf_field().'<div class="text-right mt-0"><span class="dropdown-item text-black disabled">Expired</span></div></form>';
+                                $action .= '<button type="button" class="btn btn-secondary btn-sm" disabled>Start Exam</button>';
+                                // $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#">'.csrf_field().'<div class="text-right mt-0"><span class="dropdown-item text-black disabled">Expired</span></div></form>';
                               }
                               else if($row->exam_scheduled_status == 'upcoming')
                               {
-                                  $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><span  name="processed_examination" class="dropdown-item text-black disabled">Upcoming</span></div></form>';
+                                $action .= '<button type="button" class="btn btn-secondary btn-sm" disabled>Start Exam</button>';
+                                //   $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><span  name="processed_examination" class="dropdown-item text-black disabled">Upcoming</span></div></form>';
                               }
                               else if ($row->exam_scheduled_status == 'completed') {
                                 if ($row->result_publish_type == 'i' || $row->result_process_status == 'c') {
@@ -140,8 +143,8 @@ class MytaskController extends Controller
                                       $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="dropdown-item">Start '.$exam_type.'</button></div></form>';
                               }
 
-                              $action.=    '</div>
-                      </div>';
+                              $action.=    '</div>';
+                    //   </div>';
 
                     return $action;
           
