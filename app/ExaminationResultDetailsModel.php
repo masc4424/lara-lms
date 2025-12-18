@@ -844,6 +844,8 @@ FROM
 		DB::statement("update adm_tran_assign_exam_student as aes  set aes.is_result_publish = 'y' WHERE  aes.examination_id ='".$examination_id."'");
 
 		DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");
+		
+		DB::statement("update  adm_tran_examination_lesson_plan_schedule  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");
 
 		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");	
 	
