@@ -399,23 +399,7 @@ use Carbon\Carbon;
               $message .= "$minutes minutes";
             }
             @endphp
-
-            
-              @if($value->exam_type == 'e')
-              <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}} {{-- / 
-
-                {{$message}} !--}}
-
-              </p>
-              @else
-              <p>Due Date : {{date('d-m-Y',strtotime($value->end_date))}} {{-- / 
-
-                {{$message}} !--}}
-
-              </p>
-              @endif
-
-       {{--   <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>  !--}}
+            <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}}</p>
         @else
           <p>Due Date : </p>
         @endif

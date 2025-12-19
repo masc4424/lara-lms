@@ -78,11 +78,11 @@ class MytaskController extends Controller
                               //$action = 'N/A';
                               if($row->exam_scheduled_status == 'yet_to_start')
                               {
-                                  $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="dropdown-item">Start '.$exam_type.'</button></div></form>';
+                                  $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary btn-sm">Start '.$exam_type.'</button></div></form>';
                               }
                               else if($row->exam_scheduled_status == 'resume_exam')
                               {
-                                  $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="dropdown-item">Resume '.$exam_type.'</button></div></form>';
+                                  $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary btn-sm">Resume '.$exam_type.'</button></div></form>';
                               }
                               else if($row->exam_scheduled_status == 'expired')
                               {
@@ -115,11 +115,11 @@ class MytaskController extends Controller
                                         }
                                     } else {
                                         if ($row->exam_review_by_student == 'y') {
-                                            $action = '<div class="text-right mt-0 d-flex gap-2">
+                                            $action = '<div class="text-right mt-0 gap-2">
                                                 <a href="' . route("myexams.result", $row->assign_exam_student_id) . '" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result">
                                                     <i class="fa fa-id-card-o"></i> Show Result
                                                 </a>
-                                                <a id="view-exam-paper" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">
+                                                <a id="view-exam-paper" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '" class="btn btn-info waves-effect waves-light btn-sm" title="View Exam Paper">
                                                     View ' . $exam_type . ' Paper
                                                 </a>
                                             </div>';
@@ -140,7 +140,7 @@ class MytaskController extends Controller
                             
                               else
                               {
-                                      $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="dropdown-item">Start '.$exam_type.'</button></div></form>';
+                                      $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary btn-sm">Start '.$exam_type.'</button></div></form>';
                               }
 
                               $action.=    '</div>';
