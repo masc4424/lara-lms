@@ -62,31 +62,55 @@ class TimeTableController extends BaseController
           'c3'                  => $value['teacherEmail'],
           'c4'                  => $value['startDate'],
           'c5'                  => $value['endDate'],
-          'c6'                  => $value['startTime'],
-          'c7'                  => $value['duration'],
+          //'c6'                  => $value['startTime'],
+          //'c7'                  => $value['duration'],
           'c8'                  => $value['routineCategoryErpId'],
           'c9'                  => $value['semesterErpId'],
           'c10'                 => $value['routineMode'] ? $value['routineMode'] : 'off',
           'c11'                 => $value['routinePlatform'],
           'c12'                 => $value['routineJoinLink'],
           'c13'                 => $value['venueErpId'],
-          'c14'                 => in_array('sun', $weekDays) ? 'sun' : null,
-          'c15'                 => in_array('mon', $weekDays) ? 'mon' : null,
-          'c16'                 => in_array('tue', $weekDays) ? 'tue' : null,
-          'c17'                 => in_array('wed', $weekDays) ? 'wed' : null,
-          'c18'                 => in_array('thu', $weekDays) ? 'thu' : null,
-          'c19'                 => in_array('fri', $weekDays) ? 'fri' : null,
-          'c20'                 => in_array('sat', $weekDays) ? 'sat' : null,
+          'c14'                 => $value['programErpId'],
+
+          'c15'                 => $value['sunday'],
+          'c16'                 => $value['sun_start_time'],
+          'c17'                 => $value['sun_end_time'],
+
+          'c18'                 => $value['moday'],
+          'c19'                 => $value['mon_start_time'],
+          'c20'                 => $value['mon_end_time'],
+
+          'c21'                 => $value['tuesday'],
+          'c22'                 => $value['tue_start_time'],
+          'c23'                 => $value['tue_end_time'],
+
+          'c24'                 => $value['wednesday'],
+          'c25'                 => $value['wed_start_time'],
+          'c26'                 => $value['wed_end_time'],
+
+          'c27'                 => $value['thursday'],
+          'c28'                 => $value['thu_start_time'],
+          'c29'                 => $value['thu_end_time'],
+
+          'c30'                 => $value['friday'],
+          'c31'                 => $value['fri_start_time'],
+          'c32'                 => $value['fri_end_time'],
+
+          'c33'                 => $value['saturday'],
+          'c34'                 => $value['sat_start_time'],
+          'c35'                 => $value['sat_end_time'],
+          
+
           'created_by'          => $lmsClientUserId,
         ];
         $sectionErpIdStart = 0;
-        for($i=21; $i<=46;$i++)
+        for($i=36; $i<=56;$i++)
         {
           $import_details[$key]['c'.$i] = (isset($value['sectionErpId'][$sectionErpIdStart]) && $value['sectionErpId'][$sectionErpIdStart] ? $value['sectionErpId'][$sectionErpIdStart] : NULL);
           $sectionErpIdStart++;
         }
         $customParamStart = 1;
-        for($i=47; $i<=56;$i++)
+        for($i=57; $i<=67;$i++)
         {
           $import_details[$key]['c'.$i] = (isset($value['param'.$customParamStart]) && $value['param'.$customParamStart] ? $value['param'.$customParamStart] : NULL);
           $customParamStart++;
@@ -108,6 +132,10 @@ class TimeTableController extends BaseController
       $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
       $customError = 0;
 
+
+
+
+      /*
       if(isset($getSuccessDataSet) && !empty($getSuccessDataSet))
       {
         $inputData = [];
@@ -154,7 +182,7 @@ class TimeTableController extends BaseController
             continue;
           }
           $instructorId = User::where('email',$val->c3)->where('client_id',$lmsClientId)->first()->id;
-          /*OMP Details Id*/
+          ## OMP Details Id
           $omp_details_id = null;
           if($val->c10 != 'off' && $val->c11 != '3') {
             $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$val->c11)->first()->omp_details_id;
@@ -257,6 +285,9 @@ class TimeTableController extends BaseController
           }
         }
       }
+      */
+
+
       $response = APIImportDetails::responseSuccessFailure($transactionId);
       return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
