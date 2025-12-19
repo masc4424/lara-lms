@@ -154,7 +154,7 @@ class StudentSummaryController extends Controller
                     GROUP BY assign_exam_student_id
                 ) AS t2 
                     ON t2.assign_exam_student_id = t1.assign_exam_student_id
-                
+                GROUP BY t1.assign_exam_student_id
                 ORDER BY 
                     " . ($sort_by == 'name_asc' ? "t1.name ASC" : "") . "
                     " . ($sort_by == 'name_desc' ? "t1.name DESC" : "") . "
