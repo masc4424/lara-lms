@@ -1,7 +1,7 @@
 @extends(view_student.'/layouts.master_exam_result')
-@section('parent_title', __('adminstaticword.Examination'))
-@section('parent_url', route('myexams.show'))
-@section('title', __('adminstaticword.ExaminationResult'))
+@section('parent_title', $parent_title)
+@section('parent_url', $parent_url)
+@section('title', $title)
 @section('body')
 
 @if(Session::has('success'))

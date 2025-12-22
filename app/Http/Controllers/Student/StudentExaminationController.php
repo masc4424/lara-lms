@@ -1389,7 +1389,7 @@ class StudentExaminationController extends Controller
     
         })
         ->join('users as u','u.id','adm_tran_assign_exam_student.student_id')
-         ->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','elps.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','elps.end_time','e.examination_id','ec.exam_review_by_student')->first();
+         ->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.exam_type','elps.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','elps.end_time','e.examination_id','ec.exam_review_by_student')->first();
 
         //dd($this->data['exam_per_info']); 
 
@@ -1701,9 +1701,29 @@ class StudentExaminationController extends Controller
 
 
 
+        $examType = $this->data['exam_per_info']->exam_type ?? 'e';
+
+        if ($examType === 'a') {
+
+            $this->data['parent_title'] = __('adminstaticword.Assignment');
+            $this->data['title']        = __('adminstaticword.AssignmentResult');
+            $this->data['parent_url']   = route('student.assignments');
+
+        } elseif ($examType === 'q') {
+
+            $this->data['parent_title'] = __('adminstaticword.Quiz');
+            $this->data['title']        = __('adminstaticword.QuizResult');
+            $this->data['parent_url']   = route('student.course.index');
+
+        } else { 
+
+            $this->data['parent_title'] = __('adminstaticword.Examination');
+            $this->data['title']        = __('adminstaticword.ExaminationResult');
+            $this->data['parent_url']   = route('myexams.show');
+        }
 
 
-        $this->data['title'] = __('adminstaticword.Result');
+        // $this->data['title'] = __('adminstaticword.Result');
 
 
 
