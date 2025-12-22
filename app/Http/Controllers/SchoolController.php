@@ -127,13 +127,14 @@ class SchoolController extends Controller
         } else{
           $program_list = false;
         }
+        // dd($program_list);
         return DataTables::of($department)
               ->addIndexColumn()
               ->addColumn('name', function($row) use($program_list){
                 $name = '<a href="'.route('department.programList',$row->department_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->department_name.'</a>';
                 return $name;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($program_list){
                 $btn = '';
                 if($program_list){
                   $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.Department').'">'. __('adminstaticword.View').' '. __('adminstaticword.Program').'</a>';
