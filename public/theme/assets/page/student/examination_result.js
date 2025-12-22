@@ -147,6 +147,7 @@ onlineExam = new function() {
     this.qtnCurrentType = $('.exam_question_container.active').data('question-type');
     this.qtnCurrentGroup = $('.exam_question_container.active').data('question-group');
     this.lastVisitedQuestion[this.qtnCurrentGroup] = this.qtnCurrent;
+    
     if(this.examConfig == 'st')
     {
       var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
@@ -162,6 +163,33 @@ onlineExam = new function() {
         }
       }
     }
+    else if(this.examConfig == 'snt')
+    {
+      // For snt mode, check if we're at the last question of current section
+      var currentSectionLastQ = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
+      var currentSectionFirstQ = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
+      
+      // Check if there's a next section
+      var currentTab = $('[data-subject-group="'+this.qtnCurrentGroup+'"]');
+      var hasNextSection = currentTab.parent('.nav-item').next().find('.nav-link[data-subject-group]').length > 0;
+      
+      // Disable prev button ONLY if we're at the absolute first question (question 1)
+      if(this.qtnCurrent == 1) {
+        this.htmlElement.btnPrev.prop('disabled', true);
+      } else {
+        // Enable prev button for all other questions (allows navigation back across sections)
+        this.htmlElement.btnPrev.prop('disabled', false);
+      }
+      
+      // Disable next if last question of last section
+      if(this.qtnCurrent == currentSectionLastQ && !hasNextSection) {
+        this.htmlElement.btnNext.prop('disabled', true);
+      } else if(this.qtnCurrent == this.qtnTotal) {
+        this.htmlElement.btnNext.prop('disabled', true);
+      } else {
+        this.htmlElement.btnNext.prop('disabled', false);
+      }
+    }
     else
     {
       if(this.qtnCurrent==1) {
@@ -175,6 +203,7 @@ onlineExam = new function() {
         }
       }
     }
+    
     6==this.qtnCurrentType?$(".upload-btn-wrapper").removeClass("d-none"):$(".upload-btn-wrapper").addClass("d-none");
     $(".btn-question-number-block").removeClass('btn-current');
     $("[data-question-btn-id='"+this.qtnCurrent+"']").addClass('btn-current');
@@ -199,13 +228,36 @@ onlineExam = new function() {
     }
     else
     {
-      $('.nav-tabs a[href="#subject-group-'+this.qtnCurrentGroup+'"]').tab('show');
-      if(this.lastVisitedQuestion[this.qtnCurrentGroup]=='undefined' || this.lastVisitedQuestion[this.qtnCurrentGroup] == null || this.lastVisitedQuestion[this.qtnCurrentGroup] == '') {
-        var gq = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
-      } else {
-        var gq = this.lastVisitedQuestion[this.qtnCurrentGroup];
+      // Activate the tab first
+      var targetTab = $('.nav-tabs a[href="#subject-group-'+this.qtnCurrentGroup+'"]');
+      if(targetTab.length > 0) {
+        targetTab.tab('show');
       }
-      this.switchQuestion(gq);
+      
+      // Wait for tab to be fully shown
+      setTimeout(function() {
+        var gq;
+        var targetSection = $("#subject-group-"+onlineExam.qtnCurrentGroup);
+        
+        if(targetSection.length === 0) {
+          console.error('Section not found:', onlineExam.qtnCurrentGroup);
+          return;
+        }
+        
+        if(typeof onlineExam.lastVisitedQuestion[onlineExam.qtnCurrentGroup] === 'undefined' || 
+          onlineExam.lastVisitedQuestion[onlineExam.qtnCurrentGroup] == null || 
+          onlineExam.lastVisitedQuestion[onlineExam.qtnCurrentGroup] == '') {
+          // Get first question of this group
+          gq = targetSection.find(".exam_question_container:first").data('question-id');
+        } else {
+          // Use last visited question
+          gq = onlineExam.lastVisitedQuestion[onlineExam.qtnCurrentGroup];
+        }
+        
+        if(gq) {
+          onlineExam.switchQuestion(gq);
+        }
+      }, 150);
     }
   }
 
@@ -228,8 +280,19 @@ onlineExam = new function() {
           $("[data-question-btn-id='"+this.qtnCurrent+"']").removeClass('btn-not-visited').addClass('btn-not-answered');
         }
         var pq = Number(this.qtnCurrent)-1;
-        var nqg = $("[data-question-id='"+pq+"']").data('question-group');
-        this.qtnCurrentGroup!=nqg?(this.qtnCurrentGroup=nqg,this.lastVisitedQuestion[this.qtnCurrentGroup]=pq,this.changeGroup()):this.switchQuestion(pq);
+        
+        // Get the group of previous question
+        var prevQuestionGroup = $("[data-question-id='"+pq+"']").data('question-group');
+        
+        if(prevQuestionGroup != this.qtnCurrentGroup) {
+          // Previous question is in different section
+          this.qtnCurrentGroup = prevQuestionGroup;
+          this.lastVisitedQuestion[this.qtnCurrentGroup] = pq;
+          this.changeGroup();
+        } else {
+          // Stay in same section
+          this.switchQuestion(pq);
+        }
       }
     }
     else
@@ -255,10 +318,30 @@ onlineExam = new function() {
     }
     else if(this.examConfig == 'snt')
     {
-      if(this.qtnCurrent<this.qtnTotal) {
-        var nq = Number(this.qtnCurrent)+1;
-        var nqg = $("[data-question-id='"+nq+"']").data('question-group');
-        this.qtnCurrentGroup!=nqg?(this.qtnCurrentGroup=nqg,this.lastVisitedQuestion[this.qtnCurrentGroup]=nq,this.changeGroup()):this.switchQuestion(nq);
+      // Get current section's last question
+      var currentSectionLastQ = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
+      
+      // Check if we're at the last question of current section
+      if(Number(this.qtnCurrent) >= Number(currentSectionLastQ)) {
+        // Try to move to next section
+        var currentTab = $('[data-subject-group="'+this.qtnCurrentGroup+'"]');
+        var nextTab = currentTab.parent('.nav-item').next().find('.nav-link[data-subject-group]');
+        
+        if(nextTab.length > 0) {
+          // There is a next section
+          var nextGroup = nextTab.data('subject-group');
+          this.qtnCurrentGroup = nextGroup;
+          
+          // Get first question of next section
+          var nextSectionFirstQ = $("#subject-group-"+nextGroup).find(".exam_question_container:first").data('question-id');
+          this.lastVisitedQuestion[this.qtnCurrentGroup] = nextSectionFirstQ;
+          
+          this.changeGroup();
+        }
+      } else {
+        // Stay in same section, move to next question
+        var nq = Number(this.qtnCurrent) + 1;
+        this.switchQuestion(nq);
       }
     }
     else
@@ -272,8 +355,24 @@ onlineExam = new function() {
 
   this.switchQuestion = function (qb) {
     if(this.qtnCurrent!=qb) {
+      // Ensure the question exists
+      var targetQuestion = $("[data-question-id='"+qb+"']");
+      if(targetQuestion.length === 0) {
+        console.error('Question not found:', qb);
+        return;
+      }
+      
+      // Get the group of target question
+      var targetGroup = targetQuestion.data('question-group');
+      
+      // If switching to different group in snt mode, make sure tab is active
+      if(this.examConfig == 'snt' && targetGroup != this.qtnCurrentGroup) {
+        this.qtnCurrentGroup = targetGroup;
+        $('.nav-tabs a[href="#subject-group-'+targetGroup+'"]').tab('show');
+      }
+      
       this.htmlElement.qtnContainer.removeClass('active');
-      $("[data-question-id='"+qb+"']").addClass('active');
+      targetQuestion.addClass('active');
       this.checkVisitedQuestion();
     }
   }
