@@ -1236,7 +1236,7 @@ return [
     'Partially' => 'Partially',
     'Analysis' => 'Analysis',
     'Accuracy' => 'Accuracy',
-    'percentile' => 'percentile',
+    'percentile' => 'Percentile',
     'Faild' => 'Faild',
     'to' => 'to',
     'search' => 'Search ...',
