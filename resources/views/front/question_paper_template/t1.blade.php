@@ -72,7 +72,7 @@ body {
 			</div>
 		</div>
 		<div class="col-md-3">
-			<div class="my-1">Date : {{ \Carbon\Carbon::parse($scheduleDetail->start_time)->format('d-m-Y') }}</div>
+			<div class="my-1">Date : {{ \Carbon\Carbon::parse($scheduleDetail->start_time)->format('d-m-Y h:i A') }}</div>
 			<h6 class="my-1">Full Marks : {{round($examination_info->total_marks)}}</h6>
 		</div>
 	</div>
