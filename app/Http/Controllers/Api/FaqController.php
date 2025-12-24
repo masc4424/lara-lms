@@ -61,7 +61,7 @@ class FaqController extends BaseController
           })
           ->where('faqs.is_active','y');
 
-          $faqCategories = $faqCategories->where(function($con){
+          $faqCategories = $faqCategories->where(function($con) use ($clientId){
             $con->where('faqs.client_id', $clientId)
             ->orWhere('faqs.client_id', '1');
           })         
@@ -118,7 +118,7 @@ class FaqController extends BaseController
             $faqs = $faqs->where('adm_tran_faq.faq_categories_id', $category_id);
           }
 
-          $faqs = $faqs->where(function($con){
+          $faqs = $faqs->where(function($con) use ($clientId){
             $con->where('adm_tran_faq.client_id', $clientId)
               ->orWhere('adm_tran_faq.client_id', '1');
           });         
