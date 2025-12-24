@@ -98,14 +98,14 @@ class ExamEnrollmentController extends Controller
                 ->addColumn('name', function ($row) use ($request) {
                     $shortName = strtoupper(substr($row['name'], 0, 1));
                 
-                    if (!empty($row['user_img']) && ImageHelper::file_exists_check('profile_img/' . $row['user_img'])) {
-                        $imagePath = ImageHelper::file_get_path('profile_img/' . $row['user_img']);
-                        $avatarHtml = '<img src="' . $imagePath . '" alt="' . $row['name'] . '" 
-                                        class="rounded-circle pull-up" 
-                                        style="width:30px; height:30px; object-fit:cover;">';
-                    } else {
-                        $avatarHtml = default_user_profile_image($shortName, "rounded-circle pull-up");
-                    }
+                    // if (!empty($row['user_img']) && ImageHelper::file_exists_check('profile_img/' . $row['user_img'])) {
+                    //     $imagePath = ImageHelper::file_get_path('profile_img/' . $row['user_img']);
+                    //     $avatarHtml = '<img src="' . $imagePath . '" alt="' . $row['name'] . '" 
+                    //                     class="rounded-circle pull-up" 
+                    //                     style="width:30px; height:30px; object-fit:cover;">';
+                    // } else {
+                    $avatarHtml = default_user_profile_image($shortName, "rounded-circle pull-up");
+                    //}
                 
                     $examination_schedule_id = $request->input('examination_schedule_id');
                 

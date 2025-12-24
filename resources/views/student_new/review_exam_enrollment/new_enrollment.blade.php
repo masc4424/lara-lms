@@ -62,7 +62,9 @@
 </div>
 <form method="POST" action="{{ route('student.review-exam-enrollment.submit') }}">
   @csrf
-  <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}">
+  <input type="hidden" name="examination_schedule_review_id" value="{{ request()->examination_schedule_review_id }}">
+  <input type="hidden" name="program_id" value="{{ $current_program_id }}">
+  <input type="hidden" name="university_program_id" value="{{ $courses->first()->university_program_id ?? '' }}">
   <div class="row g-2 mb-2">
     <div class="col">
       <div class="accordion" id="accordionExample">

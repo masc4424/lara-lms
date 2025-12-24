@@ -357,7 +357,6 @@ class ExamEnrollmentController extends Controller
 
             return redirect()->route('student.exam-enrollment.dabs_new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
         } catch (Exception $e) {
-            \Log::error("Exam enrollment creation error: " . $e->getMessage());
             return redirect()->route('student.exam-enrollment.index')
                 ->with('error', 'Failed to submit enrollment application. Please try again later.');
         }

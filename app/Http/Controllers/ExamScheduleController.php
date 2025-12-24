@@ -172,7 +172,9 @@ class ExamScheduleController extends Controller
                                             '.csrf_field().'
                                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                                         </form>';
+                                $btn .= '<div class="dropdown-divider"></div>';
                             }
+                            $btn.= '<a href="'.route('review_exam_schedule', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Review Exam Schedule">Review Exam Schedule</a>';
                             //   $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item form-finalise" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
                             
                             
