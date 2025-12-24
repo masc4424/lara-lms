@@ -535,7 +535,7 @@ class MyClassController extends Controller
     
     $currentDateTime = Carbon::now();
     // Combining the date and start_time from the response
-    $routineDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $offline_routine_data->date . ' ' . $offline_routine_data->start_time);
+    $routineDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $offline_routine_data->date . ' ' . $offline_routine_data->end_time);
     // Calculating the difference
     $diffInSeconds = $routineDateTime->diffInSeconds($currentDateTime);
     $diffInDays = floor($diffInSeconds / (60 * 60 * 24));

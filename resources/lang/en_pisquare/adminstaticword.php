@@ -1301,7 +1301,7 @@ return [
     'Partially' => 'Partially',
     'Analysis' => 'Analysis',
     'Accuracy' => 'Accuracy',
-    'percentile' => 'percentile',
+    'percentile' => 'Percentile',
     'Faild' => 'Faild',
     'to' => 'to',
     'search' => 'Search ...',
@@ -1758,4 +1758,6 @@ return [
     'Expected' => 'Expected',
     'student_signature' => 'student signature',
     'ShowFilesstudent_signature' => 'Student Signature',
+    'QuizResult' => 'Quiz Result',
+    'AssignmentResult' => 'Assignment Result',
 ];

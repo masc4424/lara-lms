@@ -170,6 +170,7 @@ class RoutineModel extends Model
                 $join->on('sa.routine_id', 'adm_tran_routine.routine_id')
                     ->where('sa.student_id', $userId);
             });
+        $result = $result->where('adm_tran_routine.is_active', 'y');
 
             $result = $result->leftJoin('adm_tran_omp_routine as ompr', function($join){
                 $join->on('ompr.routine_id','=', 'adm_tran_routine.routine_id')

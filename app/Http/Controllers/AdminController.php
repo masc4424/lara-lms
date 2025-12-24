@@ -350,6 +350,7 @@ class AdminController extends Controller
             ->where('cs.user_id',$userId)
 
             ->where('rh.is_deleted','n')
+            ->where('adm_tran_routine.is_active','y')
 
             ->where('date',date('Y-m-d'))
             ->groupBy('adm_tran_routine.routine_id')
