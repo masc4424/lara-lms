@@ -311,6 +311,7 @@ class ExamReviewEnrollmentController extends Controller
             $join->on('esrac.examination_schedule_review_application_id', '=', 'esra.examination_schedule_review_application_id')
                 ->on('esrac.mst_courses_id', '=', 'mc.mst_courses_id');
         })
+        ->where('mc.is_non_reviewable', 'n')
         ->where('adm_tran_course_student.user_id', $student_id)
         ->where('esr.examination_schedule_review_id', $examination_schedule_review_id)
         ->where(function ($query) {
@@ -362,6 +363,7 @@ class ExamReviewEnrollmentController extends Controller
             $join->on('esrac.examination_schedule_review_application_id', '=', 'esra.examination_schedule_review_application_id')
                 ->on('esrac.mst_courses_id', '=', 'mc.mst_courses_id');
         })
+        ->where('mc.is_non_reviewable', 'n')
         ->where('adm_tran_course_student.user_id', $student_id)
         ->where('esr.examination_schedule_review_id', $examination_schedule_review_id)
         ->where('acsg.is_active','=','y')
@@ -467,7 +469,7 @@ class ExamReviewEnrollmentController extends Controller
                 }
                 else
                 {
-                    Session::flash('error', $errorMessage);
+                    Session::flash('error', $e);
                     return back();
                 }
             }
@@ -613,6 +615,7 @@ class ExamReviewEnrollmentController extends Controller
                 $join->on('acsg.mst_course_id', '=', 'esrac.mst_courses_id')
                      ->where('acsg.student_id', '=', $studentId);
             })
+            ->where('mc.is_non_reviewable', 'n')
             ->where(function ($query) {
                 $query->where('acsg.is_active', '=', 'y')
                       ->orWhereNull('acsg.is_active');
@@ -635,6 +638,7 @@ class ExamReviewEnrollmentController extends Controller
                 $join->on('acsg.mst_course_id', '=', 'esrac.mst_courses_id')
                      ->where('acsg.student_id', '=', $studentId);
             })
+            ->where('mc.is_non_reviewable', 'n')
             ->where('acsg.is_active','=','y')
             ->where(function ($query) {
                 $query->where('acsg.name', '=', 'F')

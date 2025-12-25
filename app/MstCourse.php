@@ -57,6 +57,7 @@ class MstCourse extends Model
       'course_credits',
       'is_elective_course',
       'is_student_assign_semester_split',
+      'is_non_reviewable',
       'non_academic_exam_paper',
       'course_type_id',
       'course_category_id',

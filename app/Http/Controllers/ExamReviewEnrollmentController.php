@@ -262,6 +262,7 @@ class ExamReviewEnrollmentController extends Controller
                 $join->on('esrac.examination_schedule_review_application_id', '=', 'esra.examination_schedule_review_application_id')
                     ->on('esrac.mst_courses_id', '=', 'mc.mst_courses_id');
             })
+            ->where('mc.is_non_reviewable', 'n')
             ->where('adm_tran_course_student.user_id', $student_id)
             ->where('esr.examination_schedule_review_id', $examination_schedule_review_id)
             ->where(function ($query) {
@@ -314,6 +315,7 @@ class ExamReviewEnrollmentController extends Controller
                 $join->on('esrac.examination_schedule_review_application_id', '=', 'esra.examination_schedule_review_application_id')
                     ->on('esrac.mst_courses_id', '=', 'mc.mst_courses_id');
             })
+            ->where('mc.is_non_reviewable', 'n')
             ->where('adm_tran_course_student.user_id', $student_id)
             ->where('esr.examination_schedule_review_id', $examination_schedule_review_id)
             ->where('acsg.is_active','=','y')
@@ -436,6 +438,7 @@ class ExamReviewEnrollmentController extends Controller
                     $join->on('esrac.examination_schedule_review_application_id', '=', 'esra.examination_schedule_review_application_id')
                         ->on('esrac.mst_courses_id', '=', 'mc.mst_courses_id');
                 })
+                ->where('mc.is_non_reviewable', 'n')
                 ->where('adm_tran_course_student.user_id', $student_id)
                 ->where('esr.examination_schedule_review_id', $examination_schedule_review_id)
                 ->whereNotNull('esrac.examination_schedule_review_applicnt_course_id') 

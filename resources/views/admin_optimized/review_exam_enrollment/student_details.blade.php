@@ -216,7 +216,7 @@
             </a>
            
             <button type="submit"  class="btn btn-primary me-2">Approve</button>
-            <a class="btn btn-success text-white me-2" href="{{route('review-exam-enrollment.payment', [$student_id, $examination_schedule_review_id])}}">Pay Now</a>
+            <a class="btn btn-success text-white me-2" href="{{route('review-exam-enrollment.pay_now', [$student_id, $examination_schedule_review_id])}}">Pay Now</a>
           </div>
           {{-- @endif --}}
         </form>

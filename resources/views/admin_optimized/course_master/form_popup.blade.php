@@ -169,6 +169,21 @@
       </div>
     </div>
   </div>
+  <div class="col-md-12 col-xs-12">
+    <div class="card m-1">
+      <div class="card-body px-2 py-2">
+        <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+          <label class="form-label" for="is_non_reviewable">Is Non Reviewable? <span class="text-danger">*</span></label>
+          <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+            <input type="radio" class="btn-check" name="is_non_reviewable" id="is_non_reviewable1" value="on">
+            <label class="btn btn-outline-primary btn-sm waves-effect" for="is_non_reviewable1">Yes</label>
+            <input type="radio" class="btn-check" name="is_non_reviewable" id="is_non_reviewable2" value="off" checked="">
+            <label class="btn btn-outline-primary btn-sm waves-effect" for="is_non_reviewable2">No</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 <hr />
 <div class="row">
