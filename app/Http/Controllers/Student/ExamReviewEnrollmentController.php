@@ -51,6 +51,7 @@ class ExamReviewEnrollmentController extends Controller
                 ->join('adm_tran_examination_schedule_review as esr','esr.examination_schedule_review_id','=','esdr.examination_schedule_review_id')
                 ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esr.examination_schedule_id')
                 ->join('adm_trn_term as t','t.term_id','=','es.term_id')
+                ->join('adm_tran_course_student_grade as acsg','acsg.term_id','=','t.term_id')
                 ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id') 
                 ->join('adm_tran_program_student as ps', function($join) {
                         $join->on('ps.user_id','=','adm_tran_course_student.user_id');
@@ -60,6 +61,7 @@ class ExamReviewEnrollmentController extends Controller
                     $join->on('esra.examination_schedule_review_id', '=', 'esr.examination_schedule_review_id')
                         ->where('esra.student_id', '=', Auth::user()->id);
                 })
+                ->where('acsg.process_status','=','f')
                 ->where('adm_tran_course_student.user_id','=', Auth::user()->id)
                 ->groupBy('esr.examination_schedule_review_id', 'en.name', 't.term_name', 'esr.start_date', 'esr.end_date', 'esra.application_status')
                 ->orderBy('esr.examination_schedule_review_id','DESC')
