@@ -120,7 +120,7 @@ class ExamReviewEnrollmentController extends Controller
                   
                 //       return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
                 //   })                   
-                ->addColumn('actions', function ($row) use($student_view_schedule_info) {
+                ->addColumn('actions', function ($row) use($student_view_schedule_info, $current_program_id) {
                     $btn = '<div class="btn-group" role="group">';
                 
                     if (strtolower($row['status']) == 'p') {
@@ -148,7 +148,7 @@ class ExamReviewEnrollmentController extends Controller
                     }                      
                     elseif (strtolower($row['status']) == 'wp') {
                         // if (strtolower($row['final']) == 'n') {
-                            $btn .= '<a href="' . route('student.review-exam-enrollment.payment', ['examination_schedule_review_id' => $row['examination_schedule_review_id']]). '" class="btn btn-sm btn-success">
+                            $btn .= '<a href="' . route('student.review-exam-enrollment.pay_now', ['examination_schedule_review_id' => $row['examination_schedule_review_id'], 'program_id' => $current_program_id]). '" class="btn btn-sm btn-success">
                                         Pay Now
                                     </a>';
                         //}

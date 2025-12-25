@@ -256,7 +256,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::post('/submit',  'ExamReviewEnrollmentController@submitSelectedCourses')->name('student.review-exam-enrollment.submit');
       Route::any('/review/{examination_schedule_review_id}', 'ExamReviewEnrollmentController@reviewSelectedCourses')->name('student.review-exam-enrollment.review');
       Route::any('/payment/{examination_schedule_review_id}', 'ExamReviewEnrollmentController@payment')->name('student.review-exam-enrollment.payment');
-      Route::any('/pay-now/{examination_schedule_review_id}', 'ExamReviewEnrollmentController@pay_now')->name('student.review-exam-enrollment.pay_now');
+      Route::any('/pay-now/{examination_schedule_review_id}/{program_id}', 'ExamReviewEnrollmentController@pay_now')->name('student.review-exam-enrollment.pay_now');
       Route::any('/schedule-info/{examination_schedule_review_id}', 'ExamReviewEnrollmentController@schedule_info')->name('student.review-exam-enrollment.schedule_info');
       Route::any('/rejection-reason/{examination_schedule_review_id}', 'ExamReviewEnrollmentController@rejection_reason')->name('student.review-exam-enrollment.rejection_reason');
       Route::post('/final-submit',  'ExamReviewEnrollmentController@finalSubmitApplication')->name('student.review-exam-enrollment.final_submit');
