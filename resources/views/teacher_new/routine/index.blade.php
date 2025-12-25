@@ -273,6 +273,7 @@ let holidays = JSON.parse(`<?php echo $holidays ?>`);
   var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
   var zoomfstJoin = "{{ route('teacher.routine.join_online_class', ':routine_id') }}";
   var lessonplan = "{{ route('teacher.myclass.lessonplan', ':routine_id') }}";
+  var joinClassCustomLink = "{{ route('teacher.myclass.joinClassCustomLink', ':routine_id') }}";
 
   $(document).on('click', '#joinMeetZoomcalender', function() {
     let routineId = $(this).data('routine_id');

@@ -21,6 +21,7 @@ window.onload = (function () {
           render: function (data, type, full, meta) {
             var $status_number = full['exam_scheduled_status'];
             var $status = {
+              'not_scheduled': { title: 'Not Scheduled', class: 'bg-label-secondary' },
               'yet_to_start': { title: 'Yet to Start', class: ' bg-label-warning' },
               'resume_exam': { title: 'Resume', class: ' bg-label-warning' },
               'upcoming': { title: 'Upcoming', class: ' bg-label-primary' },

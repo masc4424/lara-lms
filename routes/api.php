@@ -62,6 +62,7 @@ Route::prefix('arivoo')->group(function (){
 
 		/* My Class */
 		Route::get('getClassDetails','Api\RoutineController@getClassDetails'); // For Teacher & Student Both
+    Route::get('getClassJoiningLink','Api\RoutineController@getClassJoiningLink');
     Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass'); // For Teacher Only
 
 		/* My Course Details */
@@ -379,6 +380,14 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('holiday')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\HolidayController@getHoliday');
       Route::post('upsert', 'RestApi\HolidayController@upsertHoliday');
+    });
+
+
+    /*Routine Time Table*/
+    Route::prefix('timetable')->group(function () {
+      Route::post('create', 'RestApi\TimeTableController@createTimeTable');
+      Route::post('update', 'RestApi\TimeTableController@updateRoutine');
+      Route::post('delete', 'RestApi\TimeTableController@deleteRoutine');
     });
     
   });

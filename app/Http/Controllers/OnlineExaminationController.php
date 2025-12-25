@@ -766,7 +766,8 @@ class OnlineExaminationController extends Controller
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
       'has_manual_submit' => $current_exam->has_manual_submit,
-      'custom_param' => $custom_param
+      'custom_param' => $custom_param,
+      'max_answer_sheet_upload_time' => $current_exam->max_answer_sheet_upload_time
     ]);
     StudentExaminationModel::init_student_exam($student_id,$examination_id);
     // ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
@@ -889,7 +890,12 @@ class OnlineExaminationController extends Controller
     
     $current_datetime = date('Y-m-d H:i:s');
     $exam_session = Session::get('exam_session');
-    $this->route_exam = $exam_session['route_exam'];
+    // $this->route_exam = $exam_session['route_exam'];
+    if(Auth::User()->user_type == 's') {
+        $this->route_exam = route('myexams.show');
+    } else {
+        $this->route_exam = $exam_session['route_exam'];
+    }
     $examination_id = $exam_session['examination_id'];
     $assign_exam_student_id = $exam_session['assign_exam_student_id'];
     $this->save_time_elapsed($exam_session);

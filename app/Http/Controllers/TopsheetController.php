@@ -420,6 +420,26 @@ class TopsheetController extends Controller
         $this->data['foil_id'] = $foil_id;
         $this->data['top_sheet_details_id'] = $top_sheet_details_id;
 
+        $evaluation_button_disabled = false;
+        $scrutiny_button_disabled = false;
+        $head_examiner_button_disabled = false;
+        
+        foreach ($top_sheets as $sheet) {
+          if ($sheet->evaluation_status === 's') {
+            $evaluation_button_disabled = true;
+          }
+          if ($sheet->scrutinizer_status === 's') {
+            $scrutiny_button_disabled = true;
+          }
+          if ($sheet->head_examiner_status === 's') {
+            $head_examiner_button_disabled = true;
+          }
+        }
+
+        $this->data['evaluation_button_disabled'] = $evaluation_button_disabled;
+        $this->data['scrutiny_button_disabled'] = $scrutiny_button_disabled;
+        $this->data['head_examiner_button_disabled'] = $head_examiner_button_disabled;
+
         return view(theme_admin.'.top_sheet.view', $this->data);
     }
   }
@@ -551,7 +571,10 @@ class TopsheetController extends Controller
               $totalQuestions = DB::table('adm_tran_examination_question')->where('examination_id', $examination_id)->count('examination_question_id');
               $totalStudents = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->count('assign_exam_student_id');
               $expectedResult = $totalStudents * $totalQuestions;
-              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $evaluator_id)->count('result_details_tab_entry_id');
+              // $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $evaluator_id)->count('result_details_tab_entry_id');
+              $assignTeacherId = DB::table('adm_tran_assign_exam_teacher')->where('examination_id', $examination_id)->where('teacher_id', $evaluator_id)->where('role_id', 1)->value('assign_exam_teacher_id');
+              $teacherStudentIds = DB::table('adm_tran_assign_exam_teacher_student')->where('examination_id', $examination_id)->where('assign_exam_teacher__id', $assignTeacherId)->pluck('assign_exam_teacher_student_id');
+              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->whereIn('assign_exam_teacher_student_id', $teacherStudentIds)->count('result_details_tab_entry_id');
 
               // Check if all marks are entered
               if ($expectedResult != $actualResultCount) {
@@ -615,7 +638,10 @@ class TopsheetController extends Controller
               $totalQuestions = DB::table('adm_tran_examination_question')->where('examination_id', $examination_id)->count('examination_question_id');
               $totalStudents = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->count('assign_exam_student_id');
               $expectedResult = $totalStudents * $totalQuestions;
-              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $scrutinizer_id)->count('result_details_tab_entry_id');
+              // $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $scrutinizer_id)->count('result_details_tab_entry_id');
+              $assignTeacherId = DB::table('adm_tran_assign_exam_teacher')->where('examination_id', $examination_id)->where('teacher_id', $scrutinizer_id)->where('role_id', 2)->value('assign_exam_teacher_id');
+              $teacherStudentIds = DB::table('adm_tran_assign_exam_teacher_student')->where('examination_id', $examination_id)->where('assign_exam_teacher__id', $assignTeacherId)->pluck('assign_exam_teacher_student_id');
+              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->whereIn('assign_exam_teacher_student_id', $teacherStudentIds)->count('result_details_tab_entry_id');
 
               // Check if all marks are entered
               if ($expectedResult != $actualResultCount) {
@@ -679,7 +705,11 @@ class TopsheetController extends Controller
               $totalQuestions = DB::table('adm_tran_examination_question')->where('examination_id', $examination_id)->count('examination_question_id');
               $totalStudents = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->count('assign_exam_student_id');
               $expectedResult = $totalStudents * $totalQuestions;
-              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $head_examiner_id)->count('result_details_tab_entry_id');
+              // $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $head_examiner_id)->count('result_details_tab_entry_id');
+
+              $assignTeacherId = DB::table('adm_tran_assign_exam_teacher')->where('examination_id', $examination_id)->where('teacher_id', $head_examiner_id)->where('role_id', 3)->value('assign_exam_teacher_id');
+              $teacherStudentIds = DB::table('adm_tran_assign_exam_teacher_student')->where('examination_id', $examination_id)->where('assign_exam_teacher__id', $assignTeacherId)->pluck('assign_exam_teacher_student_id');
+              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->whereIn('assign_exam_teacher_student_id', $teacherStudentIds)->count('result_details_tab_entry_id');
 
               // Check if all marks are entered
               if ($expectedResult != $actualResultCount) {

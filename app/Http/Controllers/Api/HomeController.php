@@ -244,15 +244,7 @@ class HomeController extends BaseController
           } else if($result->exam_type == 'a') {
             $examTypeName = 'Assignment';
           }
-          if($result->exam_status == 'completed') {
-            $resultStatus = "inprogress";
-            if(($result->result_publish_type == 'ba' && $result->result_process_status == 'c') || ($result->result_publish_type != 'ba'))
-            {
-              $resultStatus = "published";
-            }
-          } else {
-            $resultStatus = "";
-          }
+          $resultStatus = "";
           $this->data['examLists'][] = array(
             "examId" => (int)$result->examination_id,
             "examStudentAssignedId" => (int)$result->assign_exam_student_id,
@@ -303,7 +295,10 @@ class HomeController extends BaseController
       $default_course_img = $default_course_img ? $default_course_img : NULL;
       $default_profile_img = default_user_profile_image_api();
       $default_profile_img = $default_profile_img ? $default_profile_img : NULL;
+      /*print laravel query log*/
+      //DB::enableQueryLog();
 			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
+      //dd(DB::getQueryLog());
       $this->data['numberOfPages'] =  $results['total_record'] ? ceil($results['total_record']/$limit) : 0;
 			if($results['courses'] && !empty($results['courses'])){
 				foreach($results['courses'] as $val){						

@@ -33,12 +33,20 @@
             </div>
           @elseif($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment')
           <div class="d-flex">
-            @if(!$isExpired)
-                <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</span>
-              @else
-               <span class="btn btn-label-secondary btn-sm">Expired for students</span>
-              @endif
-          </div>  
+            @if($isCompleted)
+              <span class="btn btn-label-success btn-sm">
+                <i class="bx bx-check-circle"></i> Completed
+              </span>
+            @elseif(!$isExpired)
+              <span class="btn btn-label-primary btn-sm">
+                <i class="bx bx-time"></i> {{ $expirationMessage }}
+              </span>
+            @else
+              <span class="btn btn-label-secondary btn-sm">
+                <i class="bx bx-time-5"></i> {{ $expirationMessage }}
+              </span>
+            @endif
+          </div> 
           <div class="d-flex mt-4 justify-content-center">
             @php 
             //dd($course_structure_content_session->media_content);

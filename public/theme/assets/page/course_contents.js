@@ -126,6 +126,12 @@ $(function () {
       media_content_url: {
         required: true,
         url: true,
+      },
+      publish_date: {
+        required: true,
+      },
+      end_date: {
+        required: true,
       }
     },
     messages: {
@@ -144,6 +150,12 @@ $(function () {
       media_content_url: {
         required: "Please enter an url",
         url: "Please enter a validate url"
+      },
+      publish_date: {
+        required: "Please enter publish date",
+      },
+      end_date: {
+        required: "Please enter end date",
       }
     },
     errorElement: 'span',

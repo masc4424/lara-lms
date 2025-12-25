@@ -45,9 +45,10 @@ class ExaminationModel extends Model
                 ->leftJoin('adm_mst_university_program as up', 'up.university_program_id','pc.university_program_id')
                 ->leftJoin('adm_tran_course_content as cc','cc.media_content','exm.examination_id')
                 ->leftJoin('adm_tran_course_structure_content_session AS cscs','cscs.course_content_id','cc.course_content_id')
-                ->whereRaw("(cc.course_content_id IS NULL OR cscs.is_active = 'y')")
-                ->whereIn('exm.exam_type', $examTypes)
                 ->where('asgn_exm.student_id', $user_id)
+                ->when(!empty(array_intersect(['q','a'], $examTypes)), function ($q) {
+                    $q->where('cscs.is_active', 'y');
+                })
                 ->when($isForToday === 'yes', function ($q) use ($current_date) {
                     $q->whereDate('elps.start_time', '=', $current_date);
                 })
@@ -102,8 +103,7 @@ class ExaminationModel extends Model
                 )
                 ->orderBy('elps.start_time', 'DESC')
                 ->groupBy('exm.examination_id');
-      $temp_data = $data->get();
-      $result['total_record'] = $temp_data->count();
+      $result['total_record'] = $data->distinct()->count('exm.examination_id');
       $data = $data->limit($limit)->offset(($page - 1) * $limit);
       $result['examLists'] = $data->get(); 
       return $result;

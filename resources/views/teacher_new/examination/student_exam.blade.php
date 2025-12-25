@@ -34,7 +34,7 @@
         <h5 class="card-header">{{$exam_details->name}}</h5>
         <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-6"></i> {{(int)$exam_details->total_marks}} Marks</p>
       </div>
-      <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
+      <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/<span id="total-student">{{$exam_details->total_student}}</span> Marked</span></div>
     </div>
   </div>
 </div>
@@ -45,7 +45,7 @@
       <div class="card accordion-item">
         <h2 class="accordion-header" id="headingTwo">
           <button type="button"
-            class="accordion-button collapsed"
+            class="accordion-button"
             data-bs-toggle="collapse"
             data-bs-target="#accordionTwo"
             aria-expanded="true"
@@ -54,7 +54,7 @@
           </button>
         </h2>
         <div id="accordionTwo"
-          class="accordion-collapse collapse"
+          class="accordion-collapse collapse show"
           aria-labelledby="headingTwo"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">

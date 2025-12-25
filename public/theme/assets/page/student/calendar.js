@@ -185,6 +185,14 @@ $( document ).ready(function() {
       // console.log('eventToUpdate:', eventToUpdate.extendedProps.is_conducted);
       if(eventToUpdate.extendedProps.routine_type=='on') {
         if(startDiff>=0 && endDiff<=0) {
+
+        if(eventToUpdate.extendedProps.online_platform == "3"){
+          if(isConducted == "y"){
+            btnJoin.innerHTML = '<a href="'+eventToUpdate.extendedProps.class_joining_link+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" data-routine_id="'+eventToUpdate.id+'">Join</a>';
+          } else {
+            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" disabled>Join</button>';
+          }
+        }  else {    
           if(eventToUpdate.extendedProps.joinLink){
             if(isConducted == 'y'){
               btnJoin.innerHTML = '<button href="" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" id="zoomCalMeetingjn" data-routine_id="'+eventToUpdate.id+'">Join</button>';
@@ -193,9 +201,13 @@ $( document ).ready(function() {
               btnJoin.innerHTML = '<button href="" class="btn btn-secondary btn-sm btn-toggle-sidebar waves-effect waves-light me-2 disabled">Join</button>';
             }
           }
-          else{
+          else
+          {
             btnJoin.innerHTML = '';
           }
+        }
+
+
         } else if(endDiff>0 && routineCategory=='Class') {
           if(eventToUpdate.extendedProps.is_conducted=='n') {
             btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';

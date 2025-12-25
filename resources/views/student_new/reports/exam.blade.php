@@ -122,10 +122,10 @@
                     <h5 class="mb-0"> {{__('adminstaticword.My')}} {{ __('adminstaticword.Rank') }} <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}<sub>/{{count($Rank_list)}}</sub></span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> {{__('adminstaticword.My')}} {{ __('adminstaticword.Score') }} <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{__('adminstaticword.My')}} {{ __('adminstaticword.Score') }} <span class="badge bg-label-primary ms-1">{{ sprintf('%.1f', $my_rank->get_marks) }}<sub>/{{ sprintf('%.1f', $my_rank->total_marks) }}</sub></span> </h5>
                   </div>
                   <div>
-                    <h5 class="mb-0"> {{__('adminstaticword.HighestScore')}} <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{__('adminstaticword.HighestScore')}} <span class="badge bg-label-primary ms-1">{{ sprintf('%.1f', $Rank_list[0]->get_marks) }}<sub>/{{ sprintf('%.1f', $my_rank->total_marks) }}</sub></span> </h5>
                   </div>
                 </div>
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="" id="exam_summary" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
@@ -223,7 +223,7 @@
                         @foreach($result_summary_details as $key=>$value)
                         <tr>
                         <td>{{$value->group_name ? $value->group_name : $value->configuration_name}}</td>
-                        <td><b>{{$value->get_marks}}/</b>{{$value->total_marks}}</td>
+                        <td><b>{{ sprintf('%.1f', $value->get_marks) }}/</b>{{ sprintf('%.1f', $value->total_marks) }}</td>
                         <td><b>{{$value->get_correct}}/</b>{{$value->total_question}}</td>
                         
                         <td><b>{{$value->get_pertial_correct}}/</b>{{$value->total_question}}</td>

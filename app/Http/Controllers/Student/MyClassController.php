@@ -181,31 +181,38 @@ class MyClassController extends Controller
                               $disable_class = $row->is_conducted == 'y' ? "btn-danger" : "btn-secondary";
                               $disable_attrs = $row->is_conducted == 'y' ? "" : 'disabled title="Class is Not started by teacher yet"';
                               
-                              // Use consistent d-flex structure
-                              $output = '<div class="d-flex justify-content-between align-items-center gap-2">
-                                            <button href="" class="btn ' . $disable_class . '" id="joinZoom" data-routine_id="' . $row->routine_id . '" ' . $disable_attrs . '>
-                                                Join
-                                            </button>';
-                              
+                              $output = '<div class="d-flex justify-content-between align-items-center gap-2">';
+
+                              if ($row->online_platform == 3) {
+                                  $output .= '<a href="'.$row->class_joining_link.'" class="btn '.$disable_class.'" '.$disable_attrs.'>Join</a>';
+                              } else {
+                                  $output .= '<button type="button"
+                                              class="btn '.$disable_class.'"
+                                              id="joinZoom"
+                                              data-routine_id="'.$row->routine_id.'"
+                                              '.$disable_attrs.'>Join</button>';
+                              }
+
                               if ($student_view_lesson_plan) {
                                   if ($hasLessonPlan) {
-                                      $output .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex align-items-center justify-content-center" 
-                                                      href="' . $lesson_plan_route . '" 
-                                                      style="width: 40px; height: 40px;">
-                                                      <i class="ti ti-subtask"></i>
+                                      $output .= '<a class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center bg-label-primary"
+                                                  href="'.$lesson_plan_route.'"
+                                                  style="width:40px;height:40px;">
+                                                  <i class="ti ti-subtask"></i>
                                                 </a>';
                                   } else {
-                                      $output .= '<a class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center bg-label-secondary" 
-                                                      href="javascript:void(0);" 
-                                                      style="width: 40px; height: 40px;" 
-                                                      title="Lesson plan not available">
-                                                      <i class="ti ti-subtask"></i>
+                                      $output .= '<a class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center bg-label-secondary"
+                                                  href="javascript:void(0);"
+                                                  style="width:40px;height:40px;"
+                                                  title="Lesson plan not available">
+                                                  <i class="ti ti-subtask"></i>
                                                 </a>';
                                   }
                               }
-                              
+
                               $output .= '</div>';
                               return $output;
+
                           } else {
                               $btn = '<div class="d-flex justify-content-between align-items-center gap-2">
                                           <span class="btn btn-secondary disabled" title="Class is Not started by teacher yet">Join</span>';
@@ -528,7 +535,7 @@ class MyClassController extends Controller
     
     $currentDateTime = Carbon::now();
     // Combining the date and start_time from the response
-    $routineDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $offline_routine_data->date . ' ' . $offline_routine_data->start_time);
+    $routineDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $offline_routine_data->date . ' ' . $offline_routine_data->end_time);
     // Calculating the difference
     $diffInSeconds = $routineDateTime->diffInSeconds($currentDateTime);
     $diffInDays = floor($diffInSeconds / (60 * 60 * 24));

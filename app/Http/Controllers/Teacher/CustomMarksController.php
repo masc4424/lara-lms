@@ -299,7 +299,11 @@ class CustomMarksController extends Controller
 
                         }
 
-                        $disabled = ($row->is_show_for_student == 'y') ? 'disabled' : '';
+                        $disabled = (
+                            $row->is_show_for_student == 'y' ||
+                            $row->num_give_mark < $row->num_user
+                        ) ? 'disabled' : '';
+
                         $submitBtn = '<button class="btn btn-primary btn-sm submit-marks-btn"
                                 '.$disabled.'
                             data-course="'.$row->mst_courses_id.'"
@@ -761,7 +765,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
             if(isset($custom_score) && !empty($custom_score)){
                 foreach($custom_score as $key => $value){
                     foreach($value as $key1 => $val){
-                        if(isset($val[0]) && $val[0] !== null && $val[0] !== '' && $val[0] !== '0') {
+                        if (isset($val[0]) && $val[0] !== null && $val[0] !== '') {
                             $hasValidData = true;
                             break 2; 
                         }
