@@ -1,0 +1,2 @@
+DROP TABLE adm_tran_examination_schedule_review_applicnt_course;
+DROP TABLE adm_tran_examination_schedule_review_application;

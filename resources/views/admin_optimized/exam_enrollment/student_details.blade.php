@@ -142,16 +142,20 @@
                                   @if($is_enrollment_finalise == 'n')
                                     <div class="col-md-4">
                                       @if($course->selected)
-                                        @if(permissionCheck(['exam_enrollment_delete_course','All Permission']))
-                                          <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
-                                            <i class="ti ti-trash"></i>
-                                          </a>
+                                        @if ($exam_enrolment_student_method == 'dabs')
+                                          @if(permissionCheck(['exam_enrollment_delete_course','All Permission']))
+                                            <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
+                                              <i class="ti ti-trash"></i>
+                                            </a>
+                                          @endif
                                         @endif
                                       @else    
-                                        @if(permissionCheck(['exam_enrollment_select_course','All Permission']))                              
-                                          <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $course->mst_courses_id }}">
-                                            Select
-                                          </button>
+                                        @if ($exam_enrolment_student_method == 'dabs')
+                                          @if(permissionCheck(['exam_enrollment_select_course','All Permission']))                              
+                                            <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $course->mst_courses_id }}">
+                                              Select
+                                            </button>
+                                          @endif
                                         @endif
                                       @endif
                                     </div>
@@ -208,16 +212,20 @@
                                   @if($is_enrollment_finalise == 'n')
                                     <div class="col-md-4">
                                       @if($backlogcourse->selected)
-                                        @if(permissionCheck(['exam_enrollment_delete_course','All Permission']))
-                                          <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $backlogcourse->selected }}">
-                                            <i class="ti ti-trash"></i>
-                                          </a>
+                                        @if ($exam_enrolment_student_method == 'dabs')
+                                          @if(permissionCheck(['exam_enrollment_delete_course','All Permission']))
+                                            <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $backlogcourse->selected }}">
+                                              <i class="ti ti-trash"></i>
+                                            </a>
+                                          @endif
                                         @endif
                                       @else  
-                                        @if(permissionCheck(['exam_enrollment_select_course','All Permission']))                                                              
-                                          <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $backlogcourse->mst_courses_id }}">
-                                            Select
-                                          </button>
+                                        @if ($exam_enrolment_student_method == 'dabs')
+                                          @if(permissionCheck(['exam_enrollment_select_course','All Permission']))                                                              
+                                            <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $backlogcourse->mst_courses_id }}">
+                                              Select
+                                            </button>
+                                          @endif
                                         @endif
                                       @endif
                                     </div>
@@ -237,24 +245,28 @@
           @if($is_enrollment_finalise == 'n')
 
           <div class="d-flex float-end mt-2">
-            @if(permissionCheck(['exam_enrollment_reject_application','All Permission']))                              
-            <a href="javascript:void(0);" 
-              class="btn btn-label-danger waves-effect waves-light me-2 form-open" 
-              data-action="{{ route('exam-enrollment.reject') }}" 
-              data-title="Reject Application"
-              data-application-id="{{ $application_id }}">
-              Reject
-            </a>
+            @if ($exam_enrolment_student_method == 'dabs')
+              @if(permissionCheck(['exam_enrollment_reject_application','All Permission']))                              
+                <a href="javascript:void(0);" 
+                  class="btn btn-label-danger waves-effect waves-light me-2 form-open" 
+                  data-action="{{ route('exam-enrollment.reject') }}" 
+                  data-title="Reject Application"
+                  data-application-id="{{ $application_id }}">
+                  Reject
+                </a>
+              @endif
             @endif
-           
-            @if(permissionCheck(['exam_enrollment_approve_application','All Permission']))                              
-              <button type="submit"  class="btn btn-primary me-2">Approve</button>
+            
+            @if ($exam_enrolment_student_method == 'dabs')
+              @if(permissionCheck(['exam_enrollment_approve_application','All Permission']))                              
+                <button type="submit"  class="btn btn-primary me-2">Approve</button>
+              @endif
             @endif
             {{-- <a class="side_modal_open btn btn-success text-white me-2" data-action="{{ route('exam-enrollment.after-approval-info', [$student_id, $examination_schedule_id]) }}">
               Pay Now
             </a> --}}
             @if(permissionCheck(['exam_enrollment_pay_now','All Permission']))                              
-              <a class="btn btn-success text-white me-2" href="{{route('exam-enrollment.payment', [$student_id, $examination_schedule_id])}}">Pay Now</a>
+              <a class="btn btn-success text-white me-2" href="{{route('exam-enrollment.pay_now', [$student_id, $examination_schedule_id])}}">Pay And Complete Process</a>
             @endif
           </div>
           @endif

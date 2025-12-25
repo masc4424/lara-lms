@@ -43,7 +43,6 @@ window.onload = (function () {
     var button = $(this);
     var courseRow = button.closest('.card');
     
-    // Debug: Log the values
     console.log('Examination Schedule Review Applicant Course ID:', examinationScheduleReviewApplicntCourseId);
     
     if (!examinationScheduleReviewApplicntCourseId) {
@@ -216,33 +215,33 @@ window.onload = (function () {
     });   
   });
 
-  var dt_basic_table = $('#studentTable'),
-    dt_basic;
+  // var dt_basic_table = $('#studentTable'),
+  //   dt_basic;
 
-  if (dt_basic_table.length) {
-    dt_basic = dt_basic_table.DataTable({
-      processing: true,
+  var dt_ajax_table = '.datatables-ajax',
+  page = $('.card-datatable').data('page'),
+  ajaxUrl = $('.card-datatable').data('ajax-url');
 
-      ajax: {
-        url: '/student/review-exam-enrollment',
-        type: 'GET'
-      },
+  if (dt_ajax_table.length) {
+    var config = {
+          url: ajaxUrl,
+          // language: {
+          //   searchPlaceholder: "Search "+page.toLowerCase()+" here",
+          // },
       columns: [
         { data: 'exam_type', name: 'exam_type' },
         { data: 'term', name: 'term' },
         { data: 'start_date', name: 'start_date' },
         { data: 'end_date', name: 'end_date' },
-        { data: 'status', name: 'status' },
+        // { data: 'status', name: 'status' },
         { data: 'actions', name: 'actions', orderable: false, searchable: false },
       ],
       order: [[1, 'asc']],
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100],
-      language: {
-        search: "",
-        searchPlaceholder: "Search exam enrollments..."
-      }
-    });
+    };
+    loadDT(dt_ajax_table, config);
+    loadSelect2();
   }
 
   function initializeCourseSelectionScript() {

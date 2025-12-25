@@ -23,7 +23,7 @@
     </div>
   </div>
   <div class="gap-0 d-flex flex-column user-profile-details">
-    <p class="mb-0 fw-medium">{{$user->program_name}}</p>
+    <p class="mb-0 fw-medium">{{$user->program_name}} ({{$user->code}})</p>
     <small>{{$user->semester_name}}</small>
   </div>
 </div>
@@ -56,11 +56,11 @@
           </li>
           <li class="mb-3">
             <span class="fw-medium me-2 text-secondary">Start Date</span>
-            <span>{{$firstCourse->start_date}}</span>
+            <span>{{ \Carbon\Carbon::parse($firstCourse->start_date)->format('d-m-Y') }}</span>
           </li>
           <li class="mb-3">
             <span class="fw-medium me-2 text-secondary">End Date</span>
-            <span>{{$firstCourse->end_date}}</span>
+            <span>{{ \Carbon\Carbon::parse($firstCourse->end_date)->format('d-m-Y') }}</span>
           </li>
           @php
             $badgeClass = match (strtolower($application_status)) {

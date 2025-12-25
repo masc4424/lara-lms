@@ -51,6 +51,8 @@ use App\Models\MarkingScheme;
 use App\Models\BloomsTaxonomyLevel;
 use App\Models\ResultFormateMarksDivision;
 use App\Models\ExamScheduleVenueModel;
+use App\Models\ExamScheduleDetailsReviewModel;
+use App\Models\ExamScheduleReviewModel;
 use App\AssignExamStudentModel;
 use App\ExaminationModel;
 use App\ExaminationQuestionModel;
@@ -3068,6 +3070,16 @@ class AjaxController extends Controller
                                         ->pluck('schedule_title', 'examination_schedule_id');
         return response()->json($schedules);
     }
+
+        public function getReviewScheduleByTerm(Request $request){
+        $term_id = $request->input('term_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $schedules = ExamScheduleReviewModel::join('adm_tran_examination_schedule as es', 'es.examination_schedule_id','adm_tran_examination_schedule_review.examination_schedule_id')
+                                        ->where('es.client_id',Auth::User()->client_id)->where('es.term_id',$term_id)
+                                        ->pluck('es.schedule_title', 'adm_tran_examination_schedule_review.examination_schedule_review_id');
+        return response()->json($schedules);
+    }
     
     public function getUniversityProgramBySchedule(Request $request){
         $examination_schedule_id = $request->input('examination_schedule_id');
@@ -3077,6 +3089,27 @@ class AjaxController extends Controller
                                         ->join('adm_mst_university_program as up','up.university_program_id','=','upc.university_program_id')
                                         ->where('adm_tran_examination_schedule_details.examination_schedule_id',$examination_schedule_id)
                                         ->where('adm_tran_examination_schedule_details.client_id',Auth::User()->client_id)
+                                        ->when(!empty($parentChildAccount), function ($query) use ($parentChildAccount) {
+                                            $query->whereIn('up.academic_struct_id', $parentChildAccount);
+                                        })
+                                        ->groupBy('up.university_program_id')
+                                        ->select(
+                                            'up.university_program_id',
+                                            DB::raw("CONCAT(up.name, ' (', up.code, ')') as program_name")
+                                        )
+                                        ->pluck('program_name', 'up.university_program_id');
+
+        return response()->json($university_programs);
+    }
+
+    public function getUniversityProgramByReviewSchedule(Request $request){
+        $examination_schedule_review_id = $request->input('examination_schedule_review_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $university_programs = ExamScheduleDetailsReviewModel::join('adm_mst_university_program_course as upc','upc.mst_courses_id','=','adm_tran_examination_schedule_details_review.mst_courses_id')
+                                        ->join('adm_mst_university_program as up','up.university_program_id','=','upc.university_program_id')
+                                        ->where('adm_tran_examination_schedule_details_review.examination_schedule_review_id',$examination_schedule_review_id)
+                                        ->where('adm_tran_examination_schedule_details_review.client_id',Auth::User()->client_id)
                                         ->when(!empty($parentChildAccount), function ($query) use ($parentChildAccount) {
                                             $query->whereIn('up.academic_struct_id', $parentChildAccount);
                                         })

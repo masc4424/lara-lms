@@ -51,7 +51,7 @@ window.onload = (function () {
 
         config.data = {
           term_id: $('#term_id').val(),
-          examination_schedule_id : $('#examination_schedule_id').val(),
+          examination_schedule_review_id : $('#examination_schedule_review_id').val(),
           university_program_id: $('#university_program_id').val(),
           program_id : $('#program_id').val(),
           status: $('#status').val(),
@@ -393,7 +393,8 @@ window.onload = (function () {
           success: function(response) {
             if (response.success) {
               toastr.success(response.message);
-              dt_basic.ajax.reload(null, false);
+              var table = $('.datatables-ajax').DataTable();
+              table.ajax.reload(null, false);
             } else {
               toastr.error(response.message || 'Approval failed');
             }

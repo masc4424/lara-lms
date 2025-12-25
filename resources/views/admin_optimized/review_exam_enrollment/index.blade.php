@@ -38,34 +38,34 @@
         <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
             <div class="accordion-body">
                 <div class="row justify-content-center1">
-                  <div class="col-md-3 mb-2">
+                  <div class="col-md-4 mb-2">
                       <label for="term_id">Term <span class="text-danger">*</span></label>
-                      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="examination_schedule_id" data-next-url="{{route('ajax.getScheduleByTerm')}}" data-next-value="{{$examination_schedule_id}}" required>
+                      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="examination_schedule_review_id" data-next-url="{{route('ajax.getReviewScheduleByTerm')}}" data-next-value="{{$examination_schedule_review_id}}" required>
                           @foreach($terms as $term)
                           <option value="{{$term->term_id}}" @if($term->term_id == $term_id) selected  @endif >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                           @endforeach
                       </select>
                   </div>
-                  <div class="col-md-3 mb-2">
-                    <label for="examination_schedule_id">Schedule <span class="text-danger">*</span></label>
-                    <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Schedule" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySchedule')}}" data-next-value="{{$university_program_id}}" required>
+                  <div class="col-md-4 mb-2">
+                    <label for="examination_schedule_review_id">Schedule <span class="text-danger">*</span></label>
+                    <select id="examination_schedule_review_id" name="examination_schedule_review_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Schedule" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByReviewSchedule')}}" data-next-value="{{$university_program_id}}" required>
                         
                     </select>
                   </div>
-                  <div class="col-md-3 mb-2">
+                  <div class="col-md-4 mb-2">
                       <label for="university_program_id">Program <span class="text-danger">*</span></label>
                       <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Program" data-next-id="program_id" data-next-url="{{route('ajax.getTermCategoryByProgram')}}" required data-next-value="{{$program_id}}" required>
                           <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
 
                       </select>
                   </div>
-                  <div class="col-md-3 mb-2">
+                  {{-- <div class="col-md-3 mb-2">
                       <label for="program_id">Term Category <span class="text-danger">*</span></label>
                       <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select" data-next-id="" data-next-url="" required data-next-value="">
                           <option value="">Semester</option>
 
                       </select>
-                  </div>
+                  </div> --}}
                 </div>
                 <div class="justify-content-center mt-3 text-center">
                     <a href="{{route('review-exam-enrollment.index')}}" class="btn btn-label-primary waves-effect">Reset</a>

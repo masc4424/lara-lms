@@ -121,6 +121,8 @@ class ExamScheduleController extends Controller
         } else{
             $exam_schedule_details = false;
         }
+        $exam_enrolment_student_method = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+            ->value('exam_enrolment_student_method');
         return DataTables::of($exam_schedules)
               ->addIndexColumn()
               ->addColumn('schedule_on', function($row){
@@ -134,7 +136,7 @@ class ExamScheduleController extends Controller
               ->addColumn('degree_type_id', function($row) {
                 return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
               })
-              ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_process, $exam_schedule_allow_for_enrollment, $exam_schedule_finalise, $exam_schedule_delete, $exam_schedule_details){
+              ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_process, $exam_schedule_allow_for_enrollment, $exam_schedule_finalise, $exam_schedule_delete, $exam_schedule_details, $exam_enrolment_student_method){
                     $btn = '<div class="d-inline-block dropstart position-static">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';   
@@ -146,12 +148,14 @@ class ExamScheduleController extends Controller
                                 }
                             }
                             if($exam_schedule_allow_for_enrollment){
-                                if($row->is_enrollment_finalise === 'y') {
-                                    $btn.= '<span class="dropdown-item disabled" data-title="Allow Student for Enrollment">Allow Student for Enrollment</span>';
-                                } else {
-                                    $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Allow Student for Enrollment">Allow Student for Enrollment</a>';
-                                }
-                                $btn .= '<div class="dropdown-divider"></div>';
+                                if($exam_enrolment_student_method == 'paba'){
+                                    if($row->is_enrollment_finalise === 'y') {
+                                        $btn.= '<span class="dropdown-item disabled" data-title="Allow Student for Enrollment">Allow Student for Enrollment</span>';
+                                    } else {
+                                        $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Allow Student for Enrollment">Allow Student for Enrollment</a>';
+                                    }
+                                    $btn .= '<div class="dropdown-divider"></div>';
+                                }  
                             }
                             if($exam_schedule_finalise){
                                 $disabled = ($row->is_enrollment_finalise === 'y') ? 'disabled' : '';
@@ -168,7 +172,9 @@ class ExamScheduleController extends Controller
                                             '.csrf_field().'
                                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                                         </form>';
+                                $btn .= '<div class="dropdown-divider"></div>';
                             }
+                            $btn.= '<a href="'.route('review_exam_schedule', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Review Exam Schedule">Review Exam Schedule</a>';
                             //   $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item form-finalise" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
                             
                             
