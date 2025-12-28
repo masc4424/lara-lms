@@ -2354,6 +2354,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/details/{sid}', 'ExamScheduleController@details')->name('exam_schedule.details');
                     Route::any('/delete/{examination_schedule_id}', 'ExamScheduleController@delete')->name('exam_schedule.delete');
                     Route::any('/finalise/{examination_schedule_id}', 'ExamScheduleController@finaliseStudent')->name('exam_schedule.finalise');
+                    Route::any('/readyForResultProcess/{examination_schedule_id}', 'ExamScheduleController@readyForResultProcess')->name('exam_schedule.ready_for_result_process');
                     Route::post('/change-status','ExamScheduleController@change_status')->name('exam_schedule.change_status');
                     Route::post('/delete-semester','ExamScheduleController@deleteSemesterFromSchedule')->name('exam_schedule.delete_semester');
                     Route::delete('/{schedule_id}/course/{course_id}', 'ExamScheduleController@deleteCourseFromSchedule');

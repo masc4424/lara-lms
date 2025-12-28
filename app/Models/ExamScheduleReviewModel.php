@@ -22,6 +22,8 @@ class ExamScheduleReviewModel extends Model
         'schedule_review_pdf',
         'academic_struct_id',
         'is_result_process',
+        'ready_for_result_process',
+        'result_process_status',
         'client_id',
         'erp_id',
         'is_active',
