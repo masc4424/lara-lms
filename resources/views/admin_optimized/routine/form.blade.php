@@ -256,7 +256,7 @@
           </div>
         </div>
       </div>
-      <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}" id="repetition-container">
+      <div class="row ms-0 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}" id="repetition-container">
         <div class="row repetition-item mb-3" data-key="0">
           <div class="card mt-2">
             <div class="card-body">
