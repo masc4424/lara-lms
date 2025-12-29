@@ -446,7 +446,6 @@ class StudentSummaryController extends Controller
       //                       ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
       //                       ->first();
       if ($exam_type == 'a') {
-          // For exam type 'a', use the simpler query structure
           $this->data['result_details'] = (object)[
               'total_student_result_publish' => DB::table('adm_tran_assign_exam_teacher_student as aets')
                   ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
@@ -458,7 +457,6 @@ class StudentSummaryController extends Controller
                   ->count()
           ];
       } else {
-          // Original query for other exam types
           $this->data['result_details'] = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
               ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
               ->join('adm_tran_assign_exam_teacher as aet', 'aet.assign_exam_teacher_id', '=', 'aets.assign_exam_teacher__id')
