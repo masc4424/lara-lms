@@ -575,8 +575,27 @@ use App\Helpers\ImageHelper;
 @endsection
 @section('scripts')
 @if($pdf_file)
+@php
+  // Try to generate direct S3 URL
+  $directS3Url = $pdf_file;
+  
+  if (strpos($pdf_file, '/files/') !== false) {
+      preg_match('/\/files\/(.+)$/', $pdf_file, $matches);
+      
+      if (!empty($matches[1])) {
+          $s3Path = urldecode($matches[1]);
+          
+          try {
+              $directS3Url = Storage::disk('s3')->temporaryUrl($s3Path, now()->addHours(1));
+          } catch (\Exception $e) {
+              \Log::error('S3 URL generation failed', ['error' => $e->getMessage()]);
+          }
+      }
+  }
+@endphp
 <script>
-  var pdfurl = '{{$pdf_file}}';
+  // var pdfurl = '{{$pdf_file}}';
+  var pdfurl = '{{ $directS3Url }}';
   console.log('pdf_url:',pdfurl);
   var downloadUrl_ans = '{{ $download_complete_answer_file }}';
   console.log('url_ans:',downloadUrl_ans);
