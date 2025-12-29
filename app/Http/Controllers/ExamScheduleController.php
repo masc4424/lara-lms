@@ -185,15 +185,15 @@ class ExamScheduleController extends Controller
                                         </form>';
                                 $btn .= '<div class="dropdown-divider"></div>';
                             }
-                            if (isset($row->is_ready_for_result) && $row->is_ready_for_result === 'n') {
-                                $btn.= '<form class="form-ready-for-process" id="form_ready_for_process'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.ready_for_result_process",$row->examination_schedule_id).'" method="post">
-                                                '.csrf_field().'
-                                                <button type="submit" class="dropdown-item">
-                                                    Ready for Result Process
-                                                </button>
-                                            </form>';
-                                $btn .= '<div class="dropdown-divider"></div>';
-                            } 
+                            // if (isset($row->is_ready_for_result) && $row->is_ready_for_result === 'n') {
+                            //     $btn.= '<form class="form-ready-for-process" id="form_ready_for_process'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.ready_for_result_process",$row->examination_schedule_id).'" method="post">
+                            //                     '.csrf_field().'
+                            //                     <button type="submit" class="dropdown-item">
+                            //                         Ready for Result Process
+                            //                     </button>
+                            //                 </form>';
+                            //     $btn .= '<div class="dropdown-divider"></div>';
+                            // } 
                             // elseif (isset($row->is_ready_for_result) && $row->is_ready_for_result === 'y') {
                             //     $hasFinalizedResult = isset($row->has_finalized_result) && $row->has_finalized_result === 'y';
     
