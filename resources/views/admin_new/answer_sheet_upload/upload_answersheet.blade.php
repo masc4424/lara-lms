@@ -278,232 +278,256 @@
     </div>
 
 @include('theme.scripts')
-  <script src="{{ asset(theme . 'assets/vendor/js/bootstrap.js') }}"></script>
-  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
+<script src="{{ asset(theme . 'assets/vendor/js/bootstrap.js') }}"></script>
+<script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
 
-  <script>
-      // Countdown Timer
-      function updateCountdown() {
-          // Use the actual expiration time from PHP
-          const expireTime = new Date("{{ Carbon\Carbon::parse($exam_link->token_expire_at)->format('Y-m-d H:i:s') }}").getTime();
-          const now = new Date().getTime();
-          const distance = expireTime - now;
+<!-- Add SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-          if (distance < 0) {
-              document.getElementById('countdown').innerHTML = "EXPIRED";
-              document.getElementById('countdownBadge').classList.remove('bg-label-warning');
-              document.getElementById('countdownBadge').classList.add('bg-label-danger');
-              return;
-          }
+<script>
+    // Countdown Timer
+    function updateCountdown() {
+        const expireTime = new Date("{{ Carbon\Carbon::parse($exam_link->token_expire_at)->format('Y-m-d H:i:s') }}").getTime();
+        const now = new Date().getTime();
+        const distance = expireTime - now;
 
-          const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-          const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-          const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-          const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        if (distance < 0) {
+            document.getElementById('countdown').innerHTML = "EXPIRED";
+            document.getElementById('countdownBadge').classList.remove('bg-label-warning');
+            document.getElementById('countdownBadge').classList.add('bg-label-danger');
+            return;
+        }
 
-          let countdownText = '';
-          if (days > 0) {
-              countdownText = days + "d " + hours + "h " + minutes + "m " + seconds + "s";
-          } else if (hours > 0) {
-              countdownText = hours + "h " + minutes + "m " + seconds + "s";
-          } else if (minutes > 0) {
-              countdownText = minutes + "m " + seconds + "s";
-          } else {
-              countdownText = seconds + "s";
-              document.getElementById('countdownBadge').classList.remove('bg-label-warning');
-              document.getElementById('countdownBadge').classList.add('bg-label-danger');
-          }
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-          document.getElementById('countdown').innerHTML = countdownText;
-      }
+        let countdownText = '';
+        if (days > 0) {
+            countdownText = days + "d " + hours + "h " + minutes + "m " + seconds + "s";
+        } else if (hours > 0) {
+            countdownText = hours + "h " + minutes + "m " + seconds + "s";
+        } else if (minutes > 0) {
+            countdownText = minutes + "m " + seconds + "s";
+        } else {
+            countdownText = seconds + "s";
+            document.getElementById('countdownBadge').classList.remove('bg-label-warning');
+            document.getElementById('countdownBadge').classList.add('bg-label-danger');
+        }
 
-      // Update countdown every second
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
+        document.getElementById('countdown').innerHTML = countdownText;
+    }
 
-      // Only initialize upload functionality if not already uploaded
-      @if($exam_link->is_submitted_exam != 'y' && (!$assign_exam_student || $assign_exam_student->is_answer_sheet_upload != 'y'))
-      // DOM Elements
-      const uploadArea = document.getElementById('uploadArea');
-      const uploadBtn = document.getElementById('uploadBtn');
-      const fileInput = document.getElementById('file');
-      const fileError = document.getElementById('fileError');
-      const pdfPreviewContainer = document.getElementById('pdfPreviewContainer');
-      const pdfPreview = document.getElementById('pdfPreview');
-      const submitBtn = document.getElementById('submitBtn');
-      const uploadForm = document.getElementById('uploadForm');
-      const selectedFileContainer = document.getElementById('selectedFileContainer');
-      const selectedFileName = document.getElementById('selectedFileName');
-      const selectedFileSize = document.getElementById('selectedFileSize');
-      const removeSelectedFileBtn = document.getElementById('removeSelectedFile');
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
-      // Click upload area to trigger file input
-      uploadArea.addEventListener('click', () => {
-          fileInput.click();
-      });
+    @if($exam_link->is_submitted_exam != 'y' && (!$assign_exam_student || $assign_exam_student->is_answer_sheet_upload != 'y'))
+    // DOM Elements
+    const uploadArea = document.getElementById('uploadArea');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const fileInput = document.getElementById('file');
+    const fileError = document.getElementById('fileError');
+    const pdfPreviewContainer = document.getElementById('pdfPreviewContainer');
+    const pdfPreview = document.getElementById('pdfPreview');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadForm = document.getElementById('uploadForm');
+    const selectedFileContainer = document.getElementById('selectedFileContainer');
+    const selectedFileName = document.getElementById('selectedFileName');
+    const selectedFileSize = document.getElementById('selectedFileSize');
+    const removeSelectedFileBtn = document.getElementById('removeSelectedFile');
 
-      // Click upload button to trigger file input
-      uploadBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          fileInput.click();
-      });
+    uploadArea.addEventListener('click', () => {
+        fileInput.click();
+    });
 
-      // Drag and drop functionality
-      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-          uploadArea.addEventListener(eventName, preventDefaults, false);
-      });
+    uploadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+    });
 
-      function preventDefaults(e) {
-          e.preventDefault();
-          e.stopPropagation();
-      }
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, preventDefaults, false);
+    });
 
-      ['dragenter', 'dragover'].forEach(eventName => {
-          uploadArea.addEventListener(eventName, highlight, false);
-      });
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
 
-      ['dragleave', 'drop'].forEach(eventName => {
-          uploadArea.addEventListener(eventName, unhighlight, false);
-      });
+    ['dragenter', 'dragover'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, highlight, false);
+    });
 
-      function highlight() {
-          uploadArea.classList.add('dragover');
-      }
+    ['dragleave', 'drop'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, unhighlight, false);
+    });
 
-      function unhighlight() {
-          uploadArea.classList.remove('dragover');
-      }
+    function highlight() {
+        uploadArea.classList.add('dragover');
+    }
 
-      uploadArea.addEventListener('drop', handleDrop, false);
+    function unhighlight() {
+        uploadArea.classList.remove('dragover');
+    }
 
-      function handleDrop(e) {
-          const dt = e.dataTransfer;
-          const files = dt.files;
-          
-          if (files.length > 0) {
-              fileInput.files = files;
-              handleFileSelection();
-          }
-      }
+    uploadArea.addEventListener('drop', handleDrop, false);
 
-      // File input change handler
-      fileInput.addEventListener('change', handleFileSelection);
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelection();
+        }
+    }
 
-      function handleFileSelection() {
-          const file = fileInput.files[0];
-          
-          // Reset
-          fileError.style.display = 'none';
-          fileError.textContent = '';
-          pdfPreviewContainer.style.display = 'none';
-          submitBtn.disabled = true;
+    fileInput.addEventListener('change', handleFileSelection);
 
-          if (!file) {
-              selectedFileContainer.style.display = 'none';
-              return;
-          }
+    function handleFileSelection() {
+        const file = fileInput.files[0];
+        
+        fileError.style.display = 'none';
+        fileError.textContent = '';
+        pdfPreviewContainer.style.display = 'none';
+        submitBtn.disabled = true;
 
-          // Check if it's a PDF
-          if (file.type !== 'application/pdf') {
-              fileError.textContent = 'Please select a PDF file only.';
-              fileError.style.display = 'block';
-              fileInput.value = '';
-              selectedFileContainer.style.display = 'none';
-              return;
-          }
+        if (!file) {
+            selectedFileContainer.style.display = 'none';
+            return;
+        }
 
-          // Check file size (10MB = 10485760 bytes)
-          const maxSize = 10 * 1024 * 1024; // 10MB in bytes
-          if (file.size > maxSize) {
-              const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
-              fileError.textContent = `File size (${fileSizeMB}MB) exceeds the maximum limit of 10MB.`;
-              fileError.style.display = 'block';
-              fileInput.value = '';
-              selectedFileContainer.style.display = 'none';
-              return;
-          }
+        if (file.type !== 'application/pdf') {
+            fileError.textContent = 'Please select a PDF file only.';
+            fileError.style.display = 'block';
+            fileInput.value = '';
+            selectedFileContainer.style.display = 'none';
+            return;
+        }
 
-          // Show selected file info
-          const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
-          selectedFileName.textContent = file.name;
-          selectedFileSize.textContent = `${fileSizeMB} MB`;
-          selectedFileContainer.style.display = 'block';
+        const maxSize = 10 * 1024 * 1024;
+        if (file.size > maxSize) {
+            const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            fileError.textContent = `File size (${fileSizeMB}MB) exceeds the maximum limit of 10MB.`;
+            fileError.style.display = 'block';
+            fileInput.value = '';
+            selectedFileContainer.style.display = 'none';
+            return;
+        }
 
-          // Create PDF preview
-          const fileURL = URL.createObjectURL(file);
-          pdfPreview.src = fileURL;
-          pdfPreviewContainer.style.display = 'block';
-          submitBtn.disabled = false;
-      }
+        const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        selectedFileName.textContent = file.name;
+        selectedFileSize.textContent = `${fileSizeMB} MB`;
+        selectedFileContainer.style.display = 'block';
 
-      // Remove selected file
-      removeSelectedFileBtn.addEventListener('click', () => {
-          fileInput.value = '';
-          selectedFileContainer.style.display = 'none';
-          pdfPreviewContainer.style.display = 'none';
-          submitBtn.disabled = true;
-          fileError.style.display = 'none';
-      });
+        const fileURL = URL.createObjectURL(file);
+        pdfPreview.src = fileURL;
+        pdfPreviewContainer.style.display = 'block';
+        submitBtn.disabled = false;
+    }
 
-      // Handle form submission
-      uploadForm.addEventListener('submit', function(e) {
-          e.preventDefault();
-          
-          const formData = new FormData(this);
-          const originalBtnText = submitBtn.innerHTML;
-          
-          // Disable button and show loading
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
-          
-          // Submit the form via AJAX
-          fetch('{{ route("exam.upload.submit") }}', {
-              method: 'POST',
-              body: formData,
-              headers: {
-                  'X-CSRF-TOKEN': '{{ csrf_token() }}'
-              }
-          })
-          .then(response => response.json())
-          .then(data => {
-              if (data.success) {
-                  document.getElementById('uploadStatus').innerHTML = 
-                      '<div class="alert alert-success alert-dismissible" role="alert">' +
-                      '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
-                      '<i class="bi bi-check me-2"></i>' + data.message +
-                      '</div>';
-                  
-                  // Reload the page after successful upload to show the already uploaded message
-                  setTimeout(() => {
-                      window.location.reload();
-                  }, 2000);
-              } else {
-                  document.getElementById('uploadStatus').innerHTML = 
-                      '<div class="alert alert-danger alert-dismissible" role="alert">' +
-                      '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
-                      '<i class="bi bi-exclamation-triangle me-2"></i>' + data.message +
-                      '</div>';
-                  
-                  // Reset button
-                  submitBtn.disabled = false;
-                  submitBtn.innerHTML = '<i class="bi bi-upload me-1"></i> Upload Answer Sheet';
-              }
-          })
-          .catch(error => {
-              document.getElementById('uploadStatus').innerHTML = 
-                  '<div class="alert alert-danger alert-dismissible" role="alert">' +
-                  '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
-                  '<i class="bi bi-exclamation-triangle me-2"></i>Upload failed. Please try again.' +
-                  '</div>';
-              
-              // Reset button
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = '<i class="bi bi-upload me-1"></i> Upload Answer Sheet';
-          });
-      });
-      @endif
-  </script>
+    removeSelectedFileBtn.addEventListener('click', () => {
+        fileInput.value = '';
+        selectedFileContainer.style.display = 'none';
+        pdfPreviewContainer.style.display = 'none';
+        submitBtn.disabled = true;
+        fileError.style.display = 'none';
+    });
+
+    // Handle form submission
+    uploadForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const originalBtnText = submitBtn.innerHTML;
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+        
+        fetch('{{ route("exam.upload.submit") }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let timerInterval;
+                let countdown = 10;
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Answer Sheet Uploaded Successfully!',
+                    html: '<div style="font-size: 1.1em;">This window will close in <strong id="countdown-timer">10</strong> seconds...</div>',
+                    timer: 10000,
+                    timerProgressBar: true,
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: true,
+                    confirmButtonText: 'Close Now',
+                    confirmButtonColor: '#696cff',
+                    didOpen: () => {
+                        const countdownElement = document.getElementById('countdown-timer');
+                        timerInterval = setInterval(() => {
+                            countdown--;
+                            if (countdownElement && countdown > 0) {
+                                countdownElement.textContent = countdown;
+                            }
+                        }, 1000);
+                    },
+                    willClose: () => {
+                        clearInterval(timerInterval);
+                    }
+                }).then((result) => {
+                    window.close();
+                    
+                    setTimeout(() => {
+                        if (!window.closed) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Upload Successful!',
+                                html: 'Your answer sheet has been uploaded successfully.<br><br>Please close this tab manually.',
+                                confirmButtonText: 'OK',
+                                confirmButtonColor: '#696cff',
+                                allowOutsideClick: false
+                            });
+                        }
+                    }, 500);
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Upload Failed',
+                    text: data.message,
+                    confirmButtonText: 'Try Again',
+                    confirmButtonColor: '#ea5455'
+                });
+                
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        })
+        .catch(error => {
+            console.error('Upload error:', error);
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'Upload Failed',
+                text: 'An unexpected error occurred. Please try again.',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#ea5455'
+            });
+            
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+        });
+    });
+    @endif
+</script>
 </body>
 </html>
 

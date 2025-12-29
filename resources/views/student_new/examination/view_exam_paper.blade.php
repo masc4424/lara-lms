@@ -74,6 +74,7 @@
                 @endforeach
               </ul>
               <div class="tab-content">
+              @php $sequence_number = 1; @endphp
               @foreach($examination_question_groups as $group_key => $examination_question_group)            
                 <div class="tab-pane  @if($group_key==0) active @endif" id="subject-group-{{$examination_question_group->examination_configuration_details_id}}" role="tabpanel">
                   <div class="sv-tab-panel">
@@ -98,7 +99,7 @@
                                 <div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> {{ __('frontstaticword.Marked') }} &amp; {{ __('frontstaticword.Answered') }}</div>
                               </div>
                             </div>
-                           
+                          
 
                             @if($exam_settings->question_navigation=='y')
                             <div class="row question-navigation">
