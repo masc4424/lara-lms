@@ -286,6 +286,7 @@ class CourseMasterController extends Controller
 
 
           $input['is_student_assign_semester_split'] = (!empty($request->input('is_student_assign_semester_split')) && $request->input('is_student_assign_semester_split')=='on') ?'y':'n';
+          $input['is_non_reviewable'] = (!empty($request->input('is_non_reviewable')) && $request->input('is_non_reviewable')=='on') ?'y':'n';
 
           $input['course_type_id'] = $request->input('course_type_id');
           $input['course_category_id'] = $request->input('course_category_id');
@@ -431,6 +432,8 @@ class CourseMasterController extends Controller
 
 
           $input['is_student_assign_semester_split'] = (!empty($request->input('is_student_assign_semester_split')) && $request->input('is_student_assign_semester_split')=='on') ?'y':'n';
+          $input['is_non_reviewable'] = (!empty($request->input('is_non_reviewable')) && $request->input('is_non_reviewable')=='on') ?'y':'n';
+
           $input['course_type_id'] = $request->input('course_type_id');
           $input['course_category_id'] = $request->input('course_category_id');
           $input['award_id'] = $request->input('award_id');

@@ -28,19 +28,19 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
         </a>
         <h4 class="card-header">View Review Exam Enrollment</h4>
       </div>
-      @if($is_enrollment_finalise == 'n')
+      {{-- @if($is_enrollment_finalise == 'n') --}}
         <div class="float-end">
-          <a href="{{ route('student.review-exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]) }}"
+          <a href="{{ route('student.review-exam-enrollment.new_enrollment', ['examination_schedule_review_id' => $examination_schedule_review_id]) }}"
             class="btn btn-primary @if ($firstCourse && $firstCourse->is_approved == 'y') disabled @endif"
             @if ($firstCourse && $firstCourse->is_approved == 'y') onclick="return false;" @endif>            
             <i class="ti ti-plus me-1"></i>Add More Courses
           </a>
         </div>
-      @endif
+      {{-- @endif --}}
     </div>
 <form method="POST" action="{{ route('student.review-exam-enrollment.final_submit') }}">
   @csrf
-  <input type="hidden" name="examination_schedule_id" value="{{ $examination_schedule_id }}">
+  <input type="hidden" name="examination_schedule_review_id" value="{{ $examination_schedule_review_id }}">
   <div class="row g-2 mb-2">
     <div class="col">
       <div class="accordion" id="accordionExample">
@@ -78,13 +78,13 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
                                 </div>
                                 <div class="col-md-4">
                                   <button class="btn btn-primary" disabled>Selected</button>
-                                  @if($is_enrollment_finalise == 'n')
+                                  {{-- @if($is_enrollment_finalise == 'n') --}}
                                     @if ($firstCourse && $firstCourse->is_approved == 'n')
                                     <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-review-application-id="{{ $firstCourse->examination_schedule_review_applicnt_course_id }}">
                                         <i class="ti ti-trash"></i>
                                       </a>
                                     @endif
-                                  @endif
+                                  {{-- @endif --}}
                                 </div>
                               </div>
                             </div>
@@ -144,13 +144,13 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
                                   </div>
                                   <div class="col-md-4">
                                     <button class="btn btn-primary" disabled>Selected</button>
-                                    @if($is_enrollment_finalise == 'n')
+                                    {{-- @if($is_enrollment_finalise == 'n') --}}
                                       @if ($firstBacklogCourse && $firstBacklogCourse->is_approved == 'n')
                                       <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-review-application-id="{{ $firstBacklogCourse->examination_schedule_review_applicnt_course_id }}">
                                           <i class="ti ti-trash"></i>
                                         </a>
                                       @endif
-                                    @endif
+                                    {{-- @endif --}}
                                   </div>
                                 </div>
                               </div>
@@ -179,10 +179,10 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
             <strong>Important:</strong> Once you click "Submit Application", your course selection will be finalized and submitted for approval. Make sure you have selected all the courses you want to enroll for.
         </div>
     @endif --}}
-    @if($is_enrollment_finalise == 'n')
+    {{-- @if($is_enrollment_finalise == 'n') --}}
       @if (($firstCourse && $firstCourse->is_approved == 'n') || ($firstBacklogCourse && $firstBacklogCourse->is_approved == 'n'))
         <div class="d-flex float-end mt-2">
-          @if($selectedCourses->count() > 0)
+          @if($selectedCourses->count() > 0 || $selectedBacklogCourses->count()>0)
               <button type="submit"  class="btn btn-primary">
                   Submit Final Application
               </button>
@@ -193,7 +193,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
           @endif
         </div>
       @endif
-    @endif
+    {{-- @endif --}}
 </form>
 @endsection
 @section('scriptsLib')

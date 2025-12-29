@@ -333,8 +333,8 @@ window.onload = (function () {
           success: function(response) {
             if (response.success) {
               toastr.success(response.message);
-              
-              dt_basic.ajax.reload(null, false);
+              var table = $('.datatables-ajax').DataTable();
+              table.ajax.reload(null, false);
               
               $('#select-all-checkbox').prop('checked', false).prop('indeterminate', false);
             } else {
@@ -387,7 +387,8 @@ window.onload = (function () {
           success: function(response) {
             if (response.success) {
               toastr.success(response.message);
-              dt_basic.ajax.reload(null, false);
+              var table = $('.datatables-ajax').DataTable();
+              table.ajax.reload(null, false);
             } else {
               toastr.error(response.message || 'Approval failed');
             }
@@ -437,7 +438,8 @@ window.onload = (function () {
           success: function(response) {
             if (response.success) {
               toastr.success(response.message);
-              dt_basic.ajax.reload(null, false);
+              var table = $('.datatables-ajax').DataTable();
+              table.ajax.reload(null, false);
             } else {
               toastr.error(response.message || 'Failed to send alert');
             }
@@ -587,7 +589,8 @@ window.onload = (function () {
             if (response.success) {
               toastr.success(response.message);
               
-              dt_basic.ajax.reload(null, false);
+              var table = $('.datatables-ajax').DataTable();
+              table.ajax.reload(null, false);
               
               $('#select-all-checkbox').prop('checked', false).prop('indeterminate', false);
             } else {

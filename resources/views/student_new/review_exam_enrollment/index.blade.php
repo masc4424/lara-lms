@@ -55,15 +55,15 @@
               <h5></h5>
           </div>
         </div>
-        <div class="card-datatable table-responsive">
-            <table id="studentTable" class="datatables-basic table">
+        <div class="card-datatable table-responsive" data-ajax-url="{{route('student.review-exam-enrollment.index')}}" data-page="Review Exam Enrollment">
+            <table id="studentTable" class="datatables-ajax table">
                 <thead>
                     <tr>
                         <th>Exam Type</th>
                         <th>Term</th>
                         <th>Start Date</th>
                         <th>End Date</th>
-                        <th>Status</th>
+                        {{-- <th>Status</th> --}}
                         <th>Action</th>
                     </tr>
                 </thead>

@@ -80,7 +80,7 @@
       <div class="col">
         <form method="POST" action="{{ route('review-exam-enrollment.submit') }}">
           @csrf 
-          <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}"> 
+          <input type="hidden" name="examination_schedule_review_id" value="{{ request()->examination_schedule_review_id }}"> 
           <input type="hidden" name="student_id" value="{{ request()->student_id }}">   
           @if(isset($review_application_id))
             <input type="hidden" id="review_application_id" value="{{ $review_application_id }}">
@@ -120,7 +120,7 @@
                                       <h6>{{ $course->course_code }}</h6>
                                     </div>
                                   </div>
-                                  @if($is_enrollment_finalise == 'n')
+                                  {{-- @if($is_enrollment_finalise == 'n') --}}
                                     <div class="col-md-4">
                                       @if($course->selected)
                                         <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-review-application-id="{{ $course->selected }}">
@@ -132,7 +132,7 @@
                                         </button>
                                       @endif
                                     </div>
-                                  @endif
+                                  {{-- @endif --}}
                                 </div>
                               </div>
                             </div>
@@ -179,7 +179,7 @@
                                       <h6>{{ $backlogcourse->course_code }}</h6>
                                     </div>
                                   </div>
-                                  @if($is_enrollment_finalise == 'n')
+                                  {{-- @if($is_enrollment_finalise == 'n') --}}
                                     <div class="col-md-4">
                                       @if($backlogcourse->selected)
                                         <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-review-application-id="{{ $backlogcourse->selected }}">
@@ -191,7 +191,7 @@
                                         </button>
                                       @endif
                                     </div>
-                                  @endif
+                                  {{-- @endif --}}
                                 </div>
                               </div>
                             </div>
@@ -204,7 +204,7 @@
           </div>
           @endif
           <div id="selected-courses-container"></div>
-          @if($is_enrollment_finalise == 'n')
+          {{-- @if($is_enrollment_finalise == 'n') --}}
 
           <div class="d-flex float-end mt-2">
             <a href="javascript:void(0);" 
@@ -216,9 +216,9 @@
             </a>
            
             <button type="submit"  class="btn btn-primary me-2">Approve</button>
-            <a class="btn btn-success text-white me-2" href="{{route('review-exam-enrollment.payment', [$student_id, $examination_schedule_id])}}">Pay Now</a>
+            <a class="btn btn-success text-white me-2" href="{{route('review-exam-enrollment.pay_now', [$student_id, $examination_schedule_review_id])}}">Pay Now</a>
           </div>
-          @endif
+          {{-- @endif --}}
         </form>
       </div>
     </div>
