@@ -959,7 +959,7 @@ class ExamEnrollmentController extends Controller
                                 $btn = '';
                                 if($exam_schedule_allow_for_enrollment){
                                     if($row->is_enrollment_finalise === 'y') {
-                                        $btn.= '<span class="btn btn-sm btn-icon btn-label-primary" data-title="Allow Student for Enrollment"><i class="text-primary ti ti-arrow-right"></i></span>';
+                                        $btn.= '<span class="btn btn-sm btn-icon btn-label-secondary disabled" data-title="Allow Student for Enrollment"><i class="text-secondary ti ti-arrow-right"></i></span>';
                                     } else {
                                         $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="btn btn-sm btn-icon btn-label-primary" data-title="Allow Student for Enrollment"><i class="text-primary ti ti-arrow-right"></i></a>';
                                     }

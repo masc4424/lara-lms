@@ -84,7 +84,7 @@ class StudentSummaryController extends Controller
                     JOIN users AS u 
                         ON u.id = aes.student_id
                     
-                    -- Program information
+                    -- Program information  
                     LEFT JOIN adm_tran_program_student AS ps 
                         ON ps.user_id = aes.student_id 
                         AND ps.is_active = 'y'
@@ -163,7 +163,7 @@ class StudentSummaryController extends Controller
                     " . (!$sort_by ? "t1.is_active DESC, t1.name ASC" : "") . "
             ");
             
-            // dd($examinations);
+            // dd($examinations); 
         } else {
           // Original logic for other exam types
           // Step 1: Subquery for t_s_status
@@ -419,6 +419,7 @@ class StudentSummaryController extends Controller
           ->where('e.examination_id', $id)
           ->groupBy('e.examination_id')
           ->first();
+          // dd($this->data['exam_details']);
 
       $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
@@ -435,16 +436,37 @@ class StudentSummaryController extends Controller
                       ->select('cu.section_id', 'sec.name')
                       ->get();
 
-      $this->data['result_details'] = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
-                            ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
-                            ->join('adm_tran_assign_exam_teacher as aet', 'aet.assign_exam_teacher_id', '=', 'aets.assign_exam_teacher__id')
-                            ->join('users as u', 'u.id', '=', 'aes.student_id')
-                            ->where('aets.examination_id',$id)
-                            ->where('aet.teacher_id', Auth::User()->id)
-                            ->where('u.user_type', 's')
-                            ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
-                            ->first();
-
+      // $this->data['result_details'] = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
+      //                       ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+      //                       ->join('adm_tran_assign_exam_teacher as aet', 'aet.assign_exam_teacher_id', '=', 'aets.assign_exam_teacher__id')
+      //                       ->join('users as u', 'u.id', '=', 'aes.student_id')
+      //                       ->where('aets.examination_id',$id)
+      //                       ->where('aet.teacher_id', Auth::User()->id)
+      //                       ->where('u.user_type', 's')
+      //                       ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
+      //                       ->first();
+      if ($exam_type == 'a') {
+          $this->data['result_details'] = (object)[
+              'total_student_result_publish' => DB::table('adm_tran_assign_exam_teacher_student as aets')
+                  ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+                  ->join('users as u', 'u.id', '=', 'aes.student_id')
+                  ->where('aets.examination_id', $id)
+                  ->where('u.user_type', 's')
+                  ->where('aets.client_id', Auth::user()->client_id)
+                  ->where('aets.paper_checking_status', 'c')
+                  ->count()
+          ];
+      } else {
+          $this->data['result_details'] = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
+              ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+              ->join('adm_tran_assign_exam_teacher as aet', 'aet.assign_exam_teacher_id', '=', 'aets.assign_exam_teacher__id')
+              ->join('users as u', 'u.id', '=', 'aes.student_id')
+              ->where('aets.examination_id', $id)
+              ->where('aet.teacher_id', Auth::User()->id)
+              ->where('u.user_type', 's')
+              ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
+              ->first();
+      }
       return view(theme_teacher.'.paper_check.individual_paper',$this->data);
     }  
   }
