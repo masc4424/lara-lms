@@ -595,7 +595,7 @@ use App\Helpers\ImageHelper;
 @endphp
 <script>
   // var pdfurl = '{{$pdf_file}}';
-  var pdfurl = '{{ $directS3Url }}';
+  var pdfurl = '{!! $directS3Url !!}';
   console.log('pdf_url:',pdfurl);
   var downloadUrl_ans = '{{ $download_complete_answer_file }}';
   console.log('url_ans:',downloadUrl_ans);
