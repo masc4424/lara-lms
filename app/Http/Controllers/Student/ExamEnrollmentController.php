@@ -409,7 +409,8 @@ class ExamEnrollmentController extends Controller
         ->where(function ($query) {
             $query->where('acsg.is_cencle_result', '!=', 'y')
                   ->orWhereNull('acsg.is_cencle_result');
-        })        
+        })       
+        ->where('acsg.student_id', $student_id) 
         ->whereNull('esac.examination_schedule_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
@@ -457,6 +458,7 @@ class ExamEnrollmentController extends Controller
             $query->where('acsg.name', '=', 'F')
                   ->orWhere('acsg.is_cencle_result', '=', 'y');
         })
+        ->where('acsg.student_id', $student_id)
         ->whereNull('esac.examination_schedule_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
@@ -513,6 +515,20 @@ class ExamEnrollmentController extends Controller
         ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) 
         { $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id') 
             ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id'); }) 
+        ->leftJoin('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+            ->where(function ($query) {
+                $query->where('acsg.is_active', '=', 'y')
+                    ->orWhereNull('acsg.is_active');
+            })
+            ->where(function ($query) {
+                $query->where('acsg.name', '!=', 'F')
+                    ->orWhereNull('acsg.name');
+            })
+            ->where(function ($query) {
+                $query->where('acsg.is_cencle_result', '!=', 'y')
+                    ->orWhereNull('acsg.is_cencle_result');
+            })       
+            ->where('acsg.student_id', $student_id) 
             ->where('adm_tran_course_student.user_id', $student_id) 
             ->where('es.examination_schedule_id', $examination_schedule_id) 
             ->where('ps.is_active','y')
@@ -588,6 +604,7 @@ class ExamEnrollmentController extends Controller
             $query->where('acsg.name', 'F')
                 ->orWhere('acsg.is_cencle_result', 'y');
         })
+        ->where('acsg.student_id', $student_id)
         ->orderBy('mc.mst_courses_id', 'asc')
         ->get();
 
@@ -1010,6 +1027,7 @@ class ExamEnrollmentController extends Controller
                       ->orWhereNull('acsg.is_cencle_result');
             }) 
             ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
+            ->where('acsg.student_id', $student_id)
             ->get();
 
         $selectedBacklogCourses = ExaminationScheduleApplicantCourse::from('adm_tran_examination_schedule_applicnt_course as esac')
@@ -1021,6 +1039,7 @@ class ExamEnrollmentController extends Controller
                 $query->where('acsg.name', '=', 'F')
                       ->orWhere('acsg.is_cencle_result', '=', 'y');
             })
+            ->where('acsg.student_id', $student_id)
             ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
             ->get();
 
