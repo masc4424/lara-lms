@@ -241,6 +241,7 @@
 @if($pdf_file)
 <script>
   var pdfurl = '{{$pdf_file}}';
+  console.log($pdfurl);
 </script>
 <script>
 $(document).ready(function() {
