@@ -182,7 +182,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
     @if($is_enrollment_finalise == 'n')
       @if (($firstCourse && $firstCourse->is_approved == 'n') || ($firstBacklogCourse && $firstBacklogCourse->is_approved == 'n'))
         <div class="d-flex float-end mt-2">
-          @if($selectedCourses->count() > 0)
+          @if($selectedCourses->count() > 0 || $selectedBacklogCourses->count() > 0)
               <button type="submit"  class="btn btn-primary">
                   Submit Final Application
               </button>

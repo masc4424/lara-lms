@@ -272,7 +272,7 @@ use App\Helpers\ImageHelper;
               @if(!empty($exam_summary->all_question_one_comment))
               <div class="initail_data">
                 <div class="card mb-4">              
-                  <h6 class="card-header"><strong>Combined Response:</strong></h6>
+                  <h6 class="card-header"><strong>All Exam Response:</strong></h6>
                   <div class="card-body">
                     <div id="autosize-demo" rows="3" class="form-control">
                       {!! $exam_summary->all_question_one_comment !!}

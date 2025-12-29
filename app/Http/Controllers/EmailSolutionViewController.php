@@ -26,7 +26,7 @@ use App\ExaminationResultDetailsModel;
 use App\ExaminationQuestionModel;
 Use App\StudentExaminationOptionModel;
 Use App\StudentExaminationMatchingOptionModel;
-use App\ExaminationLessonPlanSchedule;
+use App\Models\ExaminationLessonPlanSchedule;
 
 Use App\OfflineQuestionLebel;
 Use App\OfflineQuestionSerial;
