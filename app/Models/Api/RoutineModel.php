@@ -73,10 +73,10 @@ class RoutineModel extends Model
                 }
         $temp_sql .= " GROUP BY `routine`.`routine_id`";
         if($isComplete == 'yes') {
-          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine_head.start_time) DESC";
+          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine.start_time) DESC";
         }
         else {
-          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine_head.start_time) ASC";
+          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine.start_time) ASC";
         }
         DB::statement($temp_sql);
         
@@ -185,18 +185,18 @@ class RoutineModel extends Model
                         $join->where('cu.user_id','=', $user_id);
                       })
                       ->join('adm_mst_program as program','program.program_id','courses.program_id')
-                      ->join('adm_mst_program as ps','ps.program_id','courses.program_id')
+                      //->join('adm_mst_program as ps','ps.program_id','courses.program_id')
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_mst_section as section', function($join) { // Updated (AMIT)
                         $join->on('section.section_id','rhs.section_id');
                         //$join->on('cu.section_id', 'rhs.section_id');
                       })
-                      ->leftJoin('adm_trn_course_section_unprogram as csup', function($join) { // Updated (AMIT)
-                        $join->on('csup.term_id','courses.term_id');
-                        $join->on('csup.course_id', 'cu.course_id');
-                        $join->on('csup.section_id', 'rhs.section_id');
-                      })
-                      ->leftJoin('adm_mst_university_program as up2','up2.university_program_id','csup.university_program_id')
+                      // ->leftJoin('adm_trn_course_section_unprogram as csup', function($join) { // Updated (AMIT)
+                      //   $join->on('csup.term_id','courses.term_id');
+                      //   $join->on('csup.course_id', 'cu.course_id');
+                      //   $join->on('csup.section_id', 'rhs.section_id');
+                      // })
+                      // ->leftJoin('adm_mst_university_program as up2','up2.university_program_id','csup.university_program_id')
                       ->leftJoin('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_id','routine.routine_id')
                       ->leftJoin('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','rlps.teacher_lesson_plan_course_session_id')
                       ->leftJoin('adm_tran_lesson_plan as lp','lp.lesson_plan_id','tlpcs.lesson_plan_id')
@@ -246,7 +246,7 @@ class RoutineModel extends Model
                         t.term_name,
                         t.term_id,
                         CASE WHEN routine_head.routine_type = 'on' THEN 'Online' ELSE 'Offline' END as class_mode,
-                        CONCAT(routine.date, 'T', routine_head.start_time) as date,
+                        CONCAT(routine.date, 'T', routine.start_time) as date,
                         CASE
                           WHEN routine.date > '$currentDate' THEN 'Upcoming'
                           WHEN routine.date = '$currentDate' AND routine.start_time >= '$currentTime' THEN 'Scheduled'
@@ -255,8 +255,7 @@ class RoutineModel extends Model
                         END AS class_status,
                         IF(sa.student_attendence_id,'true','false') as present,
                         up.university_program_id as programId,
-                        if(up2.name IS NULL, up.name, up2.name) as programName,
-                        
+                        up.name as programName,
                         courses.id as courseId,
                         courses.title as courseName,
                         GROUP_CONCAT(DISTINCT section.section_id ORDER BY section.section_id SEPARATOR ',') as sectionId,
@@ -276,10 +275,10 @@ class RoutineModel extends Model
                     ")
                     ->groupBy('routine.routine_id');
         if($isComplete == 'yes') {
-          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) DESC");
+          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine.start_time) DESC");
         }
         else {
-          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
+          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine.start_time) ASC");
         }
         $data['total_record'] = $classes->distinct()->count('routine.routine_id');
         $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
@@ -395,8 +394,8 @@ class RoutineModel extends Model
                           routine_head.description as eventName,
                           IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
                           IF(routine_head.routine_type = 'on', '#ff9f43', '#7367f0') as eventColor,
-                          CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
-                          CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
+                          CONCAT(routine.date, 'T', routine.start_time) as startDate,
+                          CONCAT(routine.date, 'T', routine.end_time) as endDate,
                           IFNULL(v.name,NULL) as location,
                           NULL as description,
                           routine.is_conducted as isConducted,
@@ -480,8 +479,8 @@ class RoutineModel extends Model
                           routine_head.description as eventName,
                           IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
                           IF(routine_head.routine_type = 'on', '#ff9f43', '#7367f0') as eventColor,
-                          CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
-                          CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
+                          CONCAT(routine.date, 'T', routine.start_time) as startDate,
+                          CONCAT(routine.date, 'T', routine.end_time) as endDate,
                           IFNULL(v.name,NULL) as location,
                           NULL as description,
                           routine.is_conducted as isConducted,

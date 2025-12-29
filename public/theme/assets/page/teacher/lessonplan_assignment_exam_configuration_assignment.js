@@ -145,3 +145,81 @@ $('#result_publish_type').on('change',function(){
 $('select[name="number_of_section"]').on('change', function(e) {
 	getConfigurationData();
 });
+
+$.validator.addMethod("marksCalculation", function(value, element) {
+	var haveSameMarks = $('input[name="have_same_marks[0]"]:checked').val();
+	
+	if (haveSameMarks === 'on') {
+		var totalQuestions = parseInt($('input[name="total_number_question[0]"]').val()) || 0;
+		var questionMarks = parseInt($('input[name="question_marks[0]"]').val()) || 0;
+		var totalMarks = parseInt($('input[name="total_marks"]').val()) || 0;
+		
+		var calculatedMarks = questionMarks * totalQuestions;
+		return calculatedMarks === totalMarks;
+	}
+	
+	return true;
+}, "The calculation doesn't match: (Marks per question × Total questions) must equal Total marks");
+
+$('#exam_configuration_form').validate({
+	rules: {
+		total_number_question:{
+			required: true
+		},
+		pass_marks:{
+			required: true
+		},
+		total_marks:{
+			required: true,
+			marksCalculation: true
+		},
+		name: {
+			required: true
+		},
+		publish_date: {
+			required: true
+		},
+		end_date: {
+			required: true
+		},
+		'question_marks[0]': {
+			required: function() {
+				return $('input[name="have_same_marks[0]"]:checked').val() === 'on';
+			}
+		}
+	},
+	messages: {
+		total_number_question:{
+			required: "Please Enter total Questions"
+		},
+		pass_marks:{
+			required: "Please Enter Pass Marks"
+		},
+		total_marks:{
+			required: "Please Enter Total Marks"
+		},
+		name:{
+			required: "Please give Title"
+		},
+		publish_date: {
+			required: "Please Enter Start Date",
+		},
+		end_date: {
+			required : "Please Enter End Date"
+		},
+		'question_marks[0]': {
+			required: "Please enter marks per question"
+		}
+	},
+	errorElement: 'span',
+	errorPlacement: function (error, element) {
+		error.addClass('invalid-feedback');
+		element.closest('.form-group').append(error);
+	},
+	highlight: function (element, errorClass, validClass) {
+		$(element).addClass('is-invalid');
+	},
+	unhighlight: function (element, errorClass, validClass) {
+		$(element).removeClass('is-invalid');
+	}
+});

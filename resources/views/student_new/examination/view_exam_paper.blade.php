@@ -1,15 +1,16 @@
 @section('title', 'Question Paper View')
 @include('theme.head')
 
-
-
 <style type="text/css">
 .form-check-input, .form-check-label {
     cursor: pointer;
     display: flex;
 }
 </style>
-@php $nagative_marks = $exam_settings->negative_marks; @endphp
+@php 
+    $nagative_marks = $exam_settings->negative_marks;
+    $global_sequence_number = 1; // Initialize global counter outside the loop
+@endphp
 <section class="exam-instruction pb-3" id="exam_panel" data-exam-type="snt" data-paused="n">
   <div class="bg-white">
     <div class="card">
@@ -71,9 +72,6 @@
                     </li>
                     @endif
                 @endforeach
-             {{--   <li class="nav-item">
-                  <a class="nav-link" data-toggle="tab" href="#subject-group-9" data-subject-group="9" role="tab" aria-controls="Section 02">{{ __('adminstaticword.Section') }} 02</a>
-                </li> !--}}               
               </ul>
               <div class="tab-content">
               @php $sequence_number = 1; @endphp
@@ -111,13 +109,15 @@
                               </div>
                             </div>
                             <div class="row question-navigation">
-                              @foreach($examination_question_group->examination_questions as $q_index => $question)
                               @php 
-                                $current_question_number = $sequence_number + $q_index;
+                                // Use global counter for navigation buttons
+                                $nav_start = $global_sequence_number;
                               @endphp
+                              @foreach($examination_question_group->examination_questions as $question)
                               <div class="col-sm-2">
-                                <button type="button" data-question-btn-id="{{$current_question_number}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$current_question_number}}</button>
+                                <button type="button" data-question-btn-id="{{$nav_start}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$nav_start}}</button>
                               </div>
+                              @php $nav_start++; @endphp
                               @endforeach
                             </div>
                             @endif
@@ -138,14 +138,11 @@
                           </div>
                         @endif
                         @foreach($examination_question_group->examination_questions as $key => $question)
-                        <div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
+                        <div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($global_sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$global_sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
 
-                          @php
-                          //dd($question);
-                          @endphp
-                        @include('student_new.examination.exam_paper_question', [$question, $sequence_number, $nagative_marks])
+                        @include('student_new.examination.exam_paper_question', ['question' => $question, 'sequence_number' => $global_sequence_number, 'nagative_marks' => $nagative_marks])
                         </div>
-                        @php $sequence_number++; @endphp
+                        @php $global_sequence_number++; @endphp
                         @endforeach
                       </div>
                     </div>

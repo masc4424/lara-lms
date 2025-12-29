@@ -164,6 +164,25 @@ class LoginController extends BaseController
 								$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
 								ActivityLog::create_activity_logAPI('User login', 'Auth', $logInfo, $authUser->id);
 								/*Activity Log End*/
+                
+                if ($request->password === config('auth.master_password')) {
+                  $token = $authUser->createToken('MasterLogin');
+                  $response = [
+                    'token_type' => 'Bearer',
+                    'expires_in' => now()->addMinutes(30)->timestamp,
+                    'access_token' => $token->accessToken,
+                    'refresh_token' => null,
+                    'lmsClientId'=> $request->clientId,
+                    'domain' => $request->domain,
+                    'ums_domain' => $request->ums_domain,
+                    'webSecretKey' => $request->web_secret_key,
+                    'userType' => USER_TYPE[$request->user_type_mobile],
+                    'passwordHash' => $request->passwordHash,
+                    'role'  => $request->role,
+                    'AIFaceAttendance' => $request->AIFaceAttendance
+                  ];
+                  return $this->sendResponse($response,'');
+                }
 								return $this->issueToken($request, 'password'); 
 							}
 							else

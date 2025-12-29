@@ -23,6 +23,7 @@ use App\CoursePageModel;
 use App\Course;
 use App\Terms;
 use App\ExaminationModel;
+use Carbon\Carbon;
 
 class CourseQuizzesController extends Controller
 {
@@ -71,7 +72,7 @@ class CourseQuizzesController extends Controller
         'cc.media_title',
         'cc.media_content',
 
-        DB::raw("
+        /*DB::raw("
             CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
 		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
 				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN elps.start_time AND DATE_ADD(elps.start_time,INTERVAL e.grace_time MINUTE)) THEN 'yet_to_start' 
@@ -80,21 +81,78 @@ class CourseQuizzesController extends Controller
 				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND elps.end_time < '".$current_datetime."') THEN 'expired' 
 				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL e.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
 		END AS exam_scheduled_status
-        ")
+        ")*/
+      
+      DB::raw("CASE
+
+        /* 1. COMPLETED — if ANY attempt finished */
+        WHEN MAX(asgn_exm.end_at) IS NOT NULL
+            THEN 'completed'
+
+        /* 2. RESUME */
+        WHEN (
+            MAX(asgn_exm.start_time) IS NOT NULL
+            AND MAX(asgn_exm.end_at) IS NULL
+            AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time
+        ) THEN 'resume_exam'
+
+        /* 3. YET TO START */
+        WHEN (
+            MAX(asgn_exm.start_time) IS NULL
+            AND MAX(asgn_exm.end_at) IS NULL
+            AND e.grace_time IS NULL
+            AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time
+        ) THEN 'yet_to_start'
+
+        /* 4. UPCOMING */
+        WHEN elps.start_time > '".$current_datetime."'
+            THEN 'upcoming'
+
+        /* 5. EXPIRED (NO GRACE) */
+        WHEN (
+            MAX(asgn_exm.start_time) IS NULL
+            AND e.grace_time IS NULL
+            AND elps.end_time < '".$current_datetime."'
+        ) THEN 'expired'
+
+        /* 6. EXPIRED (WITH GRACE) */
+        WHEN (
+            MAX(asgn_exm.start_time) IS NULL
+            AND e.grace_time IS NOT NULL
+            AND DATE_ADD(elps.start_time, INTERVAL e.grace_time MINUTE)
+                < '".$current_datetime."'
+        ) THEN 'expired'
+
+    END AS exam_scheduled_status")
+
+
+
     )
     ->groupBy('e.examination_id')
     ->get();    
-      
+    //dd($query);
       return DataTables::of($query)
         ->addIndexColumn()
         ->addColumn('action', function($row){
           // Check if the exam status is 'yet_to_start' or 'resume_exam'
+          $endAt = Carbon::parse($row->end_at);
+          $now   = Carbon::now();
           if (in_array($row->exam_scheduled_status, ['yet_to_start', 'resume_exam'])) {
               $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
                         
               $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]).'" class="dropdown-item">Start Quiz</a>
+                          </div>
+                      </div>';
+              return $btn;
+          }
+          else if($row->exam_scheduled_status == "completed" && $endAt->greaterThanOrEqualTo($now)){
+            $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">';
+                        
+              $btn .= '<a href="'.Route("myexams.reattempt_exam",["slug" => str_slug($row->media_title),"id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]).'" class="dropdown-item">Re-attempt Quiz</a>
                           </div>
                       </div>';
               return $btn;

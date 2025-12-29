@@ -25,20 +25,20 @@ class CourseModel extends Model
         COUNT(course_student_performances.course_student_performance_id) AS content_read_count,
         SUM(course_student_performances.performance_percentage) AS total_read_performance,
         GROUP_CONCAT(DISTINCT CONCAT(u.id, "|", u.full_name, "|", COALESCE(u.user_img, "default123.jpg")) ORDER BY users.id ASC) AS teacher_details,
-        MAX(course_student_performances.updated_at) AS last_updated_at
+        MAX(COALESCE(course_student_performances.updated_at,course_student_performances.created_at)) AS last_updated_at
         FROM
             `adm_tran_course_student` AS `course_students`
         INNER JOIN `users` ON `course_students`.`user_id` = `users`.`id`
         INNER JOIN `courses` ON `course_students`.`course_id` = `courses`.`id`
         INNER JOIN `adm_mst_program` AS `p` ON `p`.`program_id` = `courses`.`program_id`
-        INNER JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
+        LEFT JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
         LEFT JOIN `adm_tran_course_structure_content_session` AS `course_structure_content_sessions` ON `course_structure_content_sessions`.`course_structure_id` = `course_structures`.`course_structure_id` AND `course_structure_content_sessions`.`course_content_id` IS NOT NULL
         LEFT JOIN `adm_tran_course_content` AS `course_contents` ON `course_contents`.`course_content_id` = `course_structure_content_sessions`.`course_content_id`
         LEFT JOIN `adm_tran_course_student_performance` AS `course_student_performances` ON `course_student_performances`.`course_structure_content_session_id` = `course_structure_content_sessions`.`course_structure_content_session_id` AND `course_students`.`user_id` = '.$userId.' AND `course_student_performances`.`student_id` = `course_students`.`user_id`
         LEFT JOIN `adm_trn_course_user` AS `cu` ON `cu`.`course_id` = `courses`.`id` AND `cu`.`section_id` = `course_students`.`section_id`
         LEFT JOIN `users` AS `u` ON `cu`.`user_id` = `u`.`id`
         WHERE
-            `course_contents`.`course_content_id` IS NOT NULL AND `courses`.`is_active` = "y" AND `course_students`.`user_id` = '.$userId.' AND `courses`.`client_id` = '.$clientId.'
+            `courses`.`is_active` = "y" AND `course_students`.`user_id` = '.$userId.' AND `courses`.`client_id` = '.$clientId.'
         GROUP BY
             `course_students`.`course_student_id`
         ) AS t1'))
@@ -48,8 +48,7 @@ class CourseModel extends Model
         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
         ->leftJoin('adm_tran_course_student_performance as csp', function($join) {
             $join->on('csp.student_id', '=', 't1.user_id')
-                ->on('csp.updated_at', '=', 't1.last_updated_at')
-                ->whereNotNull('csp.updated_at');
+                 ->on(DB::raw('COALESCE(csp.updated_at, csp.created_at)'),'=','t1.last_updated_at');
         })
         ->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_structure_content_session_id', '=', 'csp.course_structure_content_session_id')
         ->leftJoin('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'cscs.course_content_id')
@@ -128,7 +127,7 @@ class CourseModel extends Model
         INNER JOIN users AS u ON course_teachers.user_id = u.id
         INNER JOIN courses ON course_teachers.course_id = courses.id
         INNER JOIN adm_mst_program AS p ON p.program_id = courses.program_id
-        INNER JOIN adm_tran_course_structure AS course_structures ON course_structures.course_id = courses.id
+        LEFT JOIN adm_tran_course_structure AS course_structures ON course_structures.course_id = courses.id
         LEFT JOIN adm_tran_course_structure_content_session AS course_structure_content_sessions ON course_structure_content_sessions.course_structure_id = course_structures.course_structure_id AND course_structure_content_sessions.course_content_id IS NOT NULL
         LEFT JOIN adm_tran_course_content AS course_contents ON course_contents.course_content_id = course_structure_content_sessions.course_content_id
         -- LEFT JOIN adm_trn_course_user AS cu ON cu.course_id = course_teachers.course_id AND cu.user_id IS NOT NULL
@@ -136,7 +135,7 @@ class CourseModel extends Model
         LEFT JOIN adm_trn_course_user AS cu2 ON cu2.course_id = course_teachers.course_id AND cu2.course_id = courses.id AND cu2.user_id =  '.$userId.'
         LEFT JOIN users ON cu2.user_id = users.id
         LEFT JOIN adm_mst_section AS s ON s.section_id = cu2.section_id
-        WHERE course_contents.course_content_id IS NOT NULL AND courses.is_active = "y" AND course_teachers.user_id =  '.$userId.' AND courses.client_id = '.$clientId.'
+        WHERE courses.is_active = "y" AND course_teachers.user_id =  '.$userId.' AND courses.client_id = '.$clientId.'
         GROUP BY course_teachers.course_user_id');
 
         /*$results = DB::table('adm_tran_course_student as cs')

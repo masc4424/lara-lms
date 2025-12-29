@@ -428,13 +428,13 @@ window.onload = (function () {
     });
   });
 
-  if (!evaluationDetailsCompleted) {
+  if (scrutinyButtonDisabled || !evaluationDetailsCompleted) {
     $('.update-detail-btn[data-section="scrutiny"]').prop('disabled', true);
   } else {
     $('.update-detail-btn[data-section="scrutiny"]').prop('disabled', false);
   }
 
-  if (!scrutinyDetailsCompleted) {
+  if (headExaminerButtonDisabled || !scrutinyDetailsCompleted) {
     $('.update-detail-btn[data-section="head_examiner"]').prop('disabled', true);
   } else {
     $('.update-detail-btn[data-section="head_examiner"]').prop('disabled', false);

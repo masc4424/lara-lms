@@ -381,6 +381,14 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\HolidayController@getHoliday');
       Route::post('upsert', 'RestApi\HolidayController@upsertHoliday');
     });
+
+
+    /*Routine Time Table*/
+    Route::prefix('timetable')->group(function () {
+      Route::post('create', 'RestApi\TimeTableController@createTimeTable');
+      Route::post('update', 'RestApi\TimeTableController@updateRoutine');
+      Route::post('delete', 'RestApi\TimeTableController@deleteRoutine');
+    });
     
   });
 });
