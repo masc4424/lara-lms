@@ -386,4 +386,76 @@ $(document).on('change', '.escalate-toggle:disabled, .change_photo_verification_
         
         toastr.success('Link copied to clipboard!');
     }
+
+    // Add this to your JavaScript file
+    $(document).on('submit', '.reset-upload-form', function(e) {
+        e.preventDefault();
+        
+        const form = $(this);
+        const actionUrl = form.attr('action');
+        const studentName = form.find('input[name="student_name"]').val();
+        
+        Swal.fire({
+            title: 'Are you sure?',
+            html: `Do you want to reset the answer sheet upload for <strong>${studentName}</strong>?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, reset it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Show loading
+                Swal.fire({
+                    title: 'Processing...',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                
+                $.ajax({
+                    url: actionUrl,
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Reset!',
+                                text: response.message,
+                                confirmButtonText: 'OK',
+                                confirmButtonColor: '#3085d6'
+                            }).then(() => {
+                                // Reload datatable after clicking OK
+                                $('.dataTable').DataTable().ajax.reload(null, false);
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: response.message || 'Something went wrong.',
+                                confirmButtonText: 'OK',
+                                confirmButtonColor: '#3085d6'
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        let errorMessage = 'Failed to reset upload.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: errorMessage,
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#3085d6'
+                        });
+                    }
+                });
+            }
+        });
+    });
 });

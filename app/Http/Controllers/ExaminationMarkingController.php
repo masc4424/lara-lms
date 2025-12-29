@@ -63,6 +63,7 @@ class ExaminationMarkingController extends Controller
             'aes.all_question_one_file_upload',
             'aes.annoted_file',
             'aets.assign_exam_teacher_student_id',
+            'aes.all_question_one_comment',
             DB::raw("'Assessment' AS schedule_title"),
             DB::raw("'0' AS examination_schedule_details_id"),
             DB::raw("'Set 1' AS question_paper_set"),

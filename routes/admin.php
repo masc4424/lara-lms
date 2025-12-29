@@ -2878,6 +2878,7 @@ Route::prefix('answer_sheet')->group(function () {
 Route::any('/live-exam-view-admin','AdminLiveExamController@indexLiveExam')->name('examination.index.live.exam');
 Route::get('check-individual-paper-live/{exam_type}/{id}/{slot_invigilator_id}','StudentSummaryInvigilatorAdminController@checkIndividualPaper')->name('checkIndividualPaper.live');
 Route::post('send-exam-link/{student_id}/{examination_id}', 'StudentSummaryInvigilatorAdminController@sendExamLink')->name('sendExamLink.live');
+Route::post('/reset-answer-upload/{assign_exam_student_id}', 'StudentSummaryInvigilatorAdminController@resetAnswerUpload')->name('reset_answer_upload.live');
 Route::get('exam/upload/verify/{token}', 'StudentSummaryInvigilatorAdminController@verifyExamUpload')->name('exam.upload.verify');
 Route::post('exam/upload/submit', 'StudentSummaryInvigilatorAdminController@submitExamUpload')->name('exam.upload.submit');
 Route::any('update-escalation-status-live','StudentSummaryInvigilatorAdminController@updateEscalationStatus')->name('update_escalation_status.live');
