@@ -256,7 +256,31 @@ class AnswerSheetUploadController extends Controller
                 return redirect()->route('login')->withErrors(['email' => 'You have already uploaded your answer sheets']);
             }
 
-            if (!is_null($answer_sheet_page_remaining_seconds)) {
+            if (!is_null($assign_exam_student_data->upload_answer_sheet_start_time) && 
+                !is_null($assign_exam_student_data->upload_answer_sheet_end_time)) {
+                
+                $current_time = Carbon::now();
+                $upload_end_time = Carbon::parse($assign_exam_student_data->upload_answer_sheet_end_time);
+                
+                // Check if upload time has expired
+                if ($current_time->greaterThan($upload_end_time)) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                    return redirect()->route('login')->withErrors(['email' => 'Answer Sheet uploading time expires']);
+                }
+                
+                // Calculate remaining seconds
+                $max_answer_sheet_upload_time = $current_time->diffInSeconds($upload_end_time);
+                
+                // Update remaining seconds in database
+                $update_data = array(
+                    'answer_sheet_page_remaining_seconds' => $max_answer_sheet_upload_time
+                );
+                AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
+                
+            } else if (!is_null($answer_sheet_page_remaining_seconds)) {
+                // Fallback: Use existing answer_sheet_page_remaining_seconds
                 if ($answer_sheet_page_remaining_seconds == 0) {
                     Auth::logout();
                     $request->session()->invalidate();
@@ -265,12 +289,14 @@ class AnswerSheetUploadController extends Controller
                 }
                 $max_answer_sheet_upload_time = $answer_sheet_page_remaining_seconds;
             } else {
+                // Fallback: Use default time from exam_info
                 $max_answer_sheet_upload_time = ($exam_info->max_answer_sheet_upload_time) ? (int)$exam_info->max_answer_sheet_upload_time * 60 : 300;
                 $update_data = array(
                     'answer_sheet_page_remaining_seconds' => $max_answer_sheet_upload_time
                 );
                 AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
             }
+
             $ins_duration = formatSecondsToMinutesSeconds($max_answer_sheet_upload_time);
 
             StudentExamAnswerSheetIndividualUpload::where('assign_exam_student_id', $assign_exam_student_id)->delete();
