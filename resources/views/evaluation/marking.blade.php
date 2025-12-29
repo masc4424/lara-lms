@@ -577,7 +577,7 @@ use App\Helpers\ImageHelper;
 @if($pdf_file)
 <script>
   var pdfurl = '{{$pdf_file}}';
-  console.log($pdfurl);
+  console.log('pdf_file', pdfurl);
   var downloadUrl_ans = '{{ $download_complete_answer_file }}';
   console.log('url_ans:',downloadUrl_ans);
 </script>
