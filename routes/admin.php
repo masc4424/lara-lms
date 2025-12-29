@@ -1234,6 +1234,7 @@ Route::prefix('question')->group(function (){
 
                 Route::prefix('top_sheet')->group(function (){
                     Route::any('/','TopsheetController@index')->name('top_sheet');
+                    Route::any('/review','TopsheetController@index')->name('top_sheet.review');
                     Route::any('/view/{top_sheet_details_id}', 'TopsheetController@view')->name('top_sheet.view');
                     Route::any('/update-detail', 'TopsheetController@updateDetail')->name('top_sheet.updateDetail');
                     Route::any('/mark-indi-student-attendance','TopsheetController@markIndiStudentAttendance')->name('top_sheet.markIndiStudentAttendance');
@@ -1242,6 +1243,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/add-head-examiner/{top_sheet_details_id}','TopsheetController@add_head_examiner')->name('top_sheet.add_head_examiner');
                     Route::any('/foil-download/{top_sheet_details_id}', 'TopsheetController@foil_download')->name('top_sheet.foil_download');
                     Route::get('/top-sheet/get-detail', 'TopsheetController@getTopSheetDetail')->name('top_sheet.get_detail');
+                    Route::any('/add-review-scrutinizer/{top_sheet_details_id}','TopsheetController@add_review_scrutinizer')->name('top_sheet.add_review_scrutinizer');
                 });
 
                 Route::prefix('schedule-exam-setup')->group(function (){

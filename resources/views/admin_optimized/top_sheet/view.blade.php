@@ -75,132 +75,133 @@
           <div class="row justify-content-center">
             <div class="card-body">
               <div class="text-center">
-                <span class="badge bg-label-primary me-2">{{ __("adminstaticword.No") }} {{ __("adminstaticword.Of") }} {{ __("adminstaticword.Present") }} {{ __("adminstaticword.Student") }}: {{ $present_count }}</span>
+                <span class="badge bg-label-primary me-2">{{ __("adminstaticword.No") }} {{ __("adminstaticword.Of") }} {{ __("adminstaticword.Present") }} {{ __("adminstaticword.Student") }}: {{ $top_sheet->top_sheet_type === 'rv' ? $top_sheet->number_of_student : $present_count }}</span>
                 <span class="badge bg-label-warning me-2">{{ __("adminstaticword.No") }} {{ __("adminstaticword.Of") }} {{ __("adminstaticword.Absent") }} {{ __("adminstaticword.Student") }}: {{ $absent_count }}</span>
                 <span class="badge bg-label-success me-2">{{ __("adminstaticword.TopSheet") }} {{ __("adminstaticword.Track") }} {{ __("adminstaticword.Status") }}: Completed</span>
                 <span class="badge bg-label-info">{{ __("adminstaticword.Last") }} {{ __("adminstaticword.Modification") }} {{ __('adminstaticword.Date') }}: {{ $top_sheet->updated_at ? $top_sheet->updated_at->format('d/m/Y') : 'N/A' }}</span>
               </div>
               <hr>
+              @if($top_sheet->top_sheet_type !== 'rv')
+                <!-- Evaluation Details -->
+                <div class="update-section card p-3 mb-4 shadow-sm">
+                  <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
+                  <input type="hidden" name="section_type" value="evaluation">
 
-              <!-- Evaluation Details -->
-              <div class="update-section card p-3 mb-4 shadow-sm">
-                <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
-                <input type="hidden" name="section_type" value="evaluation">
+                  <h5 class="mb-3">{{ __("adminstaticword.Evaluation") }} {{ __("adminstaticword.Details") }}</h5>
+                  @php
+                    $showEvaluation = [];
+                    $startShowing = false;
 
-                <h5 class="mb-3">{{ __("adminstaticword.Evaluation") }} {{ __("adminstaticword.Details") }}</h5>
-                @php
-                  $showEvaluation = [];
-                  $startShowing = false;
+                    foreach($top_sheet_list as $sheet) {
+                      if (!$startShowing && (is_null($sheet->evaluator) || !is_null($sheet->evaluator))) {
+                        $startShowing = true;
+                      }
 
-                  foreach($top_sheet_list as $sheet) {
-                    if (!$startShowing && (is_null($sheet->evaluator) || !is_null($sheet->evaluator))) {
-                      $startShowing = true;
-                    }
-
-                    if ($startShowing) {
-                      $showEvaluation[] = $sheet;
-                      if ($sheet->evaluation_status == 's' && !empty($sheet->evaluator_submition_date)) {
-                        break;
+                      if ($startShowing) {
+                        $showEvaluation[] = $sheet;
+                        if ($sheet->evaluation_status == 's' && !empty($sheet->evaluator_submition_date)) {
+                          break;
+                        }
                       }
                     }
-                  }
-                @endphp
-
-                @foreach ($showEvaluation as $sheet)
-                  @if (!$loop->first)
-                    <hr class="my-4">
-                  @endif
-                  @php
-                    $disabled = $sheet->is_active == 'n' ? 'disabled' : '';  
-                    $evaluation_disabled = $sheet->evaluator ? '' : 'disabled';
-                    $enable_received_and_expected = ($sheet->evaluation_status == 'r') ? '' : 'disabled';
-                    $enable_submitted = ($sheet->evaluation_status == 's' && !empty($sheet->evaluator_recept_date)) ? '' : 'disabled';
-                    $enable_return = ($sheet->evaluation_status == 'rb' && !empty($sheet->evaluator_recept_date) && empty($sheet->evaluator_submition_date)) ? '' : 'disabled';
-                    $row_disabled = ($sheet->evaluation_status == 's' && !empty($sheet->evaluator_submition_date)) ? 'disabled' : '';
                   @endphp
-                  <div class="evaluator">
-                    <div class="row mb-3">
-                      <div class="col-md-6 d-flex align-items-center">
-                        <p class="mb-0"><strong>{{ __('adminstaticword.Evaluator') }}: </strong>{{ $sheet->evaluator_name }} {{ $sheet->evaluator_email ? ' (' . $sheet->evaluator_email . ')' : '' }}</p>
-                        @if(!$sheet->evaluator && $sheet->evaluation_status == 'i')
-                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_evaluator', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Evaluator') }}">
-                            <i class="ti ti-plus text-primary"></i>
-                          </a>
-                        @else
-                          @if($sheet->evaluator && $sheet->evaluation_status == 'i')
-                            <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_evaluator', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.Evaluator') }}">
-                              <i class="ti ti-edit text-primary"></i>
+
+                  @foreach ($showEvaluation as $sheet)
+                    @if (!$loop->first)
+                      <hr class="my-4">
+                    @endif
+                    @php
+                      $disabled = $sheet->is_active == 'n' ? 'disabled' : '';  
+                      $evaluation_disabled = $sheet->evaluator ? '' : 'disabled';
+                      $enable_received_and_expected = ($sheet->evaluation_status == 'r') ? '' : 'disabled';
+                      $enable_submitted = ($sheet->evaluation_status == 's' && !empty($sheet->evaluator_recept_date)) ? '' : 'disabled';
+                      $enable_return = ($sheet->evaluation_status == 'rb' && !empty($sheet->evaluator_recept_date) && empty($sheet->evaluator_submition_date)) ? '' : 'disabled';
+                      $row_disabled = ($sheet->evaluation_status == 's' && !empty($sheet->evaluator_submition_date)) ? 'disabled' : '';
+                    @endphp
+                    <div class="evaluator">
+                      <div class="row mb-3">
+                        <div class="col-md-6 d-flex align-items-center">
+                          <p class="mb-0"><strong>{{ __('adminstaticword.Evaluator') }}: </strong>{{ $sheet->evaluator_name }} {{ $sheet->evaluator_email ? ' (' . $sheet->evaluator_email . ')' : '' }}</p>
+                          @if(!$sheet->evaluator && $sheet->evaluation_status == 'i')
+                            <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_evaluator', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Evaluator') }}">
+                              <i class="ti ti-plus text-primary"></i>
                             </a>
+                          @else
+                            @if($sheet->evaluator && $sheet->evaluation_status == 'i')
+                              <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_evaluator', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.Evaluator') }}">
+                                <i class="ti ti-edit text-primary"></i>
+                              </a>
+                            @endif
                           @endif
-                        @endif
-                      </div>
-
-                      <div class="col-md-6">
-                        <div class="d-flex align-items-center"> 
-                          <p class="mb-0 w-50"><strong>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}</strong></p>
-                          <select id="evaluation_status_{{ $sheet->top_sheet_details_id }}" class="form-select select2 filter_data" name="evaluation_status" {{ $evaluation_disabled }} {{ $disabled }} {{ $row_disabled }} data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}">  
-                            <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Status') }}</option>
-                            <option value="r" {{ (isset($sheet) && $sheet->evaluation_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accepted') }}</option>
-                            <option value="s" {{ (isset($sheet) && $sheet->evaluation_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submitted') }}</option>
-                            <option value="rb" {{ (isset($sheet) && $sheet->evaluation_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.returned') }}</option>
-                          </select>
                         </div>
-                      </div>
-                    </div>
 
-                    <div class="row g-3 mb-4">
-                      <div class="col-md-3">
-                        <label class="form-label">{{ __('adminstaticword.Received') }} {{ __('adminstaticword.Date') }}</label>
-                        <div class="form-group"> 
-                          <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerRecept_{{ $sheet->top_sheet_details_id }}" data-enddatetimepicker="#dateTimePickerEnd"> 
-                            <input type="text" id="evaluator_recept_date_{{ $sheet->top_sheet_details_id }}" name="evaluator_recept_date" class="form-control" {{ $enable_received_and_expected }} {{ $disabled }} {{ $row_disabled }} value="{{ (isset($sheet) && !is_null($sheet->evaluator_recept_date)) ? \Carbon\Carbon::parse($sheet->evaluator_recept_date)->format('d-m-Y H:i') : '' }}" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" data-input> 
-                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                        <div class="col-md-6">
+                          <div class="d-flex align-items-center"> 
+                            <p class="mb-0 w-50"><strong>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}</strong></p>
+                            <select id="evaluation_status_{{ $sheet->top_sheet_details_id }}" class="form-select select2 filter_data" name="evaluation_status" {{ $evaluation_disabled }} {{ $disabled }} {{ $row_disabled }} data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}">  
+                              <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Status') }}</option>
+                              <option value="r" {{ (isset($sheet) && $sheet->evaluation_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accepted') }}</option>
+                              <option value="s" {{ (isset($sheet) && $sheet->evaluation_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submitted') }}</option>
+                              <option value="rb" {{ (isset($sheet) && $sheet->evaluation_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.returned') }}</option>
+                            </select>
                           </div>
                         </div>
                       </div>
 
-                      <div class="col-md-3">
-                        <label class="form-label">{{ __('adminstaticword.Expected') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</label>
-                        <div class="form-group"> 
-                          <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerExpected_{{ $sheet->top_sheet_details_id }}" data-enddatetimepicker="#dateTimePickerEnd"> 
-                            <input type="text" id="evaluator_expected_submition_date_{{ $sheet->top_sheet_details_id }}" name="evaluator_expected_submition_date" class="form-control" {{ $enable_received_and_expected }} {{ $disabled }} {{ $row_disabled }} value="{{ (isset($sheet) && !is_null($sheet->evaluator_expected_submition_date)) ? \Carbon\Carbon::parse($sheet->evaluator_expected_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" data-input> 
-                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                          <label class="form-label">{{ __('adminstaticword.Received') }} {{ __('adminstaticword.Date') }}</label>
+                          <div class="form-group"> 
+                            <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerRecept_{{ $sheet->top_sheet_details_id }}" data-enddatetimepicker="#dateTimePickerEnd"> 
+                              <input type="text" id="evaluator_recept_date_{{ $sheet->top_sheet_details_id }}" name="evaluator_recept_date" class="form-control" {{ $enable_received_and_expected }} {{ $disabled }} {{ $row_disabled }} value="{{ (isset($sheet) && !is_null($sheet->evaluator_recept_date)) ? \Carbon\Carbon::parse($sheet->evaluator_recept_date)->format('d-m-Y H:i') : '' }}" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" data-input> 
+                              <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="col-md-3">
+                          <label class="form-label">{{ __('adminstaticword.Expected') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</label>
+                          <div class="form-group"> 
+                            <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerExpected_{{ $sheet->top_sheet_details_id }}" data-enddatetimepicker="#dateTimePickerEnd"> 
+                              <input type="text" id="evaluator_expected_submition_date_{{ $sheet->top_sheet_details_id }}" name="evaluator_expected_submition_date" class="form-control" {{ $enable_received_and_expected }} {{ $disabled }} {{ $row_disabled }} value="{{ (isset($sheet) && !is_null($sheet->evaluator_expected_submition_date)) ? \Carbon\Carbon::parse($sheet->evaluator_expected_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" data-input> 
+                              <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="col-md-3">
+                          <label class="form-label">{{ __('adminstaticword.Submitted') }} {{ __('adminstaticword.Date') }}</label>
+                          <div class="form-group"> 
+                            <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerSubmitted_{{ $sheet->top_sheet_details_id }}" data-enddatetimepicker="#dateTimePickerEnd"> 
+                              <input type="text" id="evaluator_submition_date_{{ $sheet->top_sheet_details_id }}" name="evaluator_submition_date" class="form-control" {{ $enable_submitted }} {{ $disabled }} {{ $row_disabled }} value="{{ (isset($sheet) && !is_null($sheet->evaluator_submition_date)) ? \Carbon\Carbon::parse($sheet->evaluator_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" data-input> 
+                              <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                            </div> 
+                          </div>
+                        </div>
+
+                        <div class="col-md-3">
+                          <label class="form-label">{{ __('adminstaticword.returned') }} {{ __('adminstaticword.Date') }}</label>
+                          <div class="form-group"> 
+                            <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerReturned_{{ $sheet->top_sheet_details_id }}" data-enddatetimepicker="#dateTimePickerEnd"> 
+                              <input type="text" id="evaluator_reback_date_{{ $sheet->top_sheet_details_id }}" name="evaluator_reback_date" class="form-control" {{ $enable_return }} {{ $disabled }} {{ $row_disabled }} value="{{ (isset($sheet) && !is_null($sheet->evaluator_reback_date)) ? \Carbon\Carbon::parse($sheet->evaluator_reback_date)->format('d-m-Y H:i') : '' }}" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" data-input> 
+                              <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                            </div>
                           </div>
                         </div>
                       </div>
-
-                      <div class="col-md-3">
-                        <label class="form-label">{{ __('adminstaticword.Submitted') }} {{ __('adminstaticword.Date') }}</label>
-                        <div class="form-group"> 
-                          <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerSubmitted_{{ $sheet->top_sheet_details_id }}" data-enddatetimepicker="#dateTimePickerEnd"> 
-                            <input type="text" id="evaluator_submition_date_{{ $sheet->top_sheet_details_id }}" name="evaluator_submition_date" class="form-control" {{ $enable_submitted }} {{ $disabled }} {{ $row_disabled }} value="{{ (isset($sheet) && !is_null($sheet->evaluator_submition_date)) ? \Carbon\Carbon::parse($sheet->evaluator_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" data-input> 
-                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
-                          </div> 
-                        </div>
+                    </div>  
+                    @if ($loop->last)
+                      <div class="text-center">
+                        <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="evaluation" {{ $evaluation_button_disabled ? 'disabled' : '' }}>
+                          {{ __('adminstaticword.Update') }}
+                        </button>
                       </div>
-
-                      <div class="col-md-3">
-                        <label class="form-label">{{ __('adminstaticword.returned') }} {{ __('adminstaticword.Date') }}</label>
-                        <div class="form-group"> 
-                          <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerReturned_{{ $sheet->top_sheet_details_id }}" data-enddatetimepicker="#dateTimePickerEnd"> 
-                            <input type="text" id="evaluator_reback_date_{{ $sheet->top_sheet_details_id }}" name="evaluator_reback_date" class="form-control" {{ $enable_return }} {{ $disabled }} {{ $row_disabled }} value="{{ (isset($sheet) && !is_null($sheet->evaluator_reback_date)) ? \Carbon\Carbon::parse($sheet->evaluator_reback_date)->format('d-m-Y H:i') : '' }}" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" data-input> 
-                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>  
-                  @if ($loop->last)
-                    <div class="text-center">
-                      <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="evaluation" {{ $evaluation_button_disabled ? 'disabled' : '' }}>
-                        {{ __('adminstaticword.Update') }}
-                      </button>
-                    </div>
-                  @endif
-                @endforeach
-                
-              </div>
-              <hr>
+                    @endif
+                  @endforeach
+                  
+                </div>
+                <hr>
+              @endif
 
               <!-- Scrutiny Details -->
               <div class="update-section card p-3 mb-4 shadow-sm">
@@ -242,13 +243,20 @@
                     <div class="row mb-3">
                       <div class="col-md-6 d-flex align-items-center">
                         <p class="mb-0"><strong>{{ __('adminstaticword.scrutiny') }}: </strong>{{ $sheet->scrutinizer_name }} {{ $sheet->scrutinizer_email ? ' (' . $sheet->scrutinizer_email . ')' : '' }}</p>
+                        @php
+                          if ($sheet->top_sheet_type === 'rv') {
+                            $scrutinizerRoute = route('top_sheet.add_review_scrutinizer', $sheet->top_sheet_details_id);
+                          } else {
+                            $scrutinizerRoute = route('top_sheet.add_scrutinizer', $sheet->top_sheet_details_id);
+                          }
+                        @endphp
                         @if(!$sheet->scrutinizer && $sheet->scrutinizer_status == 'i')
-                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_scrutinizer', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.scrutiny') }}">
+                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ $scrutinizerRoute }}" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.scrutiny') }}">
                             <i class="ti ti-plus text-primary"></i>
                           </a>
                         @else
                           @if($sheet->scrutinizer && $sheet->scrutinizer_status == 'i')
-                            <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_scrutinizer', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.scrutiny') }}">
+                            <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ $scrutinizerRoute }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.scrutiny') }}">
                               <i class="ti ti-edit text-primary"></i>
                             </a>
                           @endif
@@ -312,7 +320,19 @@
                   </div>  
                   @if ($loop->last)
                     <div class="text-center">
-                      <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="scrutiny" {{ ($scrutiny_button_disabled || !$evaluation_details_completed) ? 'disabled' : '' }}>
+                      @php
+                        $scrutiny_btn_disabled = false;
+                        
+                        // Scrutiny button logic:
+                        // If type is 'rg': disable until evaluation is completed
+                        // If type is 'rv': always enabled
+                        if ($sheet->top_sheet_type === 'rg') {
+                            if (!$evaluation_details_completed) {
+                                $scrutiny_btn_disabled = true;
+                            }
+                        }
+                      @endphp
+                      <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="scrutiny" {{ $scrutiny_btn_disabled ? 'disabled' : '' }}>
                         {{ __('adminstaticword.Update') }}
                       </button>
                     </div>
@@ -438,7 +458,7 @@
                   </div>  
                   @if ($loop->last)
                     <div class="text-center">
-                      <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="head_examiner" {{ ($head_examiner_button_disabled || !$scrutiny_details_completed) ? 'disabled' : '' }}>
+                      <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="head_examiner" {{ (!$scrutiny_details_completed) ? 'disabled' : '' }}>
                         {{ __('adminstaticword.Update') }}
                       </button>
                     </div>
@@ -452,19 +472,34 @@
     </div>
   </div>
 </div>
-<div class="card">
-  <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('top_sheet.view',[$top_sheet_details_id])}}" data-page="{{__('adminstaticword.Student')}}">
-    <table class="datatables-ajax table">
-      <thead>
-        <tr>
-          <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }} </th>
-          <th>{{ __('adminstaticword.Attendance') }} {{ __('adminstaticword.Status') }}</th>
-          <th >{{ __('adminstaticword.Action') }}</th>
-        </tr>
-      </thead>
-    </table>
+@if($top_sheet->top_sheet_type !== 'rv')
+  <div class="card">
+    <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('top_sheet.view',[$top_sheet_details_id])}}" data-page="{{__('adminstaticword.Student')}}">
+      <table class="datatables-ajax table">
+        <thead>
+          <tr>
+            <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }} </th>
+            <th>{{ __('adminstaticword.Attendance') }} {{ __('adminstaticword.Status') }}</th>
+            <th >{{ __('adminstaticword.Action') }}</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
   </div>
-</div>
+@else
+  <div class="card">
+    <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('top_sheet.view',[$top_sheet_details_id])}}" data-page="{{__('adminstaticword.Student')}}">
+      <table class="datatables-ajax-1 table">
+        <thead>
+          <tr>
+            <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }} </th>
+            <th>{{ __('adminstaticword.Attendance') }} {{ __('adminstaticword.Status') }}</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
+  </div>
+@endif
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
@@ -480,8 +515,6 @@
   var updateDetails = "{{ route('top_sheet.updateDetail') }}";
   var evaluationDetailsCompleted = @json($evaluation_details_completed);
   var scrutinyDetailsCompleted = @json($scrutiny_details_completed);
-  var scrutinyButtonDisabled = @json($scrutiny_button_disabled);
-  var headExaminerButtonDisabled = @json($head_examiner_button_disabled);
   var getTopSheetDetail = "{{ route('top_sheet.get_detail') }}";
 </script>
 <script src='{{ asset(theme."assets/page/top_sheet_view.js?v=".RELEASE_VERSION) }}'></script>

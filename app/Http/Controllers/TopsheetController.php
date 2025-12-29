@@ -45,6 +45,8 @@ class TopsheetController extends Controller
 {
   public function index(Request $request)
 	{
+    $this->data['segment'] = request()->segment(2);
+    
     if ($request->ajax()) 
     {
       $top_sheet = TopSheetDetailModel::join('adm_tran_exam_schedule_foil AS esf', 'adm_tran_top_sheet_details.exam_schedule_foil_id', 'esf.exam_schedule_foil_id')
@@ -94,6 +96,13 @@ class TopsheetController extends Controller
         $top_sheet = $top_sheet->where('adm_tran_top_sheet_details.head_examiner_status',$request->head_examiner_status);
       }
 
+      if($this->data['segment'] == "review")
+      {
+        $top_sheet =$top_sheet->where('adm_tran_top_sheet_details.top_sheet_type','like','%rv%');
+      } else {
+        $top_sheet =$top_sheet->where('adm_tran_top_sheet_details.top_sheet_type','like','%rg%');
+      }
+
       if(permissionCheck(['top_sheet_view','All Permission'])){
         $top_sheet_view = true;
       } else{
@@ -113,15 +122,20 @@ class TopsheetController extends Controller
                         </a>';
             }
         })
-        ->addColumn('scrutinizer', function($row) {
-            if($row->scrutinizer) {
+        ->addColumn('scrutinizer', function ($row) {
+            if ($row->scrutinizer) {
                 return $row->scrutinizer;
             } else {
-                return '<a href="javascript:void(0);" class="btn btn-sm btn-primary waves-effect waves-light form-open" 
-                            data-action="' . route('top_sheet.add_scrutinizer', $row->top_sheet_details_id) . '" 
-                            data-title="' . __('adminstaticword.Add') . ' '. __('adminstaticword.scrutinizer') .'">
-                            ' . __('adminstaticword.Add') . '
-                        </a>';
+                if ($row->top_sheet_type === 'rv') {
+                  $action = route('top_sheet.add_review_scrutinizer', $row->top_sheet_details_id);
+                } else {
+                  $action = route('top_sheet.add_scrutinizer', $row->top_sheet_details_id);
+                }
+
+              return '<a href="javascript:void(0);" class="btn btn-sm btn-primary waves-effect waves-light form-open" data-action="' . $action . '"
+                        data-title="' . __('adminstaticword.Add') . ' ' . __('adminstaticword.scrutinizer') . '">
+                        ' . __('adminstaticword.Add') . '
+                      </a>';
             }
         })
         ->addColumn('head_examiner', function($row) {
@@ -271,8 +285,7 @@ class TopsheetController extends Controller
           AND NOT EXISTS (
               SELECT 1 
               FROM adm_tran_assign_exam_student as aes2
-              WHERE aes2.student_id = u.id 
-                AND aes2.examination_schedule_details_id = esf.examination_schedule_details_id
+              WHERE aes2.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
           );
     ");
 
@@ -375,6 +388,9 @@ class TopsheetController extends Controller
           ->where('adm_tran_top_sheet_details.exam_schedule_foil_id', $foil_id)
           ->get();
 
+        $this->data['depends_on_evaluation_for_scrutiny'] = $top_sheet->top_sheet_type !== 'rv';
+        // dd($this->data['depends_on_evaluation_for_scrutiny']);
+
         $absentCount = DB::table('adm_tran_assign_exam_student')
           ->where('client_id', Auth::user()->client_id)
           ->where('attendence_status', 'a')
@@ -425,15 +441,14 @@ class TopsheetController extends Controller
         $head_examiner_button_disabled = false;
         
         foreach ($top_sheets as $sheet) {
-          if ($sheet->evaluation_status === 's') {
-            $evaluation_button_disabled = true;
+          $scrutiny_disabled = false;
+          if ($sheet->top_sheet_type === 'rg' && !$evaluation_details_completed) {
+            $scrutiny_disabled = true;
           }
-          if ($sheet->scrutinizer_status === 's') {
-            $scrutiny_button_disabled = true;
-          }
-          if ($sheet->head_examiner_status === 's') {
-            $head_examiner_button_disabled = true;
-          }
+          
+          $scrutiny_buttons_disabled[$sheet->top_sheet_details_id] = $scrutiny_disabled;
+          $head_examiner_disabled = !$scrutiny_details_completed;
+          $head_examiner_buttons_disabled[$sheet->top_sheet_details_id] = $head_examiner_disabled;
         }
 
         $this->data['evaluation_button_disabled'] = $evaluation_button_disabled;
@@ -622,8 +637,40 @@ class TopsheetController extends Controller
           }
         }
 
-        if ($validated['section'] === 'scrutiny' && $request->has('scrutinizer_submition_date') && !empty($validated['scrutinizer_submition_date']) && $request->has('scrutinizer_status') && $request->scrutinizer_status === 's') {
+        // if ($validated['section'] === 'scrutiny' && $request->has('scrutinizer_submition_date') && !empty($validated['scrutinizer_submition_date']) && $request->has('scrutinizer_status') && $request->scrutinizer_status === 's') {
           
+        //   $examination_id = DB::table('adm_tran_top_sheet_details')
+        //     ->join('adm_tran_exam_schedule_foil', 'adm_tran_top_sheet_details.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
+        //     ->join('adm_mst_examination_configuration', 'adm_tran_exam_schedule_foil.examination_schedule_details_id', '=', 'adm_mst_examination_configuration.examination_schedule_details_id')
+        //     ->join('adm_tran_examination', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        //     ->where('adm_tran_top_sheet_details.top_sheet_details_id', $validated['top_sheet_details_id'])
+        //     ->value('adm_tran_examination.examination_id');
+
+        //   if ($examination_id) {
+        //     $scrutinizer_id = $topSheetDetail->scrutinizer;
+            
+        //     if ($scrutinizer_id) {
+        //       $totalQuestions = DB::table('adm_tran_examination_question')->where('examination_id', $examination_id)->count('examination_question_id');
+        //       $totalStudents = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->count('assign_exam_student_id');
+        //       $expectedResult = $totalStudents * $totalQuestions;
+        //       // $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $scrutinizer_id)->count('result_details_tab_entry_id');
+        //       $assignTeacherId = DB::table('adm_tran_assign_exam_teacher')->where('examination_id', $examination_id)->where('teacher_id', $scrutinizer_id)->where('role_id', 2)->value('assign_exam_teacher_id');
+        //       $teacherStudentIds = DB::table('adm_tran_assign_exam_teacher_student')->where('examination_id', $examination_id)->where('assign_exam_teacher__id', $assignTeacherId)->pluck('assign_exam_teacher_student_id');
+        //       $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->whereIn('assign_exam_teacher_student_id', $teacherStudentIds)->count('result_details_tab_entry_id');
+
+        //       // Check if all marks are entered
+        //       if ($expectedResult != $actualResultCount) {
+        //         DB::rollBack();
+        //         return response()->json([
+        //           'status' => 'error',
+        //           'message' => 'Marks for all students have not been entered yet, so you can not submit.'
+        //         ], 422);
+        //       }
+        //     }
+        //   }
+        // }
+
+        if ($validated['section'] === 'scrutiny' && $request->has('scrutinizer_submition_date') && !empty($validated['scrutinizer_submition_date']) && $request->has('scrutinizer_status') && $request->scrutinizer_status === 's') {
           $examination_id = DB::table('adm_tran_top_sheet_details')
             ->join('adm_tran_exam_schedule_foil', 'adm_tran_top_sheet_details.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
             ->join('adm_mst_examination_configuration', 'adm_tran_exam_schedule_foil.examination_schedule_details_id', '=', 'adm_mst_examination_configuration.examination_schedule_details_id')
@@ -633,21 +680,45 @@ class TopsheetController extends Controller
 
           if ($examination_id) {
             $scrutinizer_id = $topSheetDetail->scrutinizer;
-            
+
             if ($scrutinizer_id) {
               $totalQuestions = DB::table('adm_tran_examination_question')->where('examination_id', $examination_id)->count('examination_question_id');
-              $totalStudents = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->count('assign_exam_student_id');
-              $expectedResult = $totalStudents * $totalQuestions;
-              // $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $scrutinizer_id)->count('result_details_tab_entry_id');
-              $assignTeacherId = DB::table('adm_tran_assign_exam_teacher')->where('examination_id', $examination_id)->where('teacher_id', $scrutinizer_id)->where('role_id', 2)->value('assign_exam_teacher_id');
-              $teacherStudentIds = DB::table('adm_tran_assign_exam_teacher_student')->where('examination_id', $examination_id)->where('assign_exam_teacher__id', $assignTeacherId)->pluck('assign_exam_teacher_student_id');
-              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->whereIn('assign_exam_teacher_student_id', $teacherStudentIds)->count('result_details_tab_entry_id');
 
-              // Check if all marks are entered
+              if ($topSheetDetail->top_sheet_type === 'rv') {
+                $review_assign_students = DB::table('adm_tran_assign_exam_student as aes')
+                  ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.foil_registration_question_papper_id', '=', 'aes.foil_registration_question_papper_id')
+                  ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'frqp.exam_schedule_foil_id')
+                  ->join('adm_tran_examination_schedule_review_application as esra', 'esra.student_id', '=', 'aes.student_id')
+                  ->where('esf.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
+                  ->where('esra.is_approved', 'y')
+                  ->pluck('aes.assign_exam_student_id');
+
+                $totalStudents = $review_assign_students->count();
+                $assignTeacherId = DB::table('adm_tran_assign_exam_teacher')->where('examination_id', $examination_id)->where('teacher_id', $scrutinizer_id)->where('role_id', 4)->value('assign_exam_teacher_id');
+                $teacherStudentIds = DB::table('adm_tran_assign_exam_teacher_student')->where('examination_id', $examination_id)->where('assign_exam_teacher__id', $assignTeacherId)->pluck('assign_exam_teacher_student_id');
+                $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->whereIn('assign_exam_teacher_student_id', $teacherStudentIds)->count('result_details_tab_entry_id');
+                $incompleteCount = DB::table('adm_tran_assign_exam_teacher_student')->whereIn('assign_exam_teacher_student_id', $teacherStudentIds)->where('paper_checking_status', '!=', 'c')->count();
+
+                if ($incompleteCount > 0) {
+                  DB::rollBack();
+                  return response()->json([
+                    'status'  => 'error',
+                    'message' => 'Marks for all students have not been entered yet, so you can not submit.'
+                  ], 422);
+                }
+              } else {
+                $totalStudents = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->count('assign_exam_student_id');
+                $assignTeacherId = DB::table('adm_tran_assign_exam_teacher')->where('examination_id', $examination_id)->where('teacher_id', $scrutinizer_id)->where('role_id', 2)->value('assign_exam_teacher_id');
+                $teacherStudentIds = DB::table('adm_tran_assign_exam_teacher_student')->where('examination_id', $examination_id)->where('assign_exam_teacher__id', $assignTeacherId)->pluck('assign_exam_teacher_student_id');
+                $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->whereIn('assign_exam_teacher_student_id', $teacherStudentIds)->count('result_details_tab_entry_id');
+              }
+
+              $expectedResult = $totalStudents * $totalQuestions;
+
               if ($expectedResult != $actualResultCount) {
                 DB::rollBack();
                 return response()->json([
-                  'status' => 'error',
+                  'status'  => 'error',
                   'message' => 'Marks for all students have not been entered yet, so you can not submit.'
                 ], 422);
               }
@@ -1603,6 +1674,180 @@ class TopsheetController extends Controller
           'html'   => $formHtml,
           'action' => route('top_sheet.add_head_examiner',['top_sheet_details_id' => $top_sheet_details_id]),
         ]);
+    }
+  }
+
+  public function add_review_scrutinizer(Request $request, $top_sheet_details_id)
+  {
+    if ($request->isMethod('post')) {
+      $validator = Validator::make($request->all(), [
+        'scrutinizer' => 'nullable',
+      ]);
+
+      if ($validator->fails()) {
+        return response()->json(['errors' => $validator->errors()]);
+      }
+
+      DB::beginTransaction();
+      try {
+        $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+        $exam_schedule_foil_id = $topSheetDetail->exam_schedule_foil_id;
+
+        $exam = DB::table('adm_tran_exam_schedule_foil as esf')
+          ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'esf.examination_schedule_details_id')
+          ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'esd.examination_schedule_id')
+          ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', 'esd.examination_schedule_details_id')
+          ->join('adm_tran_examination as e', 'e.exam_configuration_id', 'ec.examination_configuration_id')
+          ->where('esf.exam_schedule_foil_id', $exam_schedule_foil_id)
+          ->select('es.examination_schedule_id', 'e.examination_id')
+          ->first();
+
+        if (!$exam) {
+          DB::rollback();
+          return response()->json(['status' => false, 'message' => 'Exam not found for this top sheet.']);
+        }
+
+        AssignExamStudentModel::insertMissingStudents($exam_schedule_foil_id, $exam->examination_id);
+
+        $assignedTeacher = AssignExamTeacherModel::create([
+          'examination_id'        => $exam->examination_id,
+          'teacher_id'            => $request->scrutinizer,
+          'exam_schedule_foil_id' => $exam_schedule_foil_id,
+          'role_id'               => 4, // review scrutinizer
+          'client_id'             => Auth::user()->client_id,
+          'created_by'            => Auth::id(),
+        ]);
+
+        DB::statement("
+          INSERT INTO adm_tran_assign_exam_teacher_student(
+            examination_id,
+            assign_exam_teacher__id,
+            assign_exam_student_id,
+            client_id,
+            created_by
+          )
+          SELECT
+            aet.examination_id,
+            aet.assign_exam_teacher_id,
+            aes.assign_exam_student_id,
+            aet.client_id,
+            aet.created_by
+          FROM adm_tran_assign_exam_teacher aet
+          JOIN adm_tran_exam_schedule_foil esf
+              ON esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+          JOIN adm_tran_foil_registration_question_papper frqp
+              ON frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+          JOIN users u
+              ON u.identification_number = frqp.registration_no
+          JOIN adm_tran_assign_exam_student aes
+              ON aes.student_id = u.id
+              AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+          LEFT JOIN adm_tran_assign_exam_teacher_student aets
+              ON aets.assign_exam_teacher__id = aet.assign_exam_teacher_id
+              AND aets.assign_exam_student_id = aes.assign_exam_student_id
+          WHERE aet.assign_exam_teacher_id = {$assignedTeacher->assign_exam_teacher_id}
+            AND aets.assign_exam_teacher_student_id IS NULL
+        ");
+
+        $topSheetDetail->update([
+          'scrutinizer' => $request->scrutinizer,
+          'updated_by'  => Auth::id(),
+        ]);
+
+        ActivityLog::create_activity_log('update', 'User', $topSheetDetail->top_sheet_details_id);
+
+        $previousScrutinizer = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->where('is_active', 'n')->where('scrutinizer', '!=', null)->orderBy('updated_at', 'desc')->first();
+        if ($previousScrutinizer) {
+          TopSheetDetailModel::copyResultData($exam_schedule_foil_id, $previousScrutinizer->scrutinizer, $request->scrutinizer, 4);
+
+          DB::commit();
+
+          return response()->json([
+            'status'       => true,
+            'success'      => 'Previous scrutinizer data copied successfully.',
+            'redirect_url' => url()->previous(),
+          ]);
+        }
+
+          $registrationNos = DB::table('adm_tran_foil_registration_question_papper')->where('exam_schedule_foil_id', $exam_schedule_foil_id)->pluck('registration_no')->toArray();
+
+          $oldTeacherStudentIds = DB::table('adm_tran_foil_registration_question_papper as frqp')
+            ->join('adm_tran_assign_exam_student as aes', 'aes.foil_registration_question_papper_id', 'frqp.foil_registration_question_papper_id')
+            ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_student_id', 'aes.assign_exam_student_id')
+            ->whereIn('frqp.registration_no', $registrationNos)
+            ->where('aets.paper_checking_status', 'c')
+            ->pluck('aets.assign_exam_teacher_student_id')
+            ->toArray();
+
+          $previousResults = DB::table('adm_tran_result_details_tab_entry')
+            ->where('examination_id', $exam->examination_id)
+            ->whereIn('assign_exam_teacher_student_id', $oldTeacherStudentIds)
+            ->get();
+
+          $newAETSMap = DB::table('adm_tran_assign_exam_teacher_student as aets')
+            ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', 'aets.assign_exam_student_id')
+            ->where('aets.assign_exam_teacher__id', $assignedTeacher->assign_exam_teacher_id)
+            ->pluck('aets.assign_exam_teacher_student_id', 'aes.student_id')
+            ->toArray();
+
+          $newAESMap = DB::table('adm_tran_assign_exam_student')->where('examination_id', $exam->examination_id)->pluck('assign_exam_student_id', 'student_id')->toArray();
+
+          $insertRows = [];
+
+          foreach ($previousResults as $row) {
+            if (!isset($newAETSMap[$row->student_id]) || !isset($newAESMap[$row->student_id])) {
+              continue;
+            }
+
+            $insertRows[] = [
+              'assign_exam_teacher_student_id'       => $newAETSMap[$row->student_id],
+              'assign_exam_student_id'               => $newAESMap[$row->student_id],
+              'examination_id'                       => $row->examination_id,
+              'exam_configuration_id'                => $row->exam_configuration_id,
+              'examination_configuration_details_id' => $row->examination_configuration_details_id,
+              'student_id'                           => $row->student_id,
+              'question_id'                          => $row->question_id,
+              'examination_question_id'              => $row->examination_question_id,
+              'question_type_id'                     => $row->question_type_id,
+              'answer_status'                        => $row->answer_status,
+              'weightage'                            => $row->weightage,
+              'negative_marks'                       => $row->negative_marks,
+              'status'                               => $row->status,
+              'created_by'                           => Auth::id()
+            ];
+          }
+
+          if (!empty($insertRows)) {
+            DB::table('adm_tran_result_details_tab_entry')->insert($insertRows);
+          }
+
+          DB::commit();
+
+          return response()->json([
+            'status'       => true,
+            'success'      => trans('flash.Added', ['module' => __('adminstaticword.scrutinizer')]),
+            'redirect_url' => url()->previous(),
+          ]);
+
+      } catch (Exception $e) {
+          DB::rollback();
+          return response()->json([
+            'status'  => false,
+            'message' => $e->getMessage()
+          ]);
+      }
+
+    } else {
+      $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+
+      $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type', 't')->where('is_deleted', 'n')->get();
+      $this->data['top_sheet_details_id'] = $top_sheet_details_id;
+      $this->data['selected_scrutinizer'] = $topSheetDetail->scrutinizer;
+      $formHtml = view(theme_admin . '.top_sheet.scrutinizer_form', $this->data)->render();
+      return response()->json([
+        'html'   => $formHtml,
+        'action' => route('top_sheet.add_review_scrutinizer', ['top_sheet_details_id' => $top_sheet_details_id])
+      ]);
     }
   }
 
