@@ -315,6 +315,7 @@ loadSelect2()
       buttonsStyling: false
     }).then(function (result) {
       if (result.value) {
+        $('#arivooLoader').show();
         $.ajax({
           url: action,
           data: data,
@@ -322,7 +323,9 @@ loadSelect2()
           success: function(response) {            
             if(response.error) {
               toastr.error(response.error);
+              $('#arivooLoader').hide();
             } else {
+              $('#arivooLoader').hide();
               location.reload();
               
               Swal.fire({
