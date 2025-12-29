@@ -408,11 +408,19 @@ class StudentSummaryController extends Controller
               $join->on('u2.id', '=', 'aes1.student_id')
                   ->where('u2.user_type', 's');
           })
-          ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
-              $join->on('elps.examination_id', '=', 'aes.examination_id')
-                  ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
-                  ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
-                  ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+          // ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+          //     $join->on('elps.examination_id', '=', 'aes.examination_id')
+          //         ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+          //         ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+          //         ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+          // })
+          ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) {
+                $join->on(function($on) {
+                $on->whereRaw('elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id')
+                ->orWhereRaw('elps.course_structure_content_session_id = aes.course_structure_content_session_id')
+                ->orWhereRaw('elps.examination_id = e.examination_id');
+              });								
+            
           })
           ->where('aet.teacher_id', Auth::user()->id)
           ->where('e.client_id', Auth::user()->client_id)
