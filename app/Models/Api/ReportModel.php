@@ -429,10 +429,10 @@ class ReportModel extends Model
                 FROM
                     `adm_tran_course_student` as cs
                     JOIN courses as c on cs.course_id = c.id
-                    JOIN adm_tran_course_structure as cstr on cstr.course_id = c.id AND 
+                    LEFT JOIN adm_tran_course_structure as cstr on cstr.course_id = c.id AND 
                     (cs.section_id = cstr.section_id or cstr.section_id is null)
 
-                    LEFT JOIN adm_tran_course_structure_content_session as cscs on cscs.course_structure_id = cstr.course_structure_id and cscs.course_content_id is not null
+                    LEFT JOIN adm_tran_course_structure_content_session as cscs on cscs.course_structure_id = cstr.course_structure_id and cscs.course_content_id is not null AND cscs.is_active = 'y'
                     left JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id
                     LEFT JOIN adm_tran_course_student_performance as csp on csp.course_structure_content_session_id = cscs.course_structure_content_session_id and cs.user_id = csp.student_id
                     
@@ -440,7 +440,6 @@ class ReportModel extends Model
                    
                     c.term_id=".$termId."
                    and c.program_id=".$semesterId."
-                   and cc.course_content_id is not null
                    and cs.`user_id` = ".Auth::User()->id."
                    GROUP by cs.course_student_id
                ) as t1

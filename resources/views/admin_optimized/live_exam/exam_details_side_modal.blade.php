@@ -25,19 +25,80 @@
       <p>{{$examinations->total_number_question}}</p>
     </div>
   </div>
-  <div class="mb-2 mt-2">
-    <h6>Teacher Details</h6>
-  </div>
-  @foreach ($teachers as $teacher)
-  <div class="row">
-    <div class="col-md-6">
-      <span class="text-muted">Teacher Name</span>
-      <p>{{$teacher->teacher_name}}</p>
+
+  @if($examinations->exam_slot_id)
+  <!-- Tabs Navigation (Show only when exam_slot_id exists) -->
+  <ul class="nav nav-tabs mt-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="invigilator-tab" data-bs-toggle="tab" data-bs-target="#invigilator" type="button" role="tab" aria-controls="invigilator" aria-selected="true">
+        Invigilator
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="evaluator-tab" data-bs-toggle="tab" data-bs-target="#evaluator" type="button" role="tab" aria-controls="evaluator" aria-selected="false">
+        Evaluator
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tabs Content -->
+  <div class="tab-content mt-3">
+    <!-- Invigilator Tab -->
+    <div class="tab-pane fade show active" id="invigilator" role="tabpanel" aria-labelledby="invigilator-tab">
+      <div class="mb-2">
+        <h6>Teacher Details</h6>
+      </div>
+      @foreach ($invigilators as $invigilator)
+      <div class="row">
+        <div class="col-md-6">
+          <span class="text-muted">Teacher Name</span>
+          <p>{{$invigilator->teacher_name}}</p>
+        </div>
+        <div class="col-md-6">
+          <span class="text-muted">Students Assigned</span>
+          <p>{{$invigilator->student_count}}</p>
+        </div>
+      </div>
+      @endforeach
     </div>
-    <div class="col-md-6">
-      <span class="text-muted">Students Assigned</span>
-      <p>{{$teacher->student_count}}</p>
+
+    <!-- Evaluator Tab -->
+    <div class="tab-pane fade" id="evaluator" role="tabpanel" aria-labelledby="evaluator-tab">
+      <div class="mb-2">
+        <h6>Teacher Details</h6>
+      </div>
+      @foreach ($evaluators as $evaluator)
+      <div class="row">
+        <div class="col-md-6">
+          <span class="text-muted">Teacher Name</span>
+          <p>{{$evaluator->teacher_name}}</p>
+        </div>
+        <div class="col-md-6">
+          <span class="text-muted">Students Assigned</span>
+          <p>{{$evaluator->student_count}}</p>
+        </div>
+      </div>
+      @endforeach
     </div>
   </div>
-  @endforeach
+  @else
+  <!-- Show only Evaluator when exam_slot_id is NULL -->
+  <div class="mt-3">
+    <div class="mb-2">
+      <h6>Teacher Details</h6>
+    </div>
+    @foreach ($evaluators as $evaluator)
+    <div class="row">
+      <div class="col-md-6">
+        <span class="text-muted">Teacher Name</span>
+        <p>{{$evaluator->teacher_name}}</p>
+      </div>
+      <div class="col-md-6">
+        <span class="text-muted">Students Assigned</span>
+        <p>{{$evaluator->student_count}}</p>
+      </div>
+    </div>
+    @endforeach
+  </div>
+  @endif
 </div>

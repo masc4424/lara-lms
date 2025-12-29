@@ -240,7 +240,7 @@
 							<div class="col-md-12">
 								<div class="d-flex">
 									<div class="form-group mt-8 col-sm-12 @if($question->is_student_answered == 'y') @if($question->student_give_ans_status == 'c') correct-answer @else student-response @endif @endif">
-										<input type="text" class="answer-option answer-option-block form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
+										<input type="text" class="answer-option answer-option-block form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{!! strip_tags($question->ans1) !!}" placeholder="Write your answer here" autocomplete="off">
 									</div>
 								</div>
 									@if($question->is_student_answered == 'y')
@@ -279,37 +279,91 @@
 						</div>
 						@break
 					@case(7)
+						@php
+								// For True/False questions, option_1 contains 'T' or 'F'
+								// But student answer (ans1) contains 'True' or 'False'
+								$correctAnswer = $question->option_1 ?? 'T'; // 'T' or 'F'
+								$studentAnswer = $question->ans1; // 'True' or 'False'
+								$isStudentAnswered = ($question->is_student_answered == 'y');
+								
+								// Convert option_1 (T/F) to full word (True/False) for comparison
+								$correctAnswerFull = ($correctAnswer == 'T' || $correctAnswer == 'True') ? 'True' : 'False';
+						@endphp
+						
 						<div class="row">
-							<div class="col-md-12">
-								<div class="answer-block">
-									<div class="form-group mb-2 @if($question->is_student_answered == 'y') @if($question->ans1 == 'True') correct-answer @else  @endif @endif">
-										<div class="d-flex">
-											<div class="form-check answer-option-block col-sm-8">
-												<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}1" name="answer_option[{{$question->sequence_number}}]" value="True" @if($question->ans1 == 'True') checked @endif>
-												<label class="form-check-label" for="answer_option{{$question->sequence_number}}1"> <span class="answer"><p>{{ __('adminstaticword.True') }}</p></span></label>
-											</div>
-											@if($question->is_student_answered == 'y') 
-											 	@if($question->ans1 == 'True') 
-											 		<div class="col-sm-4 response-msg text-success"><i class="fa fa-check-circle"></i> {{ __('adminstaticword.YourAnswerCorrect') }}</div>
-											 	@endif
-											@endif
+								<div class="col-md-12">
+										<div class="answer-block">
+												{{-- True Option --}}
+												<div class="form-group mb-2 
+														@if($isStudentAnswered && $studentAnswer == 'True')
+																@if($correctAnswerFull == 'True') correct-answer @else student-response @endif
+														@elseif($isStudentAnswered && $correctAnswerFull == 'True' && $studentAnswer != 'True')
+																correct-answer
+														@endif">
+														<div class="d-flex">
+																<div class="form-check answer-option-block col-sm-8">
+																		<input type="radio" class="answer-option form-check-input" 
+																				id="answer_option{{$question->sequence_number}}1" 
+																				name="answer_option[{{$question->sequence_number}}]" 
+																				value="True" 
+																				@if($studentAnswer == 'True') checked @endif>
+																		<label class="form-check-label" for="answer_option{{$question->sequence_number}}1">
+																				<span class="answer"><p>{{ __('adminstaticword.True') }}</p></span>
+																		</label>
+																</div>
+																
+																@if($isStudentAnswered && $studentAnswer == 'True' && $correctAnswerFull == 'True')
+																		<div class="col-sm-4 response-msg text-success">
+																				<i class="fa fa-check-circle"></i> {{ __('adminstaticword.YourAnswerCorrect') }}
+																		</div>
+																@elseif($isStudentAnswered && $studentAnswer == 'True' && $correctAnswerFull != 'True')
+																		<div class="col-sm-4 response-msg text-danger">
+																				<i class="fa fa-times-circle"></i> {{ __('adminstaticword.YourAnswerIncorrect') }}
+																		</div>
+																@elseif($isStudentAnswered && $correctAnswerFull == 'True' && $studentAnswer != 'True')
+																		<div class="col-sm-4 response-msg text-success">
+																				<i class="fa fa-check-circle"></i> {{ __('adminstaticword.ThisisCorrectAnswer') }}
+																		</div>
+																@endif
+														</div>
+												</div>
+												
+												{{-- False Option --}}
+												<div class="form-group mb-2 
+														@if($isStudentAnswered && $studentAnswer == 'False')
+																@if($correctAnswerFull == 'False') correct-answer @else student-response @endif
+														@elseif($isStudentAnswered && $correctAnswerFull == 'False' && $studentAnswer != 'False')
+																correct-answer
+														@endif">
+														<div class="d-flex">
+																<div class="form-check answer-option-block col-sm-8">
+																		<input type="radio" class="answer-option form-check-input" 
+																				id="answer_option{{$question->sequence_number}}2" 
+																				name="answer_option[{{$question->sequence_number}}]" 
+																				value="False" 
+																				@if($studentAnswer == 'False') checked @endif>
+																		<label class="form-check-label" for="answer_option{{$question->sequence_number}}2">
+																				<span class="answer"><p>{{ __('adminstaticword.False') }}</p></span>
+																		</label>
+																</div>
+																
+																@if($isStudentAnswered && $studentAnswer == 'False' && $correctAnswerFull == 'False')
+																		<div class="col-sm-4 response-msg text-success">
+																				<i class="fa fa-check-circle"></i> {{ __('adminstaticword.YourAnswerCorrect') }}
+																		</div>
+																@elseif($isStudentAnswered && $studentAnswer == 'False' && $correctAnswerFull != 'False')
+																		<div class="col-sm-4 response-msg text-danger">
+																				<i class="fa fa-times-circle"></i> {{ __('adminstaticword.YourAnswerIncorrect') }}
+																		</div>
+																@elseif($isStudentAnswered && $correctAnswerFull == 'False' && $studentAnswer != 'False')
+																		<div class="col-sm-4 response-msg text-success">
+																				<i class="fa fa-check-circle"></i> {{ __('adminstaticword.ThisisCorrectAnswer') }}
+																		</div>
+																@endif
+														</div>	
+												</div>
 										</div>
-									</div>
-									<div class="form-group mb-2 @if($question->is_student_answered == 'y') @if($question->ans1 == 'False') student-response @else  @endif @endif">
-										<div class="d-flex">
-											<div class="form-check answer-option-block col-sm-8">
-												<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}2" name="answer_option[{{$question->sequence_number}}]" value="False" @if($question->ans1 == 'False') checked @endif>
-												<label class="form-check-label" for="answer_option{{$question->sequence_number}}2"> <span class="answer"><p>{{ __('adminstaticword.False') }}</p></span></label>
-											</div>
-											@if($question->is_student_answered == 'y') 
-											 	@if($question->ans1 == 'False')
-											 		<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.YourAnswerIncorrect') }}</div>
-											 	@endif
-											@endif
-										</div>	
-									</div>
 								</div>
-							</div>
 						</div>
 						@break
 					@case(12)
@@ -373,18 +427,77 @@
 	<div class="question_review mt-2"></div>
 
 	<div class="question-hint mb-3">
-		@if($question->question_hint_txt)
+		@php
+			// Get correct answer(s) from question options
+			$correctAnswers = [];
+			
+			// Special handling for True/False questions (type 7)
+			if($question->question_type_id == 7) {
+				$correctAnswer = $question->option_1 ?? 'T';
+				$correctAnswerFull = ($correctAnswer == 'T' || $correctAnswer == 'True') ? 'True' : 'False';
+				$correctAnswers[] = $correctAnswerFull;
+			}
+			// Special handling for Fill in the Blanks (type 5)
+			elseif($question->question_type_id == 5) {
+				if(!empty($question->option_1)) {
+					$cleanAnswer = App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question->option_1);
+					$cleanAnswer = strip_tags($cleanAnswer, '<b><strong><i><em><u><span><img>');
+					$cleanAnswer = trim($cleanAnswer);
+					$correctAnswers[] = $cleanAnswer;
+				}
+			}
+			else {
+				// For other question types (MCQ, Multiple Choice, etc.)
+				for($i = 1; $i <= $question->maxoption; $i++) {
+					$is_correct = 'is_correct_' . $i;
+					$option_value = 'option_' . $i;
+					
+					if(isset($question->$is_correct) && $question->$is_correct == 'on' && isset($question->$option_value)) {
+						// Strip block-level tags and clean up the answer
+						$cleanAnswer = App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question->$option_value);
+						$cleanAnswer = strip_tags($cleanAnswer, '<b><strong><i><em><u><span><img>');
+						$cleanAnswer = trim($cleanAnswer);
+						$correctAnswers[] = $cleanAnswer;
+					}
+				}
+			}
+			
+			$hasHint = !empty($question->question_hint_txt);
+			$hasAnswer = !empty($correctAnswers);
+		@endphp
+		
+		@if($hasHint || $hasAnswer)
 			<small class="text-muted">
-				<i class="fa fa-lightbulb-o" aria-hidden="true"></i>
-				<strong>Hint:</strong> <b>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_hint_txt ) !!}</p>
+				@if($hasHint)
+					<div class="mb-2">
+						<i class="fa fa-lightbulb-o" aria-hidden="true"></i>
+						<strong>Hint:</strong> {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question->question_hint_txt) !!}
+					</div>
+				@endif
+				
+				@if($hasAnswer)
+					<div class="mb-2">
+						<i class="fa fa-check-circle" aria-hidden="true"></i>
+						<strong>Correct Answer{{ count($correctAnswers) > 1 ? 's' : '' }}:</strong>
+						@if($question->question_type_id == 7 || $question->question_type_id == 5)
+							{{-- For True/False and Fill in the Blanks, show without A, B labels --}}
+							<span style="margin-left: 5px;">{!! $correctAnswers[0] !!}</span>
+						@else
+							{{-- For MCQ and other types, show with A, B, C labels --}}
+							@foreach($correctAnswers as $index => $answer)
+								<span style="margin-left: 5px;">{{ chr(65 + $index) }}. {!! $answer !!}</span>
+							@endforeach
+						@endif
+					</div>
+				@endif
 			</small>
 		@else
 			<small class="text-muted">
-				<strong>No answer available</strong>
+				<i class="fa fa-info-circle" aria-hidden="true"></i>
+				<strong>No hint or answer available</strong>
 			</small>
 		@endif
 	</div>
-
 
 
 

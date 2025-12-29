@@ -148,10 +148,13 @@ class StudentSummaryInvigilatorAdminController extends Controller
               }
               return $action;
             })
-                  ->addColumn('action', function($row) use ($id){
+            ->addColumn('action', function($row) use ($id){
                 $isExamEnded = $row->end_time && now() > $row->end_time;
                 $disabledClass = $isExamEnded ? 'disabled opacity-50' : '';
                 $disabledAttr = $isExamEnded ? 'disabled' : '';
+                
+                // Check if answer sheet is uploaded
+                $isAnswerSheetUploaded = ($row->is_answer_sheet_upload == 'y' && $row->all_question_one_file_upload != NULL);
                     
                 $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -159,38 +162,35 @@ class StudentSummaryInvigilatorAdminController extends Controller
                     </a>
                     <div class="dropdown-menu dropdown-menu-end m-0 pe-4 w-25">';
                 
-                    /*
-                    if ($row->is_active == 'n') {
-                        if ($row->is_answer_sheet_upload == 'n' || !$row->end_at) {
-                            $btn .= '<a href="javascript:void(0);" class="dropdown-item ps-2 text-muted disabled">Mark Now</a>';
-                        } else {
-                            $btn .= '<a class="dropdown-item ps-2" href="' . route('examination.evaluation_marking', $row->assign_exam_student_id) . '">Mark Now</a>';
-                        }
+                    // Answer Sheet Upload - Disabled if already uploaded
+                    if ($isAnswerSheetUploaded) {
+                        $btn .= '<a class="dropdown-item ps-2 disabled text-muted" style="pointer-events: none; opacity: 0.6;">Answer Sheet Upload</a>';
+                    } else {
+                        $btn .= '<a class="dropdown-item ps-2" href="'.route('admin.answer_sheet.answersheet_view', $row->assign_exam_student_id).'">Answer Sheet Upload</a>';
                     }
-                    elseif($row->is_active == 'p')
-                    {
-                        $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Mark Now</a>';
-                    }
-                    elseif($row->result_process_status == 'c')
-                    {
-                        $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">View Result</a>';
-                    }
-                    else
-                    {
-                        $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Check Again</a>';
-                    }
-                    */
                     
-                    $btn .= '<a class="dropdown-item ps-2" href="'.route('admin.answer_sheet.answersheet_view', $row->assign_exam_student_id).'">Answer Sheet Upload</a>';
-                    if ($row->is_answer_sheet_upload == 'y' && $row->all_question_one_file_upload != NULL) {
+                    // View Answer Sheet - Only if uploaded
+                    if ($isAnswerSheetUploaded) {
                       $btn .= '<a class="dropdown-item ps-2" href="'.route('admin.answer_sheet.answersheet_paper', $row->assign_exam_student_id).'" target="_blank">View Answer Sheet</a>';
+                      
+                      // Reset Upload Button - Only show if answer sheet is uploaded
+                      $btn .= '<form method="POST" action="' . route('reset_answer_upload.live', $row->assign_exam_student_id) . '" class="reset-upload-form" style="margin: 0;">
+                                  ' . csrf_field() . '
+                                  <input type="hidden" name="student_name" value="' . htmlspecialchars($row->name) . '">
+                                  <button type="submit" 
+                                      class="dropdown-item ps-2" 
+                                      style="background: none; border: none; cursor: pointer; text-align: left; width: 100%; color: #d9534f;">
+                                      Reset Upload
+                                  </button>
+                              </form>';
                     }
+                    
                     // Send Link Button - Only show if exam has ended and answer sheet not uploaded
-                    $examEndTime = $row->schedule_end_time ?? $row->end_time; // Use schedule end time if available
+                    $examEndTime = $row->schedule_end_time ?? $row->end_time;
                     $currentTime = now();
                     $isExamEnded = $examEndTime && $currentTime->greaterThan($examEndTime);
-                    $isAnswerSheetNotUploaded = $row->is_answer_sheet_upload != 'y' || $row->all_question_one_file_upload == NULL;
-                    // Send Link Button
+                    $isAnswerSheetNotUploaded = !$isAnswerSheetUploaded;
+                    
                     if ($isExamEnded && $isAnswerSheetNotUploaded) {
                         $btn .= '<button type="button" 
                                     class="dropdown-item ps-2 send-exam-link-btn" 
@@ -201,7 +201,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
                                     Send Link
                                 </button>';
                     }
-        
+
                     $btn .= '
                     <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
                       <span class="me-2">Escalate</span>
@@ -935,7 +935,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
   {
       $request->validate([
           'token' => 'required',
-          'file' => 'required|file|mimes:pdf|max:10240' // PDF only, 10MB max
+          'file' => 'required|file|mimes:pdf|max:102400' // PDF only, 100MB max
       ]);
       
       try {
@@ -978,8 +978,45 @@ class StudentSummaryInvigilatorAdminController extends Controller
           if ($request->hasFile('file')) {
               $pdf_file = $request->file('file');
               
-              // Use the same file upload method as answersheet_view
-              $path = ImageHelper::file_upload_with_prefix($pdf_file, 'student_ans_files', uniqid());
+              // Get user first
+              $user = User::where('id', $examLink->user_id)->first();
+              
+              if (!$user) {
+                  return response()->json([
+                      'success' => false,
+                      'message' => 'Student record not found. Please contact the Administrator.'
+                  ], 404);
+              }
+              
+              $clientId = $user->client_id;
+              
+              // ✅ Use ImageHelper::file_upload() which respects S3 configuration
+              try {
+                  $path = ImageHelper::file_upload($pdf_file, 'student_ans_files');
+                  
+                  \Log::info('File uploaded successfully', [
+                      'filename' => $path,
+                      'user_id' => $examLink->user_id,
+                      'examination_id' => $examLink->examination_id
+                  ]);
+              } catch (\Exception $e) {
+                \Log::error('Exam upload error: ' . $e->getMessage(), [
+                    'token' => $request->token,
+                    'user_id' => $examLink->user_id ?? 'unknown',
+                    'trace' => $e->getTraceAsString()
+                ]);
+                
+                // Return actual error in development
+                $message = config('app.debug') 
+                    ? $e->getMessage() 
+                    : 'Upload failed. Please try again or contact the Administrator.';
+                
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                    'error' => config('app.debug') ? $e->getTraceAsString() : null
+                ], 500);
+            }
               
               // Find the assign_exam_student record
               $assignExamStudent = AssignExamStudentModel::where('student_id', $examLink->user_id)
@@ -987,23 +1024,24 @@ class StudentSummaryInvigilatorAdminController extends Controller
                   ->first();
               
               if ($assignExamStudent) {
-                  // Update with same parameters as answersheet_view
+                  // Update existing record
                   $assignExamStudent->update([
                       'all_question_one_file_upload' => $path,
                       'is_upload_one_pdf' => 'y',
                       'is_answer_sheet_upload' => 'y',
+                      'client_id' => $clientId,
                       'updated_by' => $examLink->user_id,
                       'updated_at' => now()
                   ]);
               } else {
-                  // If no assignment record exists, create one
+                  // Create new record
                   $assignExamStudent = AssignExamStudentModel::create([
                       'student_id' => $examLink->user_id,
                       'examination_id' => $examLink->examination_id,
                       'all_question_one_file_upload' => $path,
                       'is_upload_one_pdf' => 'y',
                       'is_answer_sheet_upload' => 'y',
-                      'client_id' => $examLink->client_id ?? null,
+                      'client_id' => $clientId,
                       'created_by' => $examLink->user_id,
                       'updated_by' => $examLink->user_id,
                   ]);
@@ -1027,9 +1065,54 @@ class StudentSummaryInvigilatorAdminController extends Controller
           ], 400);
           
       } catch (\Exception $e) {
+          \Log::error('Exam upload error: ' . $e->getMessage(), [
+              'token' => $request->token,
+              'user_id' => $examLink->user_id ?? 'unknown',
+              'file' => $request->file('file') ? $request->file('file')->getClientOriginalName() : 'no file',
+              'trace' => $e->getTraceAsString()
+          ]);
+          
           return response()->json([
               'success' => false,
-              'message' => 'Upload failed: ' . $e->getMessage()
+              'message' => 'Upload failed. Please try again or contact the Administrator.'
+          ], 500);
+      }
+  }
+
+  public function resetAnswerUpload(Request $request, $assign_exam_student_id)
+  {
+      try {
+          $assignExamStudent = AssignExamStudentModel::find($assign_exam_student_id);
+          
+          if (!$assignExamStudent) {
+              return response()->json(['success' => false, 'message' => 'Student not found']);
+          }
+          
+          // Delete the uploaded file if exists
+          if ($assignExamStudent->all_question_one_file_upload) {
+              $filePath = public_path('lms_media/student_ans_files/') . $assignExamStudent->all_question_one_file_upload;
+              if (file_exists($filePath)) {
+                  unlink($filePath);
+              }
+          }
+          
+          // Only reset the file field, nothing else
+          $assignExamStudent->all_question_one_file_upload = null;
+          $assignExamStudent->is_answer_sheet_upload = 'n';
+          $assignExamStudent->is_upload_one_pdf = 'n';
+          $assignExamStudent->updated_by = Auth::id();
+          $assignExamStudent->updated_at = now();
+          $assignExamStudent->save();
+          
+          return response()->json([
+              'success' => true, 
+              'message' => 'Answer sheet has been reset successfully. Student can now re-upload.'
+          ]);
+          
+      } catch (\Exception $e) {
+          return response()->json([
+              'success' => false, 
+              'message' => 'Failed to reset: ' . $e->getMessage()
           ], 500);
       }
   }
