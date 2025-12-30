@@ -445,13 +445,13 @@ class ReviewExamScheduleController extends Controller
 
 
 
-
+      $this->data['schedule_id'] = $this->data['exam_schedule']->examination_schedule_id;
     
       $this->data['final_result']=$final_result;
 
       $this->data['final_hresult']=$schedule_details_hierarchy;
 
-      $this->data['schedule_id'] = $sid;
+      $this->data['review_schedule_id'] = $sid;
 
 
       return view(view_admin.'.review_exam_schedule.details',$this->data);
