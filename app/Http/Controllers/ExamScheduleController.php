@@ -206,7 +206,8 @@ class ExamScheduleController extends Controller
                             //             </form>';
                             //     $btn .= '<div class="dropdown-divider"></div>';
                             // }
-                            $btn.= '<a href="'.route('review_exam_schedule', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Review Exam Schedule">Review Exam Schedule</a>';
+                            $disabled = ($row->is_enrollment_finalise === 'n') ? 'disabled' : '';
+                            $btn.= '<a href="'.route('review_exam_schedule', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item '.$disabled.'" data-title="Review Exam Schedule">Review Exam Schedule</a>';
                             //   $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item form-finalise" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
                             
                             
@@ -485,12 +486,12 @@ class ExamScheduleController extends Controller
    * @return json response
    */
 
-   public function details(Request $request, $sid)
-  {
+    public function details(Request $request, $sid)
+    {
 
       if ($request->isMethod('post')) {
           // Handle POST request logic here
-      } else {
+        } else {
           $this->data['title'] = __('adminstaticword.Schedule') . ' ' . __('adminstaticword.Detail');
           $this->data['exam_schedule'] = ExamScheduleModel::join('adm_mst_examination_name as exam_name', 'exam_name.examination_name_id', 'adm_tran_examination_schedule.examination_name_id')
               ->join('adm_trn_term as term', function ($join) {
@@ -538,7 +539,7 @@ class ExamScheduleController extends Controller
       return view(view_admin.'.exam_schedule.details',$this->data);
      }
    
- }
+    }
 
    public function delete(Request $request, $examination_schedule_id)
     {

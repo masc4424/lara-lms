@@ -7,7 +7,7 @@
   <a href="javascript:void(0);" class="text-black">Pre-Examination</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Exam Schedule</a>
+  <a href="{{ route('exam_schedule') }}" class="">Exam Schedule</a>
 </li>
 @endsection
 @section('title', 'Review Exam Schedule')
@@ -45,7 +45,12 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Review {{__('adminstaticword.Exam')}} {{__('adminstaticword.Schedule')}}</h5>
+      <h5 class="card-header">
+        <a href="{{route('exam_schedule') }}">
+          <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
+        </a>
+        Review {{__('adminstaticword.Exam')}} {{__('adminstaticword.Schedule')}}
+      </h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         {{-- @if(permissionCheck(['exam_schedule_create','All Permission'])) --}}
         <a href="{{route('review_exam_schedule.create', $examination_schedule_id)}}" class="btn btn-primary waves-effect waves-light" 

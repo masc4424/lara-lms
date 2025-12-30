@@ -176,7 +176,7 @@ window.onload = (function () {
       /*program_id: {
         required: true,
       },*/
-      schedule_pdf: {
+      schedule_review_pdf: {
         required: true,
         extension: "pdf|doc|docx|xls|xlsx|jpg|jpeg|png|gif",
         filesize: 10
@@ -204,13 +204,13 @@ window.onload = (function () {
       term_id: {
         required: "Select a term",
       },
-      program_id: {
-        required: "Select a program",
-      },
+      // program_id: {
+      //   required: "Select a program",
+      // },
       publish_date :{
         required: "Please Select a publish Date"
       },
-      schedule_pdf: {
+      schedule_review_pdf: {
         required: "Please select a file",
         extension: "Please upload a valid file format",
         filesize: "File size must be less than 10 MB"
@@ -389,7 +389,7 @@ $(document).on("click", ".delete-semester", function () {
 $(document).on("click", ".delete-course", function () {
   event.preventDefault();
   var row = $(this).closest(".accordion-item");
-  var schedule_id = $(this).data("schedule-id");
+  var review_schedule_id = $(this).data("schedule-id");
   var course_id = $(this).data("course-id");
   var duplicate_count = $(this).data("duplicate-count");
   var csrfToken = getCsrfToken(); // Get CSRF token dynamically

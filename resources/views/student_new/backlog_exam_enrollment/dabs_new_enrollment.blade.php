@@ -74,7 +74,7 @@
             <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo1" aria-expanded="true" aria-controls="accordionTwo1">
               <div>
                 <div>
-                  <h5 id="accordionHeaderText">Backlog Subjects ({{$backlog_count}})</h5>
+                  <h5 id="accordionHeaderText">Backlog Courses ({{$backlog_count}})</h5>
                 </div>
               </div>
             </button>
