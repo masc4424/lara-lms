@@ -419,7 +419,7 @@ class ReviewExamScheduleController extends Controller
               ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id', 'adm_tran_examination_schedule_review.degree_type_id')
               ->where('adm_tran_examination_schedule_review.client_id', Auth::User()->client_id)
               ->where('adm_tran_examination_schedule_review.examination_schedule_review_id', $sid)
-              ->select('adm_tran_examination_schedule_review.*', 'exam_name.name as examination_name', 'term.term_name', 'dt.name as degree')
+              ->select('adm_tran_examination_schedule_review.*', 'exam_name.name as examination_name', 'term.term_name', 'dt.name as degree','term.term_id as term_id')
               ->first();
 
               if (empty($this->data['exam_schedule'])) {

@@ -164,7 +164,7 @@
             {{-- Application End Date --}}
             <div class="col-md-4">
               <label for="application_end_date" class="form-label">
-                Student Application End Date <span class="text-danger">*</span>
+                Student Review Application End Date <span class="text-danger">*</span>
               </label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker has-end-datepicker"
@@ -189,7 +189,7 @@
             {{-- End Date --}}
             <div class="col-md-4">
               <label for="end_date" class="form-label">
-                Schedule Ends On <span class="text-danger">*</span>
+                Review Schedule Ends On <span class="text-danger">*</span>
               </label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker"
@@ -271,14 +271,14 @@
               </div>
             </div>
             <div class="col-md-12">
-              <label class="form-label" for="detail">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Detail') }}</label>
+              <label class="form-label" for="detail">Review {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Detail') }}</label>
               <div class="form-group mb-3">
                 <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="schedule_review_dec"></textarea>
               </div>
             </div>
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
-                <label for="schedule_review_pdf" class="form-label">Upload {{ __('adminstaticword.Schedule') }} File <span class="text-danger">*</span></label>
+                <label for="schedule_review_pdf" class="form-label">Upload Review {{ __('adminstaticword.Schedule') }} File <span class="text-danger">*</span></label>
                 <div class="input-group">
                   <input type="file" class="form-control" id="schedule_review_pdf" name="schedule_review_pdf" accept="application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, .png, .jpg, .jpeg" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
                 </div>
