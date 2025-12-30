@@ -247,6 +247,19 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/admit_card_print/{id}', 'ExamEnrollmentController@admit_card_print')->name('student.exam-enrollment.admit_card_print');
   });
 
+  Route::prefix('backlog-exam-enrollment')->group(function () {
+    Route::any('/', 'BacklogExamEnrollmentController@index')->name('student.backlog-exam-enrollment.index');
+    Route::any('/dabs_create/{examination_schedule_id}/{program_id}/{university_program_id}', 'BacklogExamEnrollmentController@dabs_create')->name('student.backlog-exam-enrollment.dabs_create');
+    Route::any('/dabs_new/{examination_schedule_id}', 'BacklogExamEnrollmentController@dabs_new_enrollment')->name('student.backlog-exam-enrollment.dabs_new_enrollment');
+    Route::any('/details', 'BacklogExamEnrollmentController@student_details')->name('student.backlog-exam-enrollment.student_details');
+    Route::post('/dabs_submit',  'BacklogExamEnrollmentController@dabs_submitSelectedCourses')->name('student.backlog-exam-enrollment.dabs_submit');
+    Route::any('/dabs-review/{examination_schedule_id}', 'BacklogExamEnrollmentController@dabs_reviewSelectedCourses')->name('student.backlog-exam-enrollment.dabs_review');
+    Route::any('/pay-now/{examination_schedule_id}/{program_id}', 'BacklogExamEnrollmentController@pay_now')->name('student.backlog-exam-enrollment.pay_now');
+    Route::any('/rejection-reason/{examination_schedule_id}', 'BacklogExamEnrollmentController@rejection_reason')->name('student.backlog-exam-enrollment.rejection_reason');
+    Route::post('/final-submit',  'BacklogExamEnrollmentController@finalSubmitApplication')->name('student.backlog-exam-enrollment.final_submit');
+    Route::any('/delete/{id}','BacklogExamEnrollmentController@delete')->name('student.backlog-exam-enrollment.delete');
+  });
+
     /*==== Review Exam Enrollment ===*/
     Route::prefix('review-exam-enrollment')->group(function () {
       Route::any('/', 'ExamReviewEnrollmentController@index')->name('student.review-exam-enrollment.index');

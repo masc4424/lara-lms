@@ -192,7 +192,7 @@ class ExamEnrollmentController extends Controller
                                         </a>';
                             }
                             if($student_view_schedule_info) {
-                            $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Info">
+                            $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
                                         <i class="ti ti-info-circle"></i>
                                     </a>';  
                             }
@@ -275,7 +275,7 @@ class ExamEnrollmentController extends Controller
                                      </a>';
                         }
                         if($student_view_schedule_info) {
-                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Info">
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
                                     <i class="ti ti-info-circle"></i>
                                  </a>';  
                         }
@@ -667,7 +667,7 @@ class ExamEnrollmentController extends Controller
                     {
                         return response()->json([
                             'success' => trans('flash.Deleted', ['module' => 'Course from Exam Enrollment']),
-                            'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Course '])
+                            'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Enrolled Course '])
                         ]);
                     }
                     else

@@ -1,0 +1,143 @@
+@extends(view_student.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Exam Enrollment</a>
+</li>
+@endsection
+@section('title',  'New Exam Enrollment')
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+@endsection
+@section('body')
+<div class="row">
+  <div class="col-12">
+      <div class="d-flex gap-1 justify-content-start mb-3">
+            <a href="{{ session('back_url', route('student.backlog-exam-enrollment.index')) }}">
+              <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
+            </a>
+        <h4 class="card-header">New Exam Enrollment</h4>
+      </div>
+  </div>
+</div>
+<div class="row g-2 mb-2">
+  <div class="card">
+    <div class="card-body">
+      @php
+        $firstCourse = $backlogcourses->first();
+      @endphp
+
+      @if($firstCourse)
+        <div class="row">
+          <div class="col-md-3">
+            <span class="text-secondary">Exam Type</span>
+            <span>{{$firstCourse->exam_type}}</span>
+          </div>
+          <div class="col-md-3">
+            <span class="text-secondary">Term</span>
+            <span>{{$firstCourse->term}}</span>
+          </div>
+          <div class="col-md-3">
+            <span class="text-secondary">Start Date</span>
+            <span>{{ \Carbon\Carbon::parse($firstCourse->start_date)->format('d-m-Y') }}
+            </span>
+          </div>
+          <div class="col-md-3">
+            <span class="text-secondary">End Date</span>
+            <span>{{ \Carbon\Carbon::parse($firstCourse->end_date)->format('d-m-Y') }}
+            </span>
+          </div>
+        </div>
+      @endif
+
+    </div>
+  </div>
+</div>
+<form method="POST" action="{{ route('student.backlog-exam-enrollment.dabs_submit') }}">
+  @csrf
+  <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}">
+  <input type="hidden" name="program_id" value="{{ $current_program_id }}">
+  <input type="hidden" name="university_program_id" value="{{ $backlogcourses->first()->university_program_id ?? '' }}">
+  @if ($backlog_count > 0)
+  <div class="row g-2 mb-2">
+    <div class="col">
+      <div class="accordion" id="accordionExample">
+        <div class="card accordion-item">
+          <h6 class="accordion-header" id="headingTwo">
+            <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo1" aria-expanded="true" aria-controls="accordionTwo1">
+              <div>
+                <div>
+                  <h5 id="accordionHeaderText">Backlog Subjects ({{$backlog_count}})</h5>
+                </div>
+              </div>
+            </button>
+          </h6>
+          <div id="accordionTwo1" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+              <div class="accordion-body">
+                  <div class="row justify-content-center1">
+                    @foreach($backlogcourses as $backlogcourse)
+                      <div class="col-md-12 mb-2">
+                        <div class="card">
+                          <div class="card-body">
+                            <div class="row">
+                              <div class="col-md-4">
+                                <small class="text-secondary">Course Name</small>
+                                <div>
+                                  <h6>{{ $backlogcourse->course_name }}</h6>
+                                </div>
+                              </div>
+                              <div class="col-md-4">
+                                <small class="text-secondary">Course Code</small>
+                                <div>
+                                  <h6>{{ $backlogcourse->course_code }}</h6>
+                                </div>
+                              </div>
+                              <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-primary select-btn {{ $backlogcourse->is_approved == 'y' ? 'disabled' : '' }}" data-id="{{ $backlogcourse->mst_courses_id }}">
+                                  Select
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    @endforeach
+                  </div>
+              </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="selected-courses-container"></div>
+  <div class="d-flex float-end mt-2">
+    <button type="reset" class="btn btn-label-primary me-2">Clear All</button>
+    <button type="submit" class="btn btn-primary">Next</button>
+  </div>
+  @else
+    <div class="text-center py-4">
+      <i class="ti ti-book-off text-muted" style="font-size: 3rem;"></i>
+      <h5 class="text-muted mt-2">No backlog courses</h5>
+    </div>
+  @endif
+
+  
+</form>
+@endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+@endsection
+@section('scripts')
+<script src='{{asset(theme."assets/page/student/backlog_exam_enrollment.js?v=".RELEASE_VERSION)}}'></script>
+@endsection
