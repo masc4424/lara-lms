@@ -110,8 +110,8 @@
               <input type="text" name="name" id="name" value="" placeholder="Schedule Name" class="form-control" maxlength="30">
             </div>
             <div class="col-md-4 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
-                <option value="">All Statuses</option>
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Status">
+                <option value="">All Status</option>
                 <option value="y">Active</option>
                 <option value="n">Inactive</option>
                 {{-- <option value="finalised">Exam Enrollment Finalised</option> --}}

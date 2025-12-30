@@ -485,7 +485,7 @@ $(document).on('click', '.form-open', function() {
               var scheduleId = $('.form-open').data('schedule-id');
               
               // Add hidden inputs
-              $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="schedule_id" value="' + scheduleId + '">');
+              $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="review_schedule_id" value="' + scheduleId + '">');
               $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="term_id" value="' + termId + '">');
               
               // Initialize select2 and other plugins
