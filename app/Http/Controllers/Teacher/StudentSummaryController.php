@@ -83,6 +83,7 @@ class StudentSummaryController extends Controller
                     -- Join user/student
                     JOIN users AS u 
                         ON u.id = aes.student_id
+                        AND u.user_type = 's'
                     
                     -- Program information  
                     LEFT JOIN adm_tran_program_student AS ps 
@@ -408,11 +409,19 @@ class StudentSummaryController extends Controller
               $join->on('u2.id', '=', 'aes1.student_id')
                   ->where('u2.user_type', 's');
           })
-          ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
-              $join->on('elps.examination_id', '=', 'aes.examination_id')
-                  ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
-                  ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
-                  ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+          // ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+          //     $join->on('elps.examination_id', '=', 'aes.examination_id')
+          //         ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+          //         ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+          //         ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+          // })
+          ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) {
+                $join->on(function($on) {
+                $on->whereRaw('elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id')
+                ->orWhereRaw('elps.course_structure_content_session_id = aes.course_structure_content_session_id')
+                ->orWhereRaw('elps.examination_id = e.examination_id');
+              });								
+            
           })
           ->where('aet.teacher_id', Auth::user()->id)
           ->where('e.client_id', Auth::user()->client_id)
@@ -446,6 +455,30 @@ class StudentSummaryController extends Controller
       //                       ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
       //                       ->first();
       if ($exam_type == 'a') {
+
+        $total_student = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+            ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+            ->join('users as u', 'u.id', '=', 'aes.student_id')
+            ->join('adm_tran_course_student as cs', function ($join) {
+                $join->on('cs.user_id', '=', 'aes.student_id')
+                    ->where('cs.client_id', Auth::user()->client_id)
+                    ->where('cs.is_active', 'y');
+            })
+            ->join('adm_trn_course_user as cu', function ($join) {
+                $join->on('cu.section_id', '=', 'cs.section_id')
+                    ->on('cu.course_id', '=', 'cs.course_id')
+                    ->where('cu.user_id', Auth::user()->id)
+                    ->where('cu.client_id', Auth::user()->client_id)
+                    ->where('cu.is_active', 'y');
+            })
+            ->where('tc_al.examination_id', $id)
+            ->where('tc_al.client_id', Auth::user()->client_id)
+            ->where('u.user_type', 's')
+            ->distinct('tc_al.assign_exam_student_id')
+            ->count('tc_al.assign_exam_student_id');
+
+        $this->data['exam_details']->total_student = $total_student;
+
           $this->data['result_details'] = (object)[
               'total_student_result_publish' => DB::table('adm_tran_assign_exam_teacher_student as aets')
                   ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
