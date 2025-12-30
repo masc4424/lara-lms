@@ -66,7 +66,8 @@ class MasterSetupTableCheck extends Model
         'adm_tran_lesson_plan_blooms_taxonomy', 'adm_tran_exam_schedule_venue', 'adm_mst_custom_link', 'adm_mst_upcomming_course', 'adm_trn_notification_attachments', 
         'adm_tran_marking_scheme_co', 'adm_mst_certificate_header', 'adm_tran_exam_slot', 'adm_tran_teacher', 'adm_tran_foil_registration_question_papper', 'adm_tran_examination_result', 
         'adm_tran_paragraph_contain', 'adm_mst_question_difficulty', 'adm_tran_examination_schedule_university_program', 'adm_tran_exam_schedule_migration_student', 'adm_tran_marksheet_header', 
-        'adm_mst_university_program_course', 'adm_tran_scorm_items', 'adm_tran_examination_schedule_application', 'view_student_subjects_view', 'adm_mst_course_type'
+        'adm_mst_university_program_course', 'adm_tran_scorm_items', 'adm_tran_examination_schedule_application', 'view_student_subjects_view', 'adm_mst_course_type', 'adm_tran_routine_tamplate_details', 
+        'adm_tran_routine_tamplate_header', 'adm_tran_routine_mapping'
     ];
 
     public static function checkForeignKeysWithDescribe($possibleForeignKeys, $primaryKeyValue, $currentTable)
