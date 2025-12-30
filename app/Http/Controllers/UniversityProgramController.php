@@ -230,6 +230,13 @@ class UniversityProgramController extends Controller
         {
           $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
         }
+        $programs = $programs->select([
+            'adm_mst_university_program.university_program_id',
+            'c.name',
+            'adm_mst_university_program.is_active',
+            'a.name as award_name',
+            'amp.name as duration'
+        ]);
         if(permissionCheck(['courseList_view','All Permission'])){
           $courseList_view = true;
         } else{
@@ -245,8 +252,8 @@ class UniversityProgramController extends Controller
                 $name = '<a href="'.route('department.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
                 return $name;
               })
-              ->addColumn('duration', function ($row) { // Added line
-                return $row->duration . ' ( ' . intval($row->total_credits) . ' credits)'; // Added line
+              ->addColumn('duration', function ($row) {
+                return $row->duration;
               })
               ->addColumn('action', function($row) use($courseList_view){  
                 // if(permissionCheck(['program_update','All Permission'])){

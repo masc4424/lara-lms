@@ -1276,6 +1276,8 @@ class CourseController extends Controller
           foreach($request->course_student_id as $user_id)
           {
             $term_id = ProgramStudentModel::where(['user_id' => $user_id, 'client_id' => Auth::user()->client_id])->select('term_id')->first();
+            $up_id = ProgramStudentModel::where(['user_id' => $user_id, 'client_id' => Auth::user()->client_id])->value('university_program_id');
+            // dd($up_id);
             $input = array(
               'course_id' => $id,
               'section_id' => $sid,
@@ -1285,6 +1287,7 @@ class CourseController extends Controller
               'client_id' => Auth::User()->client_id,
               'created_by' => Auth::User()->id
             );
+            // dd($input);
 
             //dd($input);
             $data = CourseStudentModel::create($input);

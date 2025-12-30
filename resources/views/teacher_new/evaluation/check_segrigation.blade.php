@@ -297,7 +297,7 @@
           </table>
         </div>
 
-        @if($top_sheet_details->scrutinizer_recept_date && !$top_sheet_details->scrutinizer_submition_date && Auth::user()->id == $top_sheet_details->scrutinizer)
+        @if($top_sheet_details->scrutinizer_recept_date && !$top_sheet_details->scrutinizer_submition_date && !$top_sheet_details->scrutinizer_reback_date && Auth::user()->id == $top_sheet_details->scrutinizer)
         <div class="p-3 float-end">
           <button type="button" 
                   class="btn btn-primary save-scrutinizer-marks waves-effect waves-light"
@@ -511,7 +511,7 @@
           </table>
         </div>
 
-        @if($top_sheet_details->head_examiner_recept_date && !$top_sheet_details->head_examiner_submition_date && Auth::user()->id == $top_sheet_details->head_examiner)
+        @if($top_sheet_details->head_examiner_recept_date && !$top_sheet_details->head_examiner_submition_date && !$top_sheet_details->head_examiner_reback_date && Auth::user()->id == $top_sheet_details->head_examiner)
         <div class="p-3 float-end">
           <button type="button" 
                   class="btn btn-primary save-head-examiner-marks waves-effect waves-light"

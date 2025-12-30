@@ -21,6 +21,7 @@ use Carbon\Carbon;
 
 use App\common\Utils;
 use App\Models\ActivityLog;
+use App\Models\MasterSetupTableCheck;
 
 
 class TimeTableTemplateController extends Controller
@@ -651,29 +652,78 @@ class TimeTableTemplateController extends Controller
         }
     }
 
-	public function delete(Request $request, $id)
+    public function delete(Request $request, $id)
     {
-        // if(!permissionCheck(['terms_delete','All Permission'])) {
-        //   return response()->json(['error' => trans('flash.NoPermission')]);
-        // }
-        if($request->ajax()) {
-        DB::beginTransaction();
-			try {
+        if ($request->ajax()) {
+
+            DB::beginTransaction();
+            try {
+
                 $data = RoutineTemplateHeaderModel::findOrFail($id);
-                $det_data = RoutineTemplateDetailsModel::where('routine_tamplate_header_id', $id);
                 $old_data = $data;
+
+                /**
+                 * 🔹 Foreign key check before delete
+                 */
+                $tableName = 'adm_tran_routine_template_header'; // adjust if table name differs
+                $primaryKeyValue = $id;
+
+                $possibleForeignKeys = [
+                    'routine_tamplate_header_id',
+                    'routine_template_header_id'
+                ];
+
+                $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe(
+                    $possibleForeignKeys,
+                    $primaryKeyValue,
+                    $tableName
+                );
+
+                if (!empty($foreignKeyReferences)) {
+                    DB::rollback();
+
+                    return \Response::json([
+                        'status' => 'false',
+                        'error'  => 'This TimeTable Template cannot be deleted because it is already being used elsewhere in the system. Please remove or update its usage first.',
+                        'foreign_key_references' => $foreignKeyReferences
+                    ]);
+                }
+
+                /**
+                 * 🔹 Delete child + parent
+                 */
+                $det_data = RoutineTemplateDetailsModel::where(
+                    'routine_tamplate_header_id',
+                    $id
+                );
+
+                $det_data->delete();
                 $data->delete();
-                $det_data -> delete();
-                ActivityLog::create_activity_log('delete', 'TimeTable Template', $id);
-				DB::commit();
-				return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'TimeTable Template']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
-			}   
-			catch(Exception $e) {   
-                DB::rollback(); 
+
+                ActivityLog::create_activity_log(
+                    'delete',
+                    'TimeTable Template',
+                    $id
+                );
+
+                DB::commit();
+
+                return \Response::json([
+                    'status' => 'true',
+                    'success' => trans('flash.Deleted', ['module' => 'TimeTable Template']),
+                    'success_details' => trans(
+                        'flash.DeletedSuccessfully',
+                        ['title' => $old_data->name]
+                    )
+                ]);
+            }
+            catch (Exception $e) {
+                DB::rollback();
                 return back();
-			}
+            }
         }
     }
+
         
 	public function slotCreate(Request $request)
 	{
