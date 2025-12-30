@@ -205,7 +205,13 @@ window.onload = (function () {
         required: "Select a term",
       },
       program_id: {
+        required: "Select a term category",
+      },
+      university_program_id: {
         required: "Select a program",
+      },
+      course_id: {
+        required: "Select a course",
       },
       publish_date :{
         required: "Please Select a publish Date"
