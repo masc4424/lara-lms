@@ -60,7 +60,7 @@ class ReviewExamScheduleController extends Controller
 
         if($request->input('term_id'))
         {
-          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.term_id',$request->input('term_id'));
+          $exam_schedules = $exam_schedules->where('es.term_id',$request->input('term_id'));
         }
         if($request->input('university_program_id'))
         {
@@ -70,10 +70,10 @@ class ReviewExamScheduleController extends Controller
         {
           $exam_schedules = $exam_schedules->where('espos.program_id',$request->input('program_id'));
         }
-        // if($request->input('name'))
-        // {
-        //   $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
-        // }
+        if($request->input('name'))
+        {
+          $exam_schedules = $exam_schedules->where('es.schedule_title','like','%'.$request->input('name').'%');
+        }
         if ($request->input('status')) {
           $status = $request->input('status');
       
@@ -445,13 +445,13 @@ class ReviewExamScheduleController extends Controller
 
 
 
-
+      $this->data['schedule_id'] = $this->data['exam_schedule']->examination_schedule_id;
     
       $this->data['final_result']=$final_result;
 
       $this->data['final_hresult']=$schedule_details_hierarchy;
 
-      $this->data['schedule_id'] = $sid;
+      $this->data['review_schedule_id'] = $sid;
 
 
       return view(view_admin.'.review_exam_schedule.details',$this->data);

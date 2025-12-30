@@ -382,8 +382,8 @@ class ExamEnrollmentController extends Controller
         ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
         ->join('adm_tran_program_student as ps', function($join) {
-                $join->on('ps.user_id','=','adm_tran_course_student.user_id');
-            })
+            $join->on('ps.user_id','=','adm_tran_course_student.user_id');
+        })
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
         //->leftJoin('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
         ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
@@ -411,7 +411,7 @@ class ExamEnrollmentController extends Controller
         //           ->orWhereNull('acsg.is_cencle_result');
         // })       
         //->where('acsg.student_id', $student_id) 
-        ->whereNull('esac.examination_schedule_applicnt_course_id')
+        //->whereNull('esac.examination_schedule_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
             'mc.course_name as course_name',
