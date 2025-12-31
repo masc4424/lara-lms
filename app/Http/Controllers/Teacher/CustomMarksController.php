@@ -152,6 +152,10 @@ class CustomMarksController extends Controller
             $section_id = $sid; 
             $university_program_id = $up_id; 
            
+            $sectionCreateMethod = DB::table('adm_client_settings_value')
+                ->where('client_id', Auth::user()->client_id)
+                ->value('section_create_method');
+
 
             $courses = MarkingScheme::join('adm_gc_marking_scheme_mst_course as msc', function ($join) {
                 $join->on('msc.gc_marking_scheme_header_id', '=', 'adm_tran_gc_marking_scheme.gc_marking_scheme_header_id');
@@ -203,7 +207,10 @@ class CustomMarksController extends Controller
             ->where('u.status', 1)
             ->where('adm_tran_gc_marking_scheme.is_active', 'y')
             ->where('cs.section_id', $sid)
-            ->where('cs.university_program_id', $up_id)
+            ->when($sectionCreateMethod === 'by_program_with_section', function ($q) use ($up_id) {
+                    $q->where('cs.university_program_id', $up_id);
+                })
+
             ->groupBy('adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
             ->select(
                 'adm_tran_gc_marking_scheme.*',
@@ -412,6 +419,10 @@ class CustomMarksController extends Controller
 
 public function assessment_student(Request $request, $cid = null, $mshid = null, $msid = null, $sid = null, $up_id = null)
 {
+    $sectionCreateMethod = DB::table('adm_client_settings_value')
+        ->where('client_id', Auth::user()->client_id)
+        ->value('section_create_method');
+
     if (!$sid || !$up_id) {
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         
@@ -573,9 +584,13 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
         ->where('cs.client_id', Auth::User()->client_id)
         ->where('cs.course_id', $cid)
         ->where('cs.section_id', $sid) 
-        ->when($up_id, function ($query) use ($up_id) { 
-            return $query->where('cs.university_program_id', $up_id);
-        })
+        ->when(
+            $sectionCreateMethod === 'by_program_with_section' && $up_id,
+            function ($query) use ($up_id) {
+                $query->where('cs.university_program_id', $up_id);
+            }
+        )
+
         ->where('u.status', 1)
         ->groupBy('cs.user_id')
         ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id', 'icsv.get_score'])
