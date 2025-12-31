@@ -297,7 +297,8 @@
                                       class="btn btn-label-danger waves-effect btn-sm me-2 delete-course" 
                                       data-schedule-id="{{ $schedule_id }}" 
                                       data-course-id="{{ $course['course_id'] }}"
-                                      data-duplicate-count="{{ $course['course_duplicate_count'] }}">
+                                      data-duplicate-count="{{ $course['course_duplicate_count'] }}"
+                                      data-delete-url="{{ route('review-exam-schedule.course.delete', ['review_schedule_id' => $review_schedule_id, 'course_id' => $course['course_id']]) }}">
                                       <i class="ti ti-trash"></i>
                                     </button>
                                   </h2>
