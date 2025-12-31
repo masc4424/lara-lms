@@ -511,7 +511,8 @@ function attachShowMoreEvents() {
         // Position popover
         $('body').append(popover);
         
-        let top = cellOffset.top + $cell.outerHeight() + 2;
+        // Position below the cell (from the top of the cell)
+        let top = cellOffset.top;
         let left = cellOffset.left;
         
         // Adjust if popover goes off screen
@@ -521,11 +522,14 @@ function attachShowMoreEvents() {
         const windowHeight = $(window).height();
         const scrollTop = $(window).scrollTop();
         
-        if (left + popoverWidth > windowWidth) {
+        // Adjust horizontal position if goes off right side of screen
+        if (left + popoverWidth > windowWidth - 15) {
             left = windowWidth - popoverWidth - 15;
         }
         
-        if (top + popoverHeight > scrollTop + windowHeight) {
+        // Check if there's enough space below the cell
+        if (top + popoverHeight > scrollTop + windowHeight - 20) {
+            // Not enough space below, position above the cell
             top = cellOffset.top - popoverHeight - 2;
         }
         
