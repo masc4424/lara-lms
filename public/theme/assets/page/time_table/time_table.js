@@ -97,20 +97,32 @@ function generateWeeks() {
  
 function setCurrentWeek() { 
     const today = moment(); 
+    const termStart = moment(termStartDate);
+    const termEnd = moment(termEndDate);
      
-    currentWeekIndex = allWeeks.findIndex(week => { 
-        return today.isBetween(week.start, week.end, null, '[]'); 
-    }); 
-     
-    if (currentWeekIndex === -1) { 
-        currentWeekIndex = 0; 
-    } 
+    // Check if today is within the term dates
+    if (today.isBetween(termStart, termEnd, null, '[]')) {
+        // Find the week that contains today
+        currentWeekIndex = allWeeks.findIndex(week => { 
+            return today.isBetween(week.start, week.end, null, '[]'); 
+        }); 
+        
+        if (currentWeekIndex === -1) {
+            currentWeekIndex = 0; 
+        }
+    } else if (today.isBefore(termStart)) {
+        // If today is before term starts, show first week
+        currentWeekIndex = 0;
+    } else {
+        // If today is after term ends, show last week
+        currentWeekIndex = allWeeks.length - 1;
+    }
      
     if (allWeeks.length > 0) { 
         currentWeekStart = allWeeks[currentWeekIndex].start; 
         currentWeekEnd = allWeeks[currentWeekIndex].end; 
     } 
-} 
+}
  
 function setWeekFromDate(dateStr) { 
     const targetDate = moment(dateStr); 
