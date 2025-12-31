@@ -2374,7 +2374,8 @@ Route::prefix('question')->group(function (){
                     //Route::any('/finalise/{examination_schedule_id}', 'ReviewExamScheduleController@finaliseStudent')->name('review_exam_schedule.finalise');
                     Route::post('/change-status','ReviewExamScheduleController@change_status')->name('review_exam_schedule.change_status');
                     Route::post('/delete-semester','ReviewExamScheduleController@deleteSemesterFromSchedule')->name('review_exam_schedule.delete_semester');
-                    Route::delete('/{review_schedule_id}/course/{course_id}', 'ReviewExamScheduleController@deleteCourseFromSchedule');
+                    // Route::delete('/{review_schedule_id}/course/{course_id}', 'ReviewExamScheduleController@deleteCourseFromSchedule');
+                    Route::any('/review-exam-schedule/{review_schedule_id}/course/{course_id}', 'ReviewExamScheduleController@deleteCourseFromSchedule')->name('review-exam-schedule.course.delete');
                     Route::any('/create_schedule', 'ReviewExamScheduleController@createScheduleCourse')->name('review_exam_schedule.create_schedule_course');
                     Route::any('/schedule/course', 'ReviewExamScheduleController@storeScheduleCourse')->name('review_exam_schedule.store_schedule_course');
                     //Route::post('/process-automation', 'ReviewExamScheduleController@processAutomation')->name('exam_schedule.process_automation');

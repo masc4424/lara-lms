@@ -452,6 +452,7 @@ class ReviewExamScheduleController extends Controller
       $this->data['final_hresult']=$schedule_details_hierarchy;
 
       $this->data['review_schedule_id'] = $sid;
+      // dd($this->data['review_schedule_id']);
 
 
       return view(view_admin.'.review_exam_schedule.details',$this->data);
@@ -771,43 +772,75 @@ class ReviewExamScheduleController extends Controller
     }
   }
 
-  public function deleteCourseFromSchedule(Request $request)
+  public function deleteCourseFromSchedule(Request $request, $review_schedule_id, $course_id)
   {
-      // $request->validate([
-      //     'schedule_id' => 'required',
-      //     'course_id' => 'required',
+      // dd([
+      //   'review_schedule_id' => $review_schedule_id,
+      //   'course_id' => $course_id,
+      //   'request_method' => $request->method(),
+      //   'all_request_data' => $request->all()
       // ]);
-  
-      try {
-          $scheduleId = $request->review_schedule_id;
-          $courseId = $request->course_id;
-  
-          DB::beginTransaction();
-  
-          $deleted = ExamScheduleDetailsReviewModel::where('examination_schedule_review_id', $scheduleId)
-                       ->where('mst_courses_id', $courseId)
-                       ->delete();
-  
-          if (!$deleted) {
-              throw new \Exception('Course not found');
-          }
-  
-          DB::commit();
-  
+      // Optional: Restrict to DELETE method only
+      if (!$request->isMethod('delete')) {
           return response()->json([
-              'success' => trans('flash.Deleted', ['module' => __('Course')]), 
-              'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Course'])
-          ]);
-  
-      } catch (\Exception $e) {
-          DB::rollBack();
-  
+              'success' => false,
+              'message' => 'Method not allowed. Use DELETE request.'
+          ], 405);
+      }
+
+      // Validate IDs
+      if (!is_numeric($review_schedule_id) || !is_numeric($course_id)) {
           return response()->json([
-              'success' => false, 
-              'message' => 'Error deleting course: ' . $e->getMessage()
+              'success' => false,
+              'message' => 'Invalid schedule or course ID'
           ], 400);
       }
+
+      try {
+          DB::beginTransaction();
+
+          // Check if the record exists before deleting
+          $exists = ExamScheduleDetailsReviewModel::where('examination_schedule_review_id', $review_schedule_id)
+                    ->where('mst_courses_id', $course_id)
+                    ->exists();
+
+          if (!$exists) {
+              DB::rollBack();
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Course not found in this schedule'
+              ], 404);
+          }
+
+          // Delete the course
+          $deleted = ExamScheduleDetailsReviewModel::where('examination_schedule_review_id', $review_schedule_id)
+                    ->where('mst_courses_id', $course_id)
+                    ->delete();
+
+          DB::commit();
+
+          return response()->json([
+              'success' => true,
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Course']),
+              'message' => trans('flash.Deleted', ['module' => __('Course')])
+          ], 200);
+
+      } catch (\Exception $e) {
+          DB::rollBack();
+          
+          \Log::error('Error deleting course from schedule', [
+              'schedule_id' => $review_schedule_id,
+              'course_id' => $course_id,
+              'error' => $e->getMessage()
+          ]);
+
+          return response()->json([
+              'success' => false,
+              'message' => 'Error deleting course: ' . $e->getMessage()
+          ], 500);
+      }
   }
+
   public function createScheduleCourse(Request $request)
   {
     if ($request->isMethod('post')) {

@@ -92,7 +92,8 @@
         <div class="col-md-4">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
-            <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2" data-next-id="program_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-next-value="{{old('section_id[]')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Program') }}">
+            {{-- <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2" data-next-id="program_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-next-value="{{old('section_id[]')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Program') }}"> --}}
+            <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
               <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
               @foreach($programs as $value)
               <option value="{{$value->university_program_id}}">{{$value->name}} ({{$value->code}})</option>
