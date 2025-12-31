@@ -115,24 +115,32 @@ class TopsheetController extends Controller
         })
         ->addColumn('scrutinizer', function($row) {
             if($row->scrutinizer) {
-                return $row->scrutinizer;
+              return $row->scrutinizer;
             } else {
+              if ($row->is_active === 'n') {
+                return '<button class="btn btn-sm btn-primary waves-effect waves-light" disabled>'.__('adminstaticword.Add').'</button>';
+              } else{
                 return '<a href="javascript:void(0);" class="btn btn-sm btn-primary waves-effect waves-light form-open" 
                             data-action="' . route('top_sheet.add_scrutinizer', $row->top_sheet_details_id) . '" 
                             data-title="' . __('adminstaticword.Add') . ' '. __('adminstaticword.scrutinizer') .'">
                             ' . __('adminstaticword.Add') . '
                         </a>';
+              }
             }
         })
         ->addColumn('head_examiner', function($row) {
             if($row->head_examiner) {
-                return $row->head_examiner;
+              return $row->head_examiner;
             } else {
-                return '<a href="javascript:void(0);" class="btn btn-sm btn-primary waves-effect waves-light form-open" 
+              if ($row->is_active === 'n') {
+                return '<button class="btn btn-sm btn-primary waves-effect waves-light" disabled>'.__('adminstaticword.Add').'</button>';
+              } else{
+                  return '<a href="javascript:void(0);" class="btn btn-sm btn-primary waves-effect waves-light form-open" 
                             data-action="' . route('top_sheet.add_head_examiner',$row->top_sheet_details_id) . '" 
                             data-title="' . __('adminstaticword.Add') . ' '. __('adminstaticword.hoe') .'">
                             ' . __('adminstaticword.Add') . '
                         </a>';
+              }
             }
         })
         ->addColumn('evaluator_recept_date', function($row) {
@@ -1313,7 +1321,10 @@ class TopsheetController extends Controller
       }
     } else {
         $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
-        $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type', 't')->where('is_deleted', 'n')->get();
+        $exam_schedule_foil_id = $topSheetDetail->exam_schedule_foil_id;
+        $already_assigned_evaluator_ids = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->where('top_sheet_details_id', '!=', $top_sheet_details_id)->whereNotNull('evaluator')->pluck('evaluator')->toArray();
+
+        $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->whereNotIn('id', $already_assigned_evaluator_ids)->get();
         $this->data['top_sheet_details_id'] = $top_sheet_details_id;
         $this->data['selected_evaluator']   = $topSheetDetail->evaluator;
 
@@ -1452,7 +1463,10 @@ class TopsheetController extends Controller
       }
     } else {
         $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
-        $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->get();
+        $exam_schedule_foil_id = $topSheetDetail->exam_schedule_foil_id;
+        $already_assigned_scrutinizer_ids = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->where('top_sheet_details_id', '!=', $top_sheet_details_id)->whereNotNull('scrutinizer')->pluck('scrutinizer')->toArray();
+
+        $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->whereNotIn('id', $already_assigned_scrutinizer_ids)->get();
         $this->data['top_sheet_details_id'] = $top_sheet_details_id;
         $this->data['selected_scrutinizer'] = $topSheetDetail->scrutinizer;
 
@@ -1594,7 +1608,10 @@ class TopsheetController extends Controller
       }
     } else {
         $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
-        $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->get();
+        $exam_schedule_foil_id = $topSheetDetail->exam_schedule_foil_id;
+        $already_assigned_head_examiner_ids = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->where('top_sheet_details_id', '!=', $top_sheet_details_id)->whereNotNull('head_examiner')->pluck('head_examiner')->toArray();
+
+        $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->whereNotIn('id', $already_assigned_head_examiner_ids)->get();
         $this->data['top_sheet_details_id'] = $top_sheet_details_id;
         $this->data['selected_hoe'] = $topSheetDetail->head_examiner;
 
