@@ -20,7 +20,7 @@
 <div class="row">
   <div class="col-12">
       <div class="d-flex gap-1 justify-content-start mb-3">
-            <a href="{{ session('back_url', route('exam-enrollment.index')) }}">
+            <a href="{{ session('back_url', route('student.exam-enrollment.index')) }}">
               <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
             </a>
         <h4 class="card-header">New Exam Enrollment</h4>
@@ -73,7 +73,7 @@
             <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
               <div>
                 <div>
-                  <h5 id="accordionHeaderText">Course Subjects ({{$count}})</h5>
+                  <h5 id="accordionHeaderText">Courses ({{$count}})</h5>
                 </div>
               </div>
             </button>
@@ -124,7 +124,7 @@
             <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo1" aria-expanded="true" aria-controls="accordionTwo1">
               <div>
                 <div>
-                  <h5 id="accordionHeaderText">Backlog Subjects ({{$backlog_count}})</h5>
+                  <h5 id="accordionHeaderText">Backlog Courses ({{$backlog_count}})</h5>
                 </div>
               </div>
             </button>
