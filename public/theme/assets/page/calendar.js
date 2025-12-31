@@ -210,7 +210,7 @@ $( document ).ready(function() {
       }
 
       if(moment(eventToUpdate.start).format('DD MMMM YYYY') == moment(eventToUpdate.end).format('DD MMMM YYYY')) {
-        eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
+        eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).clone().subtract(1, 'minutes').format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
       } else {
         eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' - '+moment(eventToUpdate.end).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
       }
@@ -572,6 +572,10 @@ $( document ).ready(function() {
         }
       },
       eventDidMount: function (info) {
+        var timeElement = info.el.querySelector('.fc-event-time');
+        if(timeElement) {
+          timeElement.textContent = moment(info.event.start).subtract(1, 'minutes').format('h:mm a');
+        }
         var eventElement = info.el;
         while(eventElement.childNodes.length>0)
         {
