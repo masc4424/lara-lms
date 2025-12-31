@@ -716,7 +716,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	Route::prefix('custom-marks')->group(function () {
 		Route::any('/', 'CustomMarksController@index')->name('teacher.custom-marks.index');
-		Route::any('/assesment_student/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
+		Route::any('/assesment_student/{cid}/{mshid}/{msid}/{sid}/{up_id?}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
 		Route::any('/assesment_student_view/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@assesment_student_view')->name('teacher.custom-marks.assesment_student_view');
 
 		Route::any('/rubric-assessment-student/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@rubric_assessment_student')->name('teacher.custom-marks.rubric_assessment_student');
@@ -726,7 +726,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/rubric-details/{cid}/{mshid}/{msid}','CustomMarksController@rubric_indicator_details')->name('teacher.rubric_details');
 		Route::any('/fetch-cos/{cid}/{mshid}/{msid}','CustomMarksController@fetch_co')->name('teacher.fetch_co');
 
-		Route::any('/assesment/{cid}/{mshid}/{sid}/{up_id}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
+		Route::any('/assesment/{cid}/{mshid}/{sid}/{up_id?}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
 		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
 		Route::any('/marks/submit', 'CustomMarksController@submitMarks')->name('teacher.custom-marks.submit_marks');
 		Route::any('/marks/final_submit', 'CustomMarksController@submitFinalMarks')->name('teacher.custom-marks.submit');

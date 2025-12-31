@@ -106,6 +106,12 @@ class CourseAssignmentController extends Controller
       return DataTables::of($query)
         ->addIndexColumn()
         ->addColumn('action', function($row) {
+
+          $isScheduled = !empty($row->start_time) && !empty($row->end_at);
+          $disabledClass = $isScheduled ? '' : 'disabled text-muted';
+          $disabledAttr  = $isScheduled ? '' : 'style="pointer-events:none;cursor:not-allowed;"';
+          $tooltip = $isScheduled ? '' : 'title="Exam is not scheduled yet"';
+
           $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -120,27 +126,37 @@ class CourseAssignmentController extends Controller
                    <div class="dropdown-divider"></div>';
       
           // $btn .= '<a href="' . route('teacher.assignments.student_summary', $row->examination_id) . '" class="dropdown-item">View Submissions</a>'; 
-          $btn .= '<a href="' . route('teacher.examination.student_summary', [$row->media_content, $row->course_id]) . '" class="dropdown-item">View Submissions</a>';
+          $btn .= '<a href="'.route('teacher.examination.student_summary', [$row->media_content, $row->course_id]).'"
+                class="dropdown-item '.$disabledClass.'"
+                '.$disabledAttr.' '.$tooltip.'>
+                View Submissions
+            </a>';
+
+
           if (
               $row->result_process_status != 'c' &&
-              now() > $row->end_at 
-              // $row->total_student_give_exam > 0 &&
-              // $row->total_student_result_publish != $row->total_student_give_exam
+              now() > $row->end_at
           ) {
               $btn .= '<div class="dropdown-divider"></div>
-                       <a href="javascript:void(0);" class="dropdown-item publish-result" 
+                      <a href="javascript:void(0);" 
+                          class="dropdown-item publish-result '.$disabledClass.'" 
+                          '.$disabledAttr.' '.$tooltip.'
                           data-action="' . route('teacher.assignments.publish_result') . '" 
                           data-exam-id="' . $row->examination_id . '" 
                           >
                           Publish Result
-                       </a>';
+                      </a>
+                       <div class="dropdown-divider"></div>';
           }
 
-          $btn .= '<div class="dropdown-divider"></div>
-                       <a href="' . route('teacher.reports.examination') . '" class="dropdown-item publish-result" 
-                          >
-                          View Result
-                       </a>';
+
+      
+          $btn .= '<a href="'.route('teacher.reports.examination').'"
+                  class="dropdown-item publish-result'.$disabledClass.'"
+                  '.$disabledAttr.' '.$tooltip.'>
+                  View Result
+              </a>';
+
       
           $btn .= '</div></div>';
 
