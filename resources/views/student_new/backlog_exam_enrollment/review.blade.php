@@ -176,7 +176,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
         </div>
     @endif --}}
     @if($is_enrollment_finalise == 'n' && \Carbon\Carbon::parse($application_end_date)->isFuture())
-      @if (($firstCourse && $firstCourse->is_approved == 'n') || ($firstBacklogCourse && $firstBacklogCourse->is_approved == 'n'))
+      @if (($firstBacklogCourse && $firstBacklogCourse->is_approved == 'n'))
         <div class="d-flex float-end mt-2">
           @if($selectedCourses->count() > 0)
               <button type="submit"  class="btn btn-primary">

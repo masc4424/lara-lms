@@ -2817,6 +2817,22 @@ Route::prefix('exam-enrollment')->group(function () {
     Route::get('/after-approval-info/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@afterApprovalInfo')->name('exam-enrollment.after-approval-info');
 });
 
+Route::prefix('backlog-exam-enrollment')->group(function () {
+    Route::any('/', 'BacklogExamEnrollmentController@index')->name('backlog-exam-enrollment.index');
+    Route::get('/student-details/{student_id}/{examination_schedule_id}', 'BacklogExamEnrollmentController@student_details')->name('backlog-exam-enrollment.student_details');
+    Route::any('/payment/{student_id}/{examination_schedule_id}', 'BacklogExamEnrollmentController@payment')->name('backlog-exam-enrollment.payment');
+    Route::any('/pay-now/{student_id}/{examination_schedule_id}', 'BacklogExamEnrollmentController@pay_now')->name('backlog-exam-enrollment.pay_now');
+    Route::post('/submit',  'BacklogExamEnrollmentController@submitSelectedCourses')->name('backlog-exam-enrollment.submit');
+    Route::any('/bulk-approve', 'BacklogExamEnrollmentController@bulkApprove')->name('backlog-exam-enrollment.bulk-approve');
+    Route::any('/approve', 'BacklogExamEnrollmentController@approve')->name('backlog-exam-enrollment.approve');
+    Route::any('/reject-form', 'BacklogExamEnrollmentController@rejectForm')->name('backlog-exam-enrollment.reject-form');
+    Route::any('/reject', 'BacklogExamEnrollmentController@reject')->name('backlog-exam-enrollment.reject');
+    Route::any('/bulk-alert', 'BacklogExamEnrollmentController@bulkAlert')->name('backlog-exam-enrollment.bulk-alert');
+    Route::any('/alert', 'BacklogExamEnrollmentController@alert')->name('backlog-exam-enrollment.alert');
+    Route::any('/delete/{id}','BacklogExamEnrollmentController@delete')->name('backlog-exam-enrollment.delete');
+    Route::get('/after-approval-info/{student_id}/{examination_schedule_id}', 'BacklogExamEnrollmentController@afterApprovalInfo')->name('backlog-exam-enrollment.after-approval-info');
+});
+
 Route::prefix('paper-review')->group(function (){
     Route::any('/','PaperReviewController@index')->name('paper_review.index');
     // Route::any('/create','TermsController@create')->name('terms.create');
