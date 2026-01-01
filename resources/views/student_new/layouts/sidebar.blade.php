@@ -74,8 +74,8 @@
     </li>
   @endif
 
-  @if(permissionCheck(['student_exam_enrollment','All Permission']))
-    <li class="menu-item {{ Nav::hasSegment(['exam-enrollment', 'semester_subject_application'], 2, 'active open') }}">
+  @if(permissionCheck(['student_exam_enrollment','student_semester_subject_application_list','All Permission']))
+    <li class="menu-item {{ Nav::hasSegment(['exam-enrollment', 'semester_subject_application','backlog-exam-enrollment'], 2, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
         <div data-i18n="{{ __('adminstaticword.Enrollment') }}">{{ __('adminstaticword.Enrollment') }}</div>
@@ -95,6 +95,13 @@
             </a>
           </li>
         @endif
+        {{-- @if(permissionCheck(['student_exam_enrollment','All Permission'])) --}}
+          <li class="menu-item {{ Nav::isRoute('student.backlog-exam-enrollment.index') }}">
+            <a href="{{route('student.backlog-exam-enrollment.index')}}" class="menu-link">
+              <div data-i18n="Backlog {{ __('adminstaticword.Examination_Enrollment') }}">Backlog {{ __('adminstaticword.Examination_Enrollment') }}</div>
+            </a>
+          </li>
+        {{-- @endif --}}
       </ul>
     </li>
   @endif

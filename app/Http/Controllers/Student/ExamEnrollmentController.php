@@ -876,8 +876,31 @@ class ExamEnrollmentController extends Controller
 
             if ($existingApplication) {
 
-                if(ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)->count())
-                {
+                $nonBacklogCoursesCount = ExaminationScheduleApplicantCourse::leftJoin('adm_tran_course_student_grade as csg', function($join) use ($existingApplication) {
+                        $join->on('csg.mst_course_id', '=', 'adm_tran_examination_schedule_applicnt_course.mst_courses_id')
+                            ->where('csg.student_id', '=', $existingApplication->student_id);
+                    })
+                    ->where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
+                    ->where(function($query) {
+                        $query->where(function($q) {
+                            $q->where('csg.name', '!=', 'F')
+                            ->orWhereNull('csg.name');
+                        })
+                        ->where(function($q) {
+                            $q->where('csg.is_cencle_result', '!=', 'y')
+                            ->orWhereNull('csg.is_cencle_result');
+                        })
+                        ->where(function($q) {
+                            $q->where('csg.is_active', '=', 'y')
+                            ->orWhereNull('csg.is_active');
+                        });
+                    })
+                    ->count();
+
+                if($nonBacklogCoursesCount > 0) {
+
+                // if(ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)->count())
+                // {
                     return redirect()
                     ->route('student.exam-enrollment.payment', [
                         'examination_schedule_id' => $examination_schedule_id,
@@ -1073,24 +1096,50 @@ class ExamEnrollmentController extends Controller
             return redirect()->back()->with('error', 'Examination schedule not found.');
         }
         
+        // $selectedCourses = ExaminationScheduleApplicantCourse::from('adm_tran_examination_schedule_applicnt_course as esac')
+        //     ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+        //     ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')    
+        //     ->leftJoin('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
+        //     ->where(function ($query) {
+        //         $query->where('acsg.is_active', '=', 'y')
+        //               ->orWhereNull('acsg.is_active');
+        //     })
+        //     ->where(function ($query) {
+        //         $query->where('acsg.name', '!=', 'F')
+        //               ->orWhereNull('acsg.name');
+        //     })
+        //     ->where(function ($query) {
+        //         $query->where('acsg.is_cencle_result', '!=', 'y')
+        //               ->orWhereNull('acsg.is_cencle_result');
+        //     }) 
+        //     ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
+        //     //->where('acsg.student_id', $student_id)
+        //     ->get();
+
         $selectedCourses = ExaminationScheduleApplicantCourse::from('adm_tran_examination_schedule_applicnt_course as esac')
             ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
             ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')    
-            //->leftJoin('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
-            // ->where(function ($query) {
-            //     $query->where('acsg.is_active', '=', 'y')
-            //           ->orWhereNull('acsg.is_active');
-            // })
-            // ->where(function ($query) {
-            //     $query->where('acsg.name', '!=', 'F')
-            //           ->orWhereNull('acsg.name');
-            // })
-            // ->where(function ($query) {
-            //     $query->where('acsg.is_cencle_result', '!=', 'y')
-            //           ->orWhereNull('acsg.is_cencle_result');
-            // }) 
+            ->leftJoin('adm_tran_course_student_grade as acsg', function($join) use ($application) {
+                $join->on('acsg.mst_course_id', '=', 'esac.mst_courses_id')
+                    ->where('acsg.student_id', '=', $application->student_id); // Add student_id condition
+            })
+            ->where(function ($query) {
+                $query->where(function($q) {
+                    $q->where('acsg.name', '!=', 'F')
+                    ->orWhereNull('acsg.name');
+                })
+                ->where(function($q) {
+                    // Exclude if cancelled (if cancelled means backlog)
+                    $q->where('acsg.is_cencle_result', '!=', 'y')
+                    ->orWhereNull('acsg.is_cencle_result');
+                })
+                ->where(function($q) {
+                    // Only active records (optional, depends on your logic)
+                    $q->where('acsg.is_active', '=', 'y')
+                    ->orWhereNull('acsg.is_active');
+                });
+            })
             ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
-            //->where('acsg.student_id', $student_id)
             ->get();
 
         $selectedBacklogCourses = ExaminationScheduleApplicantCourse::from('adm_tran_examination_schedule_applicnt_course as esac')
@@ -1116,6 +1165,7 @@ class ExamEnrollmentController extends Controller
             ->get();
 
         $this->data['selectedCourses'] = $selectedCourses;
+        $this->data['application'] = $application;
         $this->data['selectedBacklogCourses'] = $selectedBacklogCourses;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
         $this->data['is_enrollment_finalise'] = $examinationSchedule->is_enrollment_finalise; 

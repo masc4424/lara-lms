@@ -50,6 +50,15 @@ class ExamEnrollmentController extends Controller
             $data = ExaminationScheduleApplicantCourse::join('adm_tran_examination_schedule_application as esa','esa.examination_schedule_application_id','=','adm_tran_examination_schedule_applicnt_course.examination_schedule_application_id')
                 ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_id','=','esa.examination_schedule_id')
                 ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
+                ->leftJoin('adm_tran_course_student_grade as csg', function($join) {
+                    $join->on('csg.mst_course_id', '=', 'adm_tran_examination_schedule_applicnt_course.mst_courses_id')
+                        ->on('csg.student_id', '=', 'esa.student_id')
+                        ->where(function($q) {
+                            // Identify backlog courses (grade 'F' or cancelled)
+                            $q->where('csg.name', '=', 'F')
+                            ->orWhere('csg.is_cencle_result', '=', 'y');
+                        });
+                })
                 ->leftJoin('adm_tran_send_application_alert as sa','sa.examination_schedule_application_id','=','esa.examination_schedule_application_id')
                 ->leftJoin('users as u','u.id','=','esa.student_id')
                 //->groupBy('adm_tran_examination_schedule_applicnt_course.mst_courses_id')
@@ -57,6 +66,7 @@ class ExamEnrollmentController extends Controller
                 ->where('es.term_id','=', $term_id)
                 ->where('esa.examination_schedule_id','=', $examination_schedule_id)
                 ->where('adm_tran_examination_schedule_applicnt_course.university_program_id','=', $university_program_id)
+                ->whereNull('csg.mst_course_id')
                 // ->where('adm_tran_examination_schedule_applicnt_course.program_id','=', $program_id)
                 ->select(
                     'esa.examination_schedule_application_id as id',
