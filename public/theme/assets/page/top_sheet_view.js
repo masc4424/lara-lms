@@ -2,6 +2,8 @@ window.onload = (function () {
   loadSelect2();
   loadDateTimePicker();
   var dt_ajax_table = '.datatables-ajax';
+  var dt_ajax_table_1 = '.datatables-ajax-1';
+
   if ($(dt_ajax_table).length>0) {
     var page = $('.card-datatable').data('page'),
         ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -42,6 +44,47 @@ window.onload = (function () {
       }
     };
     loadDT(dt_ajax_table, config);
+  }
+
+  if ($(dt_ajax_table_1).length>0) {
+    var page = $('.card-datatable').data('page'),
+        ajaxUrl = $('.card-datatable').data('ajax-url');
+    var config1 = {
+      url: ajaxUrl,
+      language: {
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+      },
+      columns: [
+        {data: 'student_name', name: 'student_name', width: '18%'},
+        {data: 'attendance', name: 'attendance', width: '10%'},
+      ],
+      columnDefs: [
+        {
+          targets: 1,
+          render: function(data, type, row) {
+            if (!data || data === 'i') {
+              return '<span class="badge bg-label-danger">Absent</span>';
+            } else if (data === 'a') {
+                return '<span class="badge bg-label-danger">Absent</span>';
+            } else if (data === 'p') {
+                return '<span class="badge bg-label-success">Present</span>';
+            } else {
+                return data;
+            }
+          }
+        },
+        { 
+          targets: 1, 
+          orderable:  false
+        }
+      ],
+      order: [],
+      select: {
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
+      }
+    };
+    loadDT(dt_ajax_table_1, config1);
   }
 
   $('input.dt-input').on('keyup', function () {
@@ -427,16 +470,4 @@ window.onload = (function () {
       }
     });
   });
-
-  if (scrutinyButtonDisabled || !evaluationDetailsCompleted) {
-    $('.update-detail-btn[data-section="scrutiny"]').prop('disabled', true);
-  } else {
-    $('.update-detail-btn[data-section="scrutiny"]').prop('disabled', false);
-  }
-
-  if (headExaminerButtonDisabled || !scrutinyDetailsCompleted) {
-    $('.update-detail-btn[data-section="head_examiner"]').prop('disabled', true);
-  } else {
-    $('.update-detail-btn[data-section="head_examiner"]').prop('disabled', false);
-  }
 });

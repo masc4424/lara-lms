@@ -1234,6 +1234,7 @@ Route::prefix('question')->group(function (){
 
                 Route::prefix('top_sheet')->group(function (){
                     Route::any('/','TopsheetController@index')->name('top_sheet');
+                    Route::any('/review','TopsheetController@index')->name('top_sheet.review');
                     Route::any('/view/{top_sheet_details_id}', 'TopsheetController@view')->name('top_sheet.view');
                     Route::any('/update-detail', 'TopsheetController@updateDetail')->name('top_sheet.updateDetail');
                     Route::any('/mark-indi-student-attendance','TopsheetController@markIndiStudentAttendance')->name('top_sheet.markIndiStudentAttendance');
@@ -1242,6 +1243,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/add-head-examiner/{top_sheet_details_id}','TopsheetController@add_head_examiner')->name('top_sheet.add_head_examiner');
                     Route::any('/foil-download/{top_sheet_details_id}', 'TopsheetController@foil_download')->name('top_sheet.foil_download');
                     Route::get('/top-sheet/get-detail', 'TopsheetController@getTopSheetDetail')->name('top_sheet.get_detail');
+                    Route::any('/add-review-scrutinizer/{top_sheet_details_id}','TopsheetController@add_review_scrutinizer')->name('top_sheet.add_review_scrutinizer');
+                    Route::any('/add-review-head-examiner/{top_sheet_details_id}','TopsheetController@add_review_head_examiner')->name('top_sheet.add_review_head_examiner');
                 });
 
                 Route::prefix('schedule-exam-setup')->group(function (){
@@ -2355,6 +2358,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/delete/{examination_schedule_id}', 'ExamScheduleController@delete')->name('exam_schedule.delete');
                     Route::any('/finalise/{examination_schedule_id}', 'ExamScheduleController@finaliseStudent')->name('exam_schedule.finalise');
                     Route::any('/readyForResultProcess/{examination_schedule_id}', 'ExamScheduleController@readyForResultProcess')->name('exam_schedule.ready_for_result_process');
+                    Route::any('/review_finalize/{examination_schedule_id}', 'ExamScheduleController@review_result_finalize')->name('exam_schedule.review_result_finalize');
                     Route::post('/change-status','ExamScheduleController@change_status')->name('exam_schedule.change_status');
                     Route::post('/delete-semester','ExamScheduleController@deleteSemesterFromSchedule')->name('exam_schedule.delete_semester');
                     Route::delete('/{schedule_id}/course/{course_id}', 'ExamScheduleController@deleteCourseFromSchedule');
