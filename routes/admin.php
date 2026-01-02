@@ -2367,7 +2367,7 @@ Route::prefix('question')->group(function (){
                 });
 
                 Route::prefix('review-exam-schedule')->group(function (){
-                    Route::any('/{examination_schedule_id}', 'ReviewExamScheduleController@index')->name('review_exam_schedule');
+                    Route::any('/review_exam_list/{examination_schedule_id}', 'ReviewExamScheduleController@index')->name('review_exam_schedule');
                     Route::any('/create/{examination_schedule_id}', 'ReviewExamScheduleController@create')->name('review_exam_schedule.create');
                     Route::any('/details/{sid}', 'ReviewExamScheduleController@details')->name('review_exam_schedule.details');
                     Route::any('/delete/{examination_schedule_review_id}', 'ReviewExamScheduleController@delete')->name('review_exam_schedule.delete');

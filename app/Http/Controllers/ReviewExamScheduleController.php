@@ -839,7 +839,8 @@ class ReviewExamScheduleController extends Controller
 
   public function reviewcreateScheduleCourse(Request $request)
   {
-    dd(123);
+    // \Log::info('Route hit!');
+    // dd(123);
     if ($request->isMethod('post')) {
       
         try {
@@ -904,7 +905,7 @@ class ReviewExamScheduleController extends Controller
 
         return \Response::json([
             'html' => $formHtml,
-            'action' => route('review_exam_schedule.create_schedule_course')
+            'action' => route('review_exam_schedule.review_exam_create_schedule_course')
         ]);
     } catch (\Exception $e) {
         return \Response::json(['error' => $e->getMessage()], 500);
