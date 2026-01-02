@@ -64,10 +64,17 @@ class BacklogExamEnrollmentController extends Controller
                 ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id');
 
                 
-                $courses = $courses->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) {
-                    $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
-                        ->where('esa.student_id', '=', Auth::user()->id);
-                });
+                if ($exam_enrolment_student_method == 'paba') {
+                    $courses = $courses->join('adm_tran_examination_schedule_application as esa', function ($join) {
+                        $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
+                            ->where('esa.student_id', '=', Auth::user()->id);
+                    });
+                } else {
+                    $courses = $courses->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) {
+                        $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
+                            ->where('esa.student_id', '=', Auth::user()->id);
+                    });
+                }
               
 
                 $courses = $courses->leftJoin('adm_tran_exam_schedule_student as ess', 'ess.examination_schedule_application_id', 'esa.examination_schedule_application_id')
@@ -115,9 +122,15 @@ class BacklogExamEnrollmentController extends Controller
                       if (strtolower($row['status']) == 'p') {
                         
                         if (strtolower($row['final']) == 'n') {
-                            $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_create', parameters: ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-warning">
+                            if($exam_enrolment_student_method == 'paba'){
+                                $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_create', parameters: ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-primary">
+                                        Enrollment Form
+                                      </a>';
+                            } else{
+                                $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_create', parameters: ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-warning">
                                         Incomplete Form
                                       </a>';
+                            }
                         }
                       } 
                       elseif (strtolower($row['status']) == 'sa') {
@@ -153,7 +166,7 @@ class BacklogExamEnrollmentController extends Controller
                                       </a>';
                           }
                           
-                          $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
+                          $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.backlog-exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
                                       <i class="ti ti-eye"></i>
                                   </a>';
                           
@@ -201,8 +214,17 @@ class BacklogExamEnrollmentController extends Controller
                 ->first();
 
             if ($existingApplication) {
-                $submittedCourses = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
-                    ->count();
+                $submittedCourses = ExaminationScheduleApplicantCourse::join('adm_tran_course_student_grade as csg', function($join) use ($existingApplication) {
+                    $join->on('csg.mst_course_id', '=', 'adm_tran_examination_schedule_applicnt_course.mst_courses_id')
+                        ->where('csg.student_id', '=', $existingApplication->student_id)
+                        ->where(function($q) {
+                            // Backlog criteria: grade 'F' or cancelled result
+                            $q->where('csg.name', '=', 'F')
+                            ->orWhere('csg.is_cencle_result', '=', 'y');
+                        });
+                })
+                ->where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
+                ->count();
 
                 if ($submittedCourses > 0) {
                     return redirect()->route('student.backlog-exam-enrollment.dabs_review', ['examination_schedule_id' => $examination_schedule_id]);
@@ -246,23 +268,80 @@ class BacklogExamEnrollmentController extends Controller
         $schedule = ExamScheduleModel::find($examination_schedule_id);
         $student_id = Auth::user()->id;
 
+        // $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
+        // ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
+        // ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
+        // ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+        // //->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
+        // ->join('adm_trn_term as t', function($join) {
+        //     $join->on('t.term_id', '=', 'es.term_id')
+        //         //->on('p.semester_type_id', '=', 't.semester_type_id')
+        //         ->whereRaw('es.term_id != adm_tran_course_student.term_id');
+        // })
+        // ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+        // ->join('adm_tran_program_student as ps', function($join) {
+        //     $join->on('ps.user_id', '=', 'adm_tran_course_student.user_id')
+        //         ->where('ps.is_active', '=', 'y');
+        // })
+        // ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+        // ->join('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+        // ->join('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
+        //     $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
+        //         ->where('esa.student_id', '=', $student_id);
+        // })
+        // ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
+        //     $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+        //         ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
+        // })
+        // ->where('adm_tran_course_student.user_id', $student_id)
+        // ->where('es.examination_schedule_id', $examination_schedule_id)
+        // ->where('acsg.is_active','=','y')
+        // ->where(function ($query) {
+        //     $query->where('acsg.name', '=', 'F')
+        //           ->orWhere('acsg.is_cencle_result', '=', 'y');
+        // })
+        // ->where('acsg.student_id', $student_id)
+        // ->whereNull('esac.examination_schedule_applicnt_course_id')
+        // ->select([
+        //     'mc.mst_courses_id as mst_courses_id',
+        //     'mc.course_name as course_name',
+        //     'mc.course_code',
+        //     'mc.course_credits',
+        //     'en.name as exam_type',
+        //     't.term_name as term',
+        //     'es.start_date as start_date',
+        //     'es.end_date as end_date',
+        //     'esa.application_status as status',
+        //     'esa.is_approved as is_approved',
+        //     'esac.examination_schedule_applicnt_course_id as selected',
+        // ])
+        // ->groupBy([
+        //     'mst_courses_id',
+        // ])
+        // ->orderBy('mst_courses_id')
+        // ->get();
+
         $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
-        ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
-        ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
-        ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-        //->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
-        ->join('adm_trn_term as t', function($join) {
-            $join->on('t.term_id', '=', 'es.term_id')
-                ->on('p.semester_type_id', '=', 't.semester_type_id')
-                ->whereRaw('es.term_id != adm_tran_course_student.term_id');
-        })
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_tran_course_student_grade as acsg', function($join) use ($student_id) {
+            $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
+                ->where('acsg.is_active', '=', 'y')
+                ->where(function($query) {
+                    $query->where('acsg.name', '=', 'F')
+                        ->orWhere('acsg.is_cencle_result', '=', 'y');
+                })
+                ->where('acsg.student_id', '=', $student_id);
+        })
+        ->join('adm_tran_examination_schedule as es', function($join) use ($examination_schedule_id) {
+            $join->where('es.examination_schedule_id', '=', $examination_schedule_id);
+        })
+        ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+        ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
         ->join('adm_tran_program_student as ps', function($join) {
             $join->on('ps.user_id', '=', 'adm_tran_course_student.user_id')
                 ->where('ps.is_active', '=', 'y');
         })
-        ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
-        ->join('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+        ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
         ->join('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
             $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
                 ->where('esa.student_id', '=', $student_id);
@@ -272,13 +351,7 @@ class BacklogExamEnrollmentController extends Controller
                 ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
         })
         ->where('adm_tran_course_student.user_id', $student_id)
-        ->where('es.examination_schedule_id', $examination_schedule_id)
-        ->where('acsg.is_active','=','y')
-        ->where(function ($query) {
-            $query->where('acsg.name', '=', 'F')
-                  ->orWhere('acsg.is_cencle_result', '=', 'y');
-        })
-        ->where('acsg.student_id', $student_id)
+        ->whereColumn('adm_tran_course_student.term_id', '!=', 'es.term_id')
         ->whereNull('esac.examination_schedule_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
@@ -292,30 +365,34 @@ class BacklogExamEnrollmentController extends Controller
             'esa.application_status as status',
             'esa.is_approved as is_approved',
             'esac.examination_schedule_applicnt_course_id as selected',
+            'ps.university_program_id', 
         ])
-        ->groupBy([
-            'mst_courses_id',
-        ])
+        ->groupBy('mst_courses_id')
         ->orderBy('mst_courses_id')
         ->get();
 
         $backlogcourses_new = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
-        ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
-        ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
-        ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-        //->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
-        ->join('adm_trn_term as t', function($join) {
-            $join->on('t.term_id', '=', 'es.term_id')
-                ->on('p.semester_type_id', '=', 't.semester_type_id')
-                ->whereRaw('es.term_id != adm_tran_course_student.term_id');
-        })
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_tran_course_student_grade as acsg', function($join) use ($student_id) {
+            $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
+                ->where('acsg.is_active', '=', 'y')
+                ->where(function($query) {
+                    $query->where('acsg.name', '=', 'F')
+                        ->orWhere('acsg.is_cencle_result', '=', 'y');
+                })
+                ->where('acsg.student_id', '=', $student_id);
+        })
+        ->join('adm_tran_examination_schedule as es', function($join) use ($examination_schedule_id) {
+            $join->where('es.examination_schedule_id', '=', $examination_schedule_id);
+        })
+        ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+        ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
         ->join('adm_tran_program_student as ps', function($join) {
             $join->on('ps.user_id', '=', 'adm_tran_course_student.user_id')
                 ->where('ps.is_active', '=', 'y');
         })
-        ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
-        ->join('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+        // Program join without semester type restriction
+        ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
         ->join('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
             $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
                 ->where('esa.student_id', '=', $student_id);
@@ -325,13 +402,8 @@ class BacklogExamEnrollmentController extends Controller
                 ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
         })
         ->where('adm_tran_course_student.user_id', $student_id)
-        ->where('es.examination_schedule_id', $examination_schedule_id)
-        ->where('acsg.is_active','=','y')
-        ->where(function ($query) {
-            $query->where('acsg.name', '=', 'F')
-                  ->orWhere('acsg.is_cencle_result', '=', 'y');
-        })
         ->where('acsg.student_id', $student_id)
+        ->whereColumn('adm_tran_course_student.term_id', '!=', 'es.term_id')
         //->whereNull('esac.examination_schedule_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
@@ -345,10 +417,9 @@ class BacklogExamEnrollmentController extends Controller
             'esa.application_status as status',
             'esa.is_approved as is_approved',
             'esac.examination_schedule_applicnt_course_id as selected',
+            'ps.university_program_id', 
         ])
-        ->groupBy([
-            'mst_courses_id',
-        ])
+        ->groupBy('mst_courses_id')
         ->orderBy('mst_courses_id')
         ->get();
         
@@ -526,27 +597,63 @@ class BacklogExamEnrollmentController extends Controller
             return redirect()->back()->with('error', 'Examination schedule not found.');
         }
 
+        // $selectedBacklogCourses = ExaminationScheduleApplicantCourse::from('adm_tran_examination_schedule_applicnt_course as esac')
+        //     ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+        //     ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id') 
+        //     ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+        //     ->join('adm_tran_course_student as cs','cs.course_id','=','c.id')
+        //     ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')   
+        //     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esa.examination_schedule_id')
+        //     ->join('adm_trn_term as t', function($join) {
+        //         $join->on('t.term_id', '=', 'es.term_id')
+        //             //->on('p.semester_type_id', '=', 't.semester_type_id')
+        //             ->whereRaw('es.term_id != cs.term_id');
+        //     })
+        //     ->join('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
+        //     ->where('acsg.is_active','=','y')
+        //     ->where(function ($query) {
+        //         $query->where('acsg.name', '=', 'F')
+        //               ->orWhere('acsg.is_cencle_result', '=', 'y');
+        //     })
+        //     ->where('acsg.student_id', $student_id)
+        //     ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
+        //     ->get();
+
         $selectedBacklogCourses = ExaminationScheduleApplicantCourse::from('adm_tran_examination_schedule_applicnt_course as esac')
-            ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
-            ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id') 
-            ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
-            ->join('adm_tran_course_student as cs','cs.course_id','=','c.id')
-            ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')   
-            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esa.examination_schedule_id')
-            ->join('adm_trn_term as t', function($join) {
-                $join->on('t.term_id', '=', 'es.term_id')
-                    ->on('p.semester_type_id', '=', 't.semester_type_id')
-                    ->whereRaw('es.term_id != cs.term_id');
-            })
-            ->join('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
-            ->where('acsg.is_active','=','y')
-            ->where(function ($query) {
-                $query->where('acsg.name', '=', 'F')
-                      ->orWhere('acsg.is_cencle_result', '=', 'y');
-            })
-            ->where('acsg.student_id', $student_id)
-            ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
-            ->get();
+        ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+        ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')
+        ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+        ->join('adm_tran_course_student as cs', function($join) use ($student_id) {
+            $join->on('cs.course_id', '=', 'c.id')
+                ->where('cs.user_id', '=', $student_id);
+        })
+        ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
+        ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esa.examination_schedule_id')
+        ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
+        ->join('adm_tran_course_student_grade as acsg', function($join) use ($student_id) {
+            $join->on('acsg.mst_course_id', '=', 'esac.mst_courses_id')
+                ->where('acsg.is_active', '=', 'y')
+                ->where(function($query) {
+                    $query->where('acsg.name', '=', 'F')
+                        ->orWhere('acsg.is_cencle_result', '=', 'y');
+                })
+                ->where('acsg.student_id', '=', $student_id);
+        })
+        ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
+        ->whereColumn('es.term_id', '!=', 'cs.term_id')
+        // ->select([
+        //     'mc.mst_courses_id',
+        //     'mc.course_name',
+        //     'mc.course_code',
+        //     'mc.course_credits',
+        //     'esac.examination_schedule_applicnt_course_id',
+        //     'esac.created_at as selected_date',
+        //     'acsg.name as grade',
+        //     'acsg.is_cencle_result',
+        //     'cs.term_id as course_term',
+        //     'es.term_id as exam_term',
+        // ])
+        ->get();
 
         $this->data['selectedBacklogCourses'] = $selectedBacklogCourses;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
@@ -580,7 +687,7 @@ class BacklogExamEnrollmentController extends Controller
         DB::commit();
         
         return redirect()
-            ->route('student.exam-enrollment.index')
+            ->route('student.backlog-exam-enrollment.index')
             ->with('success', 'Paid successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -616,7 +723,7 @@ class BacklogExamEnrollmentController extends Controller
             DB::commit();
             
             return redirect()
-                ->route('student.exam-enrollment.index')
+                ->route('student.backlog-exam-enrollment.index')
                 ->with('success', 'Application submitted successfully.');
                 
         } catch (\Exception $e) {

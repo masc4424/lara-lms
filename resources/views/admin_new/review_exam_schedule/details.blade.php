@@ -52,7 +52,7 @@
         </a>
         Review {{ __('adminstaticword.Schedule') }} Details
       </h5>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-schedule-id="{{ $schedule_id }}"  data-term-id="{{ $exam_schedule->term_id }}" data-action="{{route('review_exam_schedule.create_schedule_course')}}" data-title="Review Schedule Course">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-schedule-id="{{ $schedule_id }}"  data-term-id="{{ $exam_schedule->term_id }}" data-action="{{route('review_exam_schedule.review_exam_create_schedule_course')}}" data-title="Review Schedule Course">
         <i class="ti ti-plus me-1"></i>Review {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Course') }}
       </a>
     </div>
