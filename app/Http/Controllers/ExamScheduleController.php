@@ -132,6 +132,11 @@ class ExamScheduleController extends Controller
         } else{
             $exam_schedule_details = false;
         }
+        if(permissionCheck(['review_exam_schedule','All Permission'])){
+            $review_exam_schedule = true;
+        } else{
+            $review_exam_schedule = false;
+        }
         $exam_enrolment_student_method = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
             ->value('exam_enrolment_student_method');
         return DataTables::of($exam_schedules)
@@ -158,7 +163,7 @@ class ExamScheduleController extends Controller
             //   ->addColumn('degree_type_id', function($row) {
             //     return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
             //   })
-              ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_process, $exam_schedule_allow_for_enrollment, $exam_schedule_finalise, $exam_schedule_delete, $exam_schedule_details, $exam_enrolment_student_method){
+              ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_process, $exam_schedule_allow_for_enrollment, $exam_schedule_finalise, $exam_schedule_delete, $exam_schedule_details, $exam_enrolment_student_method, $review_exam_schedule){
                     $btn = '<div class="d-inline-block dropstart position-static">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';   
@@ -217,10 +222,11 @@ class ExamScheduleController extends Controller
                             //             </form>';
                             //     $btn .= '<div class="dropdown-divider"></div>';
                             // }
-                            $disabled = ($row->is_enrollment_finalise === 'n') ? 'disabled' : '';
-                            $btn.= '<a href="'.route('review_exam_schedule', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item '.$disabled.'" data-title="Review Exam Schedule">Review Exam Schedule</a>';
-                            //   $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item form-finalise" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
-                            
+                            if($review_exam_schedule){
+                                $disabled = ($row->is_enrollment_finalise === 'n') ? 'disabled' : '';
+                                $btn.= '<a href="'.route('review_exam_schedule', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item '.$disabled.'" data-title="Review Exam Schedule">Review Exam Schedule</a>';
+                                //   $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item form-finalise" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
+                            }
                             
                             $btn.= '</div>
                         </div>';

@@ -74,7 +74,7 @@
     </li>
   @endif
 
-  @if(permissionCheck(['student_exam_enrollment','student_semester_subject_application_list','All Permission']))
+  @if(permissionCheck(['student_exam_enrollment','student_semester_subject_application_list','student_backlog_exam_enrollment','student_review_exam_enrollment','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['exam-enrollment', 'semester_subject_application','backlog-exam-enrollment'], 2, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
@@ -95,13 +95,21 @@
             </a>
           </li>
         @endif
-        {{-- @if(permissionCheck(['student_exam_enrollment','All Permission'])) --}}
+        @if(permissionCheck(['student_backlog_exam_enrollment','All Permission']))
           <li class="menu-item {{ Nav::isRoute('student.backlog-exam-enrollment.index') }}">
             <a href="{{route('student.backlog-exam-enrollment.index')}}" class="menu-link">
               <div data-i18n="Backlog {{ __('adminstaticword.Examination_Enrollment') }}">Backlog {{ __('adminstaticword.Examination_Enrollment') }}</div>
             </a>
           </li>
-        {{-- @endif --}}
+        @endif
+        @if(permissionCheck(['student_review_exam_enrollment','All Permission']))
+        <li class="menu-item {{ Nav::isRoute('student.review-exam-enrollment.index') }}">
+            <a href="{{route('student.review-exam-enrollment.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti ti-clock" aria-hidden="true"></i>
+            <div data-i18n="Review {{ __('adminstaticword.Examination_Enrollment') }}">Review {{ __('adminstaticword.Examination_Enrollment') }}</div>
+          </a>
+        </li>
+        @endif
       </ul>
     </li>
   @endif
@@ -111,16 +119,6 @@
       <a href="{{route('student.exam_routine.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti ti-clock" aria-hidden="true"></i>
       <div data-i18n="{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Routine') }}</div>
-    </a>
-  </li>
-  @endif
-
-  @if(permissionCheck(['student_review_exam_enrollment','All Permission']))
-  <li class="menu-item {{ Nav::isRoute('student.review-exam-enrollment.index') }}">
-    {{-- <a href="{{route('examenrolment.show')}}" class="menu-link"> --}}
-      <a href="{{route('student.review-exam-enrollment.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti ti-clock" aria-hidden="true"></i>
-      <div data-i18n="Review {{ __('adminstaticword.Examination_Enrollment') }}">Review {{ __('adminstaticword.Examination_Enrollment') }}</div>
     </a>
   </li>
   @endif
