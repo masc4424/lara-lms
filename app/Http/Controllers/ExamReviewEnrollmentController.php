@@ -277,6 +277,8 @@ class ExamReviewEnrollmentController extends Controller
                 $query->where('acsg.is_cencle_result', '!=', 'y')
                       ->orWhereNull('acsg.is_cencle_result');
             }) 
+            ->where('acsg.student_id', $student_id)
+
             ->select([
                 'mc.mst_courses_id as mst_courses_id',
                 'mc.course_name as course_name',
@@ -323,6 +325,8 @@ class ExamReviewEnrollmentController extends Controller
                 $query->where('acsg.name', '=', 'F')
                     ->orWhere('acsg.is_cencle_result', '=', 'y');
             })
+            ->where('acsg.student_id', $student_id)
+
             ->select([
                 'mc.mst_courses_id as mst_courses_id',
                 'mc.course_name as course_name',

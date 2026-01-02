@@ -418,6 +418,21 @@
             </tbody>
           </table>
         </div>
+
+        @if($top_sheet_details->scrutinizer_recept_date && !$top_sheet_details->scrutinizer_submition_date && !$top_sheet_details->scrutinizer_reback_date && Auth::user()->id == $top_sheet_details->scrutinizer)
+        <div class="p-3 float-end">
+          <button type="button" 
+                  class="btn btn-primary save-scrutinizer-marks waves-effect waves-light"
+                  data-topsheet-id="{{$top_sheet_details->top_sheet_details_id}}"
+                  data-exam-id="{{ $questions->first()->examination_id }}"
+                  data-config-details-id="{{ $questions->first()->examination_configuration_details_id }}">
+            <i class="ti ti-device-floppy me-1"></i>
+            Save Scrutinizer Marks
+          </button>
+        </div>
+        @endif
+        
+        
       @else
         <div class="p-4 text-center text-muted">
           <i class="ti ti-info-circle mb-2" style="font-size:2rem;"></i>
@@ -794,7 +809,7 @@
           </table>
         </div>
 
-        @if($top_sheet_details->head_examiner_recept_date && !$top_sheet_details->head_examiner_submition_date && Auth::user()->id == $top_sheet_details->head_examiner)
+        @if($top_sheet_details->head_examiner_recept_date && !$top_sheet_details->head_examiner_submition_date && !$top_sheet_details->head_examiner_reback_date && Auth::user()->id == $top_sheet_details->head_examiner)
         <div class="p-3 float-end">
           <button type="button" 
                   class="btn btn-primary save-head-examiner-marks waves-effect waves-light"

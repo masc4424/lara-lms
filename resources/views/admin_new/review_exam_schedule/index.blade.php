@@ -7,7 +7,7 @@
   <a href="javascript:void(0);" class="text-black">Pre-Examination</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Exam Schedule</a>
+  <a href="{{ route('exam_schedule') }}" class="">Exam Schedule</a>
 </li>
 @endsection
 @section('title', 'Review Exam Schedule')
@@ -45,7 +45,12 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Review {{__('adminstaticword.Exam')}} {{__('adminstaticword.Schedule')}}</h5>
+      <h5 class="card-header">
+        <a href="{{route('exam_schedule') }}">
+          <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
+        </a>
+        Review {{__('adminstaticword.Exam')}} {{__('adminstaticword.Schedule')}}
+      </h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         {{-- @if(permissionCheck(['exam_schedule_create','All Permission'])) --}}
         <a href="{{route('review_exam_schedule.create', $examination_schedule_id)}}" class="btn btn-primary waves-effect waves-light" 
@@ -110,8 +115,8 @@
               <input type="text" name="name" id="name" value="" placeholder="Schedule Name" class="form-control" maxlength="30">
             </div>
             <div class="col-md-4 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
-                <option value="">All Statuses</option>
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Status">
+                <option value="">All Status</option>
                 <option value="y">Active</option>
                 <option value="n">Inactive</option>
                 {{-- <option value="finalised">Exam Enrollment Finalised</option> --}}

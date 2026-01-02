@@ -892,7 +892,12 @@ class OnlineExaminationController extends Controller
     $exam_session = Session::get('exam_session');
     // $this->route_exam = $exam_session['route_exam'];
     if(Auth::User()->user_type == 's') {
+      if($exam_screen_name == 'soe'){
+        $this->route_exam = route('myexams.simple_online_exam');
+      }
+      else{
         $this->route_exam = route('myexams.show');
+      }
     } else {
         $this->route_exam = $exam_session['route_exam'];
     }

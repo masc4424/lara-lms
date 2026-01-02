@@ -1326,6 +1326,10 @@ class ExaminationEvaluationController extends Controller
             throw new Exception($errorMsg);
         }
 
+        $latest_role = AssignExamTeacherModel::where('teacher_id', $teacherId)->orderBy('assign_exam_teacher_id', 'DESC')->first(['role_id', 'assign_exam_teacher_id']);
+
+        $role_id = $latest_role->role_id;
+
         // 🧩 Get current teacher assignment
         // $current_teacher_assignment = AssignExamTeacherModel::where('examination_id', $examination_id)
         //     ->where('teacher_id', $teacherId)
@@ -1335,7 +1339,7 @@ class ExaminationEvaluationController extends Controller
 
         $current_teacher_assignment = AssignExamTeacherModel::where('examination_id', $examination_id)
             ->where('teacher_id', $teacherId)
-            ->where('role_id', $current_role_id)
+            ->where('role_id', $role_id)
             ->first(['role_id', 'assign_exam_teacher_id']);
 
         if (!$current_teacher_assignment) {

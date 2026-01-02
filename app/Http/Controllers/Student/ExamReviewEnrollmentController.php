@@ -327,7 +327,8 @@ class ExamReviewEnrollmentController extends Controller
         ->where(function ($query) {
             $query->where('acsg.is_cencle_result', '!=', 'y')
                   ->orWhereNull('acsg.is_cencle_result');
-        })        
+        })  
+        ->where('acsg.student_id', $student_id)      
         ->whereNull('esrac.examination_schedule_review_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
@@ -373,6 +374,7 @@ class ExamReviewEnrollmentController extends Controller
             $query->where('acsg.name', '=', 'F')
                   ->orWhere('acsg.is_cencle_result', '=', 'y');
         })
+        ->where('acsg.student_id', $student_id)
         ->whereNull('esrac.examination_schedule_review_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
@@ -680,13 +682,13 @@ class ExamReviewEnrollmentController extends Controller
     {
         $student_id = Auth::user()->id;
         $examination_schedule_review_id = $request->examination_schedule_review_id;
-        $program_id = $request->program_id;
+        //$program_id = $request->program_id;
         
         DB::beginTransaction();
         try {
         $application = ExaminationScheduleReviewApplication::where('student_id', $student_id)
             ->where('examination_schedule_review_id', $examination_schedule_review_id)
-            ->where('program_id', $program_id)
+            //->where('program_id', $program_id)
             ->first();
         
         if (!$application) {

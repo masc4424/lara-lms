@@ -6,10 +6,11 @@
     cursor: pointer;
     display: flex;
 }
-.exam-instruction .logo .img-fluid {
+/* commented for loyla demo */
+/* .exam-instruction .logo .img-fluid {
     width: 99px;
     height: 51px;
-}
+} */
 .border-end {
     border-right: 1px solid #dbdade !important;
 }
@@ -351,6 +352,8 @@ $file_path = $all_question_one_file_upload ? App\Helpers\ImageHelper::file_get_p
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
 <script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/exam_ckeditor_manager.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/examination_full_screen.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/exam_calculator.js?v=".time())}}'></script>
 <script>
 	var examId = @json($exam_id);

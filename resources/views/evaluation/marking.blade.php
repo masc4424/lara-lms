@@ -269,89 +269,101 @@ use App\Helpers\ImageHelper;
               </div>
             </div>
 
-           
-            @php $iq =1; @endphp
-            @foreach($questions as $key=>$value)
+              @if(!empty($exam_summary->all_question_one_comment))
               <div class="initail_data">
                 <div class="card mb-4">              
-                  <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6>
+                  <h6 class="card-header"><strong>All Exam Response:</strong></h6>
                   <div class="card-body">
-                    
-                    
-                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
-                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
-                    @endif
-                    
-                    @if($value->desc_ans1 != null)
                     <div id="autosize-demo" rows="3" class="form-control">
-                      {!! $value->desc_ans1 !!}
+                      {!! $exam_summary->all_question_one_comment !!}
                     </div>
-                    @else
-                    <div id="autosize-demo" rows="3" class="form-control">
-                      No answer given
-                    </div>
-                    @endif
                   </div>
                 </div>
               </div>
-
-              <hr />
-
-              <div class="proofread_data d-none">
-
-                <div class="card mb-4 correct" id="correct_{{$iq}}"> 
-                  <div class="d-flex">           
-                    <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6> 
-                    <span class="badge bg-label-success p-2 m-4 fa-2x">4 spelling correction</span> 
-                    <span class="badge bg-label-primary p-2 m-4 fa-2x">1 Grammar correction</span>
-                  </div>  
-                  <div class="card-body">
-
-                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
-                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
-                    @endif
-                    
-                    @if($value->coloured_predicted_ans1 != null)
-                    <div id="autosize-demo" rows="3" class="form-control border border-success" >
-                      {!! $value->coloured_predicted_ans1 !!}
+            @else
+              @php $iq =1; @endphp
+              @foreach($questions as $key=>$value)
+                <div class="initail_data">
+                  <div class="card mb-4">              
+                    <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6>
+                    <div class="card-body">
+                      
+                      
+                      @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                        <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
+                      @endif
+                      
+                      @if($value->desc_ans1 != null)
+                      <div id="autosize-demo" rows="3" class="form-control">
+                        {!! $value->desc_ans1 !!}
+                      </div>
+                      @else
+                      <div id="autosize-demo" rows="3" class="form-control">
+                        No answer given
+                      </div>
+                      @endif
                     </div>
-                    
-
-
-                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-hide="correct_{{$iq}}" data-display="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Original Response</span></button>
-
-                    @endif
                   </div>
                 </div>
 
-                
+                <hr />
 
-                <div class="card mb-4 old d-none" id="old_{{$iq}}"> 
-                  <div class="d-flex">           
-                    <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6> 
-                    <span class="badge bg-label-danger p-2 m-4 fa-2x">4 spelling mistake</span> 
-                    <span class="badge bg-label-warning p-2 m-4 fa-2x">1 Grammar incorrect</span>
-                  </div>  
-                  <div class="card-body">
+                <div class="proofread_data d-none">
 
-                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
-                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
-                    @endif
+                  <div class="card mb-4 correct" id="correct_{{$iq}}"> 
+                    <div class="d-flex">           
+                      <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6> 
+                      <span class="badge bg-label-success p-2 m-4 fa-2x">4 spelling correction</span> 
+                      <span class="badge bg-label-primary p-2 m-4 fa-2x">1 Grammar correction</span>
+                    </div>  
+                    <div class="card-body">
 
-                    @if($value->coloured_original_ans1 != null)
-                    <div id="autosize-demo" rows="3" class="form-control border border-danger" >
-                     {!! $value->coloured_original_ans1 !!}
+                      @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                        <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
+                      @endif
+                      
+                      @if($value->coloured_predicted_ans1 != null)
+                      <div id="autosize-demo" rows="3" class="form-control border border-success" >
+                        {!! $value->coloured_predicted_ans1 !!}
+                      </div>
+                      
+
+
+                      <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-hide="correct_{{$iq}}" data-display="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Original Response</span></button>
+
+                      @endif
                     </div>
-                    
-
-                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-display="correct_{{$iq}}" data-hide="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Correct Response</span></button>
-                    @endif
                   </div>
+
+                  
+
+                  <div class="card mb-4 old d-none" id="old_{{$iq}}"> 
+                    <div class="d-flex">           
+                      <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6> 
+                      <span class="badge bg-label-danger p-2 m-4 fa-2x">4 spelling mistake</span> 
+                      <span class="badge bg-label-warning p-2 m-4 fa-2x">1 Grammar incorrect</span>
+                    </div>  
+                    <div class="card-body">
+
+                      @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                        <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
+                      @endif
+
+                      @if($value->coloured_original_ans1 != null)
+                      <div id="autosize-demo" rows="3" class="form-control border border-danger" >
+                      {!! $value->coloured_original_ans1 !!}
+                      </div>
+                      
+
+                      <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-display="correct_{{$iq}}" data-hide="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Correct Response</span></button>
+                      @endif
+                    </div>
+                  </div>
+                  
                 </div>
-                
-              </div>
-            @php $iq++; @endphp
-            @endforeach          
+              @php $iq++; @endphp
+              @endforeach 
+            @endif           
 
           </div>
 
@@ -577,6 +589,7 @@ use App\Helpers\ImageHelper;
 @if($pdf_file)
 <script>
   var pdfurl = '{{$pdf_file}}';
+  console.log('pdf_file', pdfurl);
   var downloadUrl_ans = '{{ $download_complete_answer_file }}';
   console.log('url_ans:',downloadUrl_ans);
 </script>

@@ -91,7 +91,7 @@
                 <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
                   <div>
                     <div>
-                      <h5 id="accordionHeaderText">Course Subjects ({{$count}})</h5>
+                      <h5 id="accordionHeaderText">Courses ({{$count}})</h5>
                     </div>
                   </div>
                 </button>
@@ -150,7 +150,7 @@
                 <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo1" aria-expanded="true" aria-controls="accordionTwo1">
                   <div>
                     <div>
-                      <h5 id="accordionHeaderText">Backlog Subjects ({{$backlogcourses_count}})</h5>
+                      <h5 id="accordionHeaderText">Backlog Courses ({{$backlogcourses_count}})</h5>
                     </div>
                   </div>
                 </button>

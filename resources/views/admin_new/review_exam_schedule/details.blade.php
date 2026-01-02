@@ -44,11 +44,17 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-    <h5 class="card-header">Review {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Details') }}</h5>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-schedule-id="{{ $schedule_id }}"  data-term-id="{{ $exam_schedule->term_id }}" data-action="{{route('review_exam_schedule.create_schedule_course')}}" data-title="Review Schedule Course">
-          <i class="ti ti-plus me-1"></i>Review {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Course') }}
+    {{-- <div class="d-flex gap-1 justify-content-start mb-3"> --}}
+    <div class="d-flex align-items-md-end align-items-sm-start justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">
+        <a href="{{route('review_exam_schedule', $schedule_id) }}">
+          <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
         </a>
+        Review {{ __('adminstaticword.Schedule') }} Details
+      </h5>
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-schedule-id="{{ $schedule_id }}"  data-term-id="{{ $exam_schedule->term_id }}" data-action="{{route('review_exam_schedule.create_schedule_course')}}" data-title="Review Schedule Course">
+        <i class="ti ti-plus me-1"></i>Review {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Course') }}
+      </a>
     </div>
  
   </div>
@@ -291,7 +297,8 @@
                                       class="btn btn-label-danger waves-effect btn-sm me-2 delete-course" 
                                       data-schedule-id="{{ $schedule_id }}" 
                                       data-course-id="{{ $course['course_id'] }}"
-                                      data-duplicate-count="{{ $course['course_duplicate_count'] }}">
+                                      data-duplicate-count="{{ $course['course_duplicate_count'] }}"
+                                      data-delete-url="{{ route('review-exam-schedule.course.delete', ['review_schedule_id' => $review_schedule_id, 'course_id' => $course['course_id']]) }}">
                                       <i class="ti ti-trash"></i>
                                     </button>
                                   </h2>

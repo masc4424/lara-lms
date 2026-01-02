@@ -205,7 +205,13 @@ window.onload = (function () {
         required: "Select a term",
       },
       program_id: {
+        required: "Select a term category",
+      },
+      university_program_id: {
         required: "Select a program",
+      },
+      course_id: {
+        required: "Select a course",
       },
       publish_date :{
         required: "Please Select a publish Date"
@@ -282,6 +288,52 @@ window.onload = (function () {
         action = $(this).attr('action');
     Swal.fire({
       title: 'Are you sure you want to finalize the ' + termText + ' for students?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
+    $(document).on('submit', '.form-ready-for-process', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+    Swal.fire({
+      title: 'Are you sure you want to the ' + termText + ' is ready for result process?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes',

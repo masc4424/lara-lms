@@ -39,7 +39,7 @@ window.onload = (function () {
 
   $(document).on('click', '.delete-course-btn', function(e) {
     e.preventDefault();
-    var examinationScheduleApplicntCourseId = $(this).data('application-id'); // Changed to use data-id
+    var examinationScheduleApplicntCourseId = $(this).data('application-id'); 
     var button = $(this);
     var courseRow = button.closest('.card');
     

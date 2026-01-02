@@ -60,7 +60,7 @@ class ReviewExamScheduleController extends Controller
 
         if($request->input('term_id'))
         {
-          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.term_id',$request->input('term_id'));
+          $exam_schedules = $exam_schedules->where('es.term_id',$request->input('term_id'));
         }
         if($request->input('university_program_id'))
         {
@@ -70,10 +70,10 @@ class ReviewExamScheduleController extends Controller
         {
           $exam_schedules = $exam_schedules->where('espos.program_id',$request->input('program_id'));
         }
-        // if($request->input('name'))
-        // {
-        //   $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
-        // }
+        if($request->input('name'))
+        {
+          $exam_schedules = $exam_schedules->where('es.schedule_title','like','%'.$request->input('name').'%');
+        }
         if ($request->input('status')) {
           $status = $request->input('status');
       
@@ -403,7 +403,7 @@ class ReviewExamScheduleController extends Controller
    * @return json response
    */
 
-   public function details(Request $request, $sid)
+  public function details(Request $request, $sid)
   {
 
       if ($request->isMethod('post')) {
@@ -419,7 +419,7 @@ class ReviewExamScheduleController extends Controller
               ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id', 'adm_tran_examination_schedule_review.degree_type_id')
               ->where('adm_tran_examination_schedule_review.client_id', Auth::User()->client_id)
               ->where('adm_tran_examination_schedule_review.examination_schedule_review_id', $sid)
-              ->select('adm_tran_examination_schedule_review.*', 'exam_name.name as examination_name', 'term.term_name', 'dt.name as degree')
+              ->select('adm_tran_examination_schedule_review.*', 'exam_name.name as examination_name', 'term.term_name', 'dt.name as degree','term.term_id as term_id', 'es.schedule_title')
               ->first();
 
               if (empty($this->data['exam_schedule'])) {
@@ -445,13 +445,14 @@ class ReviewExamScheduleController extends Controller
 
 
 
-
+      $this->data['schedule_id'] = $this->data['exam_schedule']->examination_schedule_id;
     
       $this->data['final_result']=$final_result;
 
       $this->data['final_hresult']=$schedule_details_hierarchy;
 
-      $this->data['schedule_id'] = $sid;
+      $this->data['review_schedule_id'] = $sid;
+      // dd($this->data['review_schedule_id']);
 
 
       return view(view_admin.'.review_exam_schedule.details',$this->data);
@@ -459,7 +460,7 @@ class ReviewExamScheduleController extends Controller
    
  }
 
-   public function delete(Request $request, $examination_schedule_review_id)
+  public function delete(Request $request, $examination_schedule_review_id)
     {
       if ($request->ajax()) {
           DB::beginTransaction();
@@ -771,116 +772,146 @@ class ReviewExamScheduleController extends Controller
     }
   }
 
-  public function deleteCourseFromSchedule(Request $request)
+  public function deleteCourseFromSchedule(Request $request, $review_schedule_id, $course_id)
   {
-      // $request->validate([
-      //     'schedule_id' => 'required',
-      //     'course_id' => 'required',
+      // dd([
+      //   'review_schedule_id' => $review_schedule_id,
+      //   'course_id' => $course_id,
+      //   'request_method' => $request->method(),
+      //   'all_request_data' => $request->all()
       // ]);
-  
-      try {
-          $scheduleId = $request->review_schedule_id;
-          $courseId = $request->course_id;
-  
-          DB::beginTransaction();
-  
-          $deleted = ExamScheduleDetailsReviewModel::where('examination_schedule_review_id', $scheduleId)
-                       ->where('mst_courses_id', $courseId)
-                       ->delete();
-  
-          if (!$deleted) {
-              throw new \Exception('Course not found');
-          }
-  
-          DB::commit();
-  
+      // Optional: Restrict to DELETE method only
+      if (!$request->isMethod('delete')) {
           return response()->json([
-              'success' => trans('flash.Deleted', ['module' => __('Course')]), 
-              'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Course'])
-          ]);
-  
-      } catch (\Exception $e) {
-          DB::rollBack();
-  
+              'success' => false,
+              'message' => 'Method not allowed. Use DELETE request.'
+          ], 405);
+      }
+
+      // Validate IDs
+      if (!is_numeric($review_schedule_id) || !is_numeric($course_id)) {
           return response()->json([
-              'success' => false, 
-              'message' => 'Error deleting course: ' . $e->getMessage()
+              'success' => false,
+              'message' => 'Invalid schedule or course ID'
           ], 400);
       }
+
+      try {
+          DB::beginTransaction();
+
+          // Check if the record exists before deleting
+          $exists = ExamScheduleDetailsReviewModel::where('examination_schedule_review_id', $review_schedule_id)
+                    ->where('mst_courses_id', $course_id)
+                    ->exists();
+
+          if (!$exists) {
+              DB::rollBack();
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Course not found in this schedule'
+              ], 404);
+          }
+
+          // Delete the course
+          $deleted = ExamScheduleDetailsReviewModel::where('examination_schedule_review_id', $review_schedule_id)
+                    ->where('mst_courses_id', $course_id)
+                    ->delete();
+
+          DB::commit();
+
+          return response()->json([
+              'success' => true,
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Course']),
+              'message' => trans('flash.Deleted', ['module' => __('Course')])
+          ], 200);
+
+      } catch (\Exception $e) {
+          DB::rollBack();
+          
+          \Log::error('Error deleting course from schedule', [
+              'schedule_id' => $review_schedule_id,
+              'course_id' => $course_id,
+              'error' => $e->getMessage()
+          ]);
+
+          return response()->json([
+              'success' => false,
+              'message' => 'Error deleting course: ' . $e->getMessage()
+          ], 500);
+      }
   }
+
   public function createScheduleCourse(Request $request)
   {
-      if ($request->isMethod('post')) {
-        
-          try {
-             
-              $validated = $request->validate([
-                  'review_schedule_id' => 'required',
-                  'university_program_id' => 'required',
-                  'program_id' => 'required',
-                  'course_id' => 'required'
-              ]);
-              // dd('Validated data:', $validated);
-              $existingSchedule = ExamScheduleDetailsReviewModel::where([
-                'examination_schedule_review_id' => $request->review_schedule_id,
-                'mst_courses_id' => $request->course_id
-              ])->first();
-              // dd($existingSchedule);
-
-              if ($existingSchedule) {
-                  return redirect()->back()->with('error', 'This course is already scheduled.');
-                  
-              }
-
+    if ($request->isMethod('post')) {
+      
+        try {
             
-              $exam_schedule_details_data = [
-                  'examination_schedule_review_id' => $request->review_schedule_id,
-                  'mst_courses_id' => $request->course_id,
-                  'created_by' => Auth::id(),
-                  'client_id' => Auth::user()->client_id
-              ];
+            $validated = $request->validate([
+                'review_schedule_id' => 'required',
+                'university_program_id' => 'required',
+                'program_id' => 'required',
+                'course_id' => 'required'
+            ]);
+            // dd('Validated data:', $validated);
+            $existingSchedule = ExamScheduleDetailsReviewModel::where([
+              'examination_schedule_review_id' => $request->review_schedule_id,
+              'mst_courses_id' => $request->course_id
+            ])->first();
+            // dd($existingSchedule);
 
-              $ExamScheduleDetailsId = ExamScheduleDetailsReviewModel::insertGetId($exam_schedule_details_data);
+            if ($existingSchedule) {
+                return redirect()->back()->with('error', 'This course is already scheduled.');
+                
+            }
 
-              return redirect()->back()->with('success', 'Schedule course created successfully.');
-          } catch (\Exception $e) {
-              dd([
-                  'error_occurred' => true,
-                  'error_message' => $e->getMessage(),
-                  'error_code' => $e->getCode(),
-                  'error_trace' => $e->getTrace()
-              ]);
-              return redirect()->back()->with('error', 'An error occurred while creating the schedule course: ' . $e->getMessage());
-          }
-      }
-  
-        
-  
-      try {
           
-          $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-          $universityPrograms = UniversityProgramModel::getClientProgram($parentChildAccount);
-          $programs = ProgramModel::getClientProgram();
-          $courses = Course::getClientCourse();
-  
-         
-          $schedule_id = $request->input('review_schedule_id');
-  
-         
-          $formHtml = view(view_admin . '.review_exam_schedule.create_schedule_course', [
-              'universityPrograms' => $universityPrograms,
-              'programs' => $programs,
-              'courses' => $courses,
-              'review_schedule_id' => $schedule_id 
-          ])->render();
-  
-          return \Response::json([
-              'html' => $formHtml,
-              'action' => route('review_exam_schedule.create_schedule_course')
-          ]);
-      } catch (\Exception $e) {
-          return \Response::json(['error' => $e->getMessage()], 500);
-      }
+            $exam_schedule_details_data = [
+                'examination_schedule_review_id' => $request->review_schedule_id,
+                'mst_courses_id' => $request->course_id,
+                'created_by' => Auth::id(),
+                'client_id' => Auth::user()->client_id
+            ];
+
+            $ExamScheduleDetailsId = ExamScheduleDetailsReviewModel::insertGetId($exam_schedule_details_data);
+
+            return redirect()->back()->with('success', 'Schedule course created successfully.');
+        } catch (\Exception $e) {
+            dd([
+                'error_occurred' => true,
+                'error_message' => $e->getMessage(),
+                'error_code' => $e->getCode(),
+                'error_trace' => $e->getTrace()
+            ]);
+            return redirect()->back()->with('error', 'An error occurred while creating the schedule course: ' . $e->getMessage());
+        }
+    }
+
+    try {
+        
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $universityPrograms = UniversityProgramModel::getClientProgram($parentChildAccount);
+        $programs = ProgramModel::getClientProgram();
+        $courses = Course::getClientCourse();
+
+        
+        $schedule_id = $request->input('review_schedule_id');
+
+        
+        $formHtml = view(view_admin . '.review_exam_schedule.create_schedule_course', [
+            'universityPrograms' => $universityPrograms,
+            'programs' => $programs,
+            'courses' => $courses,
+            'review_schedule_id' => $schedule_id 
+        ])->render();
+
+        return \Response::json([
+            'html' => $formHtml,
+            'action' => route('review_exam_schedule.create_schedule_course')
+        ]);
+    } catch (\Exception $e) {
+        return \Response::json(['error' => $e->getMessage()], 500);
+    }
   }
   
 

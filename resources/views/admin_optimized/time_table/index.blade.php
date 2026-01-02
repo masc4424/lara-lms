@@ -15,7 +15,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr.css/flatpickr.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 @section('body')
@@ -121,7 +121,7 @@
                 data-placeholder="{{__('adminstaticword.Select')}} Course"
                 data-id="course_id"
                 data-next-id="section"
-                data-next-url="{{ route('ajax.getSectionListByCourse') }}">
+                data-next-url="{{ route('ajax.getSectionByAcademicStructureId') }}">
           <option value="">All Courses</option>
           @foreach($courses as $id => $name)
             <option value="{{ $id }}" @if($selected_course_id == $id) selected @endif>

@@ -176,7 +176,7 @@ window.onload = (function () {
       /*program_id: {
         required: true,
       },*/
-      schedule_pdf: {
+      schedule_review_pdf: {
         required: true,
         extension: "pdf|doc|docx|xls|xlsx|jpg|jpeg|png|gif",
         filesize: 10
@@ -204,13 +204,13 @@ window.onload = (function () {
       term_id: {
         required: "Select a term",
       },
-      program_id: {
-        required: "Select a program",
-      },
+      // program_id: {
+      //   required: "Select a program",
+      // },
       publish_date :{
         required: "Please Select a publish Date"
       },
-      schedule_pdf: {
+      schedule_review_pdf: {
         required: "Please select a file",
         extension: "Please upload a valid file format",
         filesize: "File size must be less than 10 MB"
@@ -386,64 +386,85 @@ $(document).on("click", ".delete-semester", function () {
   });
 });
 
-$(document).on("click", ".delete-course", function () {
-  event.preventDefault();
-  var row = $(this).closest(".accordion-item");
-  var schedule_id = $(this).data("schedule-id");
-  var course_id = $(this).data("course-id");
-  var duplicate_count = $(this).data("duplicate-count");
-  var csrfToken = getCsrfToken(); // Get CSRF token dynamically
-  var action = "/review-exam-schedule/" + review_schedule_id + "/course/" + course_id;
+$(document).on("click", ".delete-course", function (event) {
+    event.preventDefault();
+    
+    var row = $(this).closest(".accordion-item");
+    var delete_course_url = $(this).data("delete-url"); // Get URL from data attribute
+    var duplicate_count = $(this).data("duplicate-count");
+    var csrfToken = getCsrfToken();
 
-  console.log("Schedule ID:", review_schedule_id);
-  console.log("Course ID:", course_id);
-  console.log("CSRF Token:", csrfToken); // Debugging
+    console.log("Delete URL:", delete_course_url);
+    console.log("Duplicate Count:", duplicate_count);
+    console.log("CSRF Token:", csrfToken);
 
-  Swal.fire({
-      title: duplicate_count > 0 ? 'Are you sure? Deleting this course will remove it from multiple programs or semester' : 'Are you sure you want to delete this course?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, Delete',
-      cancelButtonText: 'No',
-      customClass: {
-          confirmButton: 'btn btn-primary me-3',
-          cancelButton: 'btn btn-label-secondary'
-      },
-      buttonsStyling: false
-  }).then(function (result) {
-      if (result.value) {
-          $.ajax({
-              url: action,
-              type: 'DELETE',
-              headers: {
-                  "X-CSRF-TOKEN": csrfToken
-              },
-              success: function(response) {
-                  if (response.success) {
-                      Swal.fire({
-                          title: response.success,
-                          text: response.success_details,
-                          icon: 'success',
-                          customClass: {
-                              confirmButton: 'btn btn-primary'
-                          },
-                          buttonsStyling: false
-                      }).then(() => {
-                        //alert(row.data('row-course-id'));
-                         // row.data('row-course-id').remove(); // Remove deleted course from UI
-                          var courseId = row.data('row-course-id');
-                          $(`[data-row-course-id="${courseId}"]`).remove();
-                      });
-                  } else {
-                      toastr.error(response.message);
-                  }
-              },
-              error: function() {
-                  toastr.error("Something went wrong! Please try again.");
-              }
-          });
-      }
-  });
+    Swal.fire({
+        title: duplicate_count > 0 
+            ? 'Are you sure? Deleting this course will remove it from multiple programs or semesters' 
+            : 'Are you sure you want to delete this course?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'No',
+        customClass: {
+            confirmButton: 'btn btn-primary me-3',
+            cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
+    }).then(function (result) {
+        if (result.value) {
+            $.ajax({
+                url: delete_course_url, // Use the URL from data attribute
+                type: 'DELETE',
+                headers: {
+                    "X-CSRF-TOKEN": csrfToken,
+                    "Accept": "application/json"
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Deleted!',
+                            text: response.success_details,
+                            icon: 'success',
+                            customClass: {
+                                confirmButton: 'btn btn-primary'
+                            },
+                            buttonsStyling: false
+                        }).then(() => {
+                            // Remove deleted course from UI
+                            var courseId = row.data('row-course-id');
+                            if (courseId) {
+                                $(`[data-row-course-id="${courseId}"]`).remove();
+                            } else {
+                                row.remove();
+                            }
+                        });
+                    } else {
+                        toastr.error(response.message || "Failed to delete course");
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("Error Response:", xhr.responseJSON);
+                    
+                    var errorMessage = "Something went wrong! Please try again.";
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    }
+                    
+                    Swal.fire({
+                        title: 'Error!',
+                        text: errorMessage,
+                        icon: 'error',
+                        customClass: {
+                            confirmButton: 'btn btn-primary'
+                        },
+                        buttonsStyling: false
+                    });
+                }
+            });
+        }
+    });
 });
   
 // Get Form
@@ -485,7 +506,7 @@ $(document).on('click', '.form-open', function() {
               var scheduleId = $('.form-open').data('schedule-id');
               
               // Add hidden inputs
-              $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="schedule_id" value="' + scheduleId + '">');
+              $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="review_schedule_id" value="' + scheduleId + '">');
               $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="term_id" value="' + termId + '">');
               
               // Initialize select2 and other plugins

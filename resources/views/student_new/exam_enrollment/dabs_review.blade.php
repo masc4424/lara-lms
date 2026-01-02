@@ -19,7 +19,7 @@
 @section('body')
 @php
 $firstCourse = $selectedCourses->first();
-$firstBacklogCourse = $selectedBacklogCourses->first();
+// $firstBacklogCourse = $selectedBacklogCourses->first();
 @endphp
     <div class="d-flex justify-content-between gap-1 mb-3">
       <div class="d-flex">
@@ -106,7 +106,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
       </div>
     </div>
   </div>
-  @if($selectedBacklogCourses->count() > 0)
+  {{-- @if($selectedBacklogCourses->count() > 0)
     <div class="row g-2 mb-2">
       <div class="col">
         <div class="accordion" id="accordionExample">
@@ -172,7 +172,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
         </div>
       </div>
     </div>
-  @endif
+  @endif --}}
     {{-- @if($selectedCourses->count() > 0)
         <div class="alert alert-info">
             <i class="ti ti-info-circle me-2"></i>
@@ -180,9 +180,9 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
         </div>
     @endif --}}
     @if($is_enrollment_finalise == 'n')
-      @if (($firstCourse && $firstCourse->is_approved == 'n') || ($firstBacklogCourse && $firstBacklogCourse->is_approved == 'n'))
+      @if (($firstCourse && $firstCourse->is_approved == 'n'))
         <div class="d-flex float-end mt-2">
-          @if($selectedCourses->count() > 0)
+          @if($selectedCourses->count() > 0 || $selectedBacklogCourses->count() > 0)
               <button type="submit"  class="btn btn-primary">
                   Submit Final Application
               </button>
