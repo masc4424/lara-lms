@@ -28,7 +28,7 @@
   <div class="col-md-6 mb-2">
     <label for="dobBackdrop" class="form-label">Semester <span class="text-danger">*</span></label>
     <div class="form-group">
-    <select name="program_id" id="program_id" class="form-contro select2"  data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_exam_schedule')}}" data-next-value="{{old('course_id')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}">
+    <select name="program_id" id="program_id" class="form-control select2"  data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_exam_schedule')}}" data-next-value="{{old('course_id')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}">
         <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
     </select>
 
