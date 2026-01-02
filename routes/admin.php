@@ -2367,7 +2367,7 @@ Route::prefix('question')->group(function (){
                 });
 
                 Route::prefix('review-exam-schedule')->group(function (){
-                    Route::any('/{examination_schedule_id}', 'ReviewExamScheduleController@index')->name('review_exam_schedule');
+                    Route::any('/review_exam_list/{examination_schedule_id}', 'ReviewExamScheduleController@index')->name('review_exam_schedule');
                     Route::any('/create/{examination_schedule_id}', 'ReviewExamScheduleController@create')->name('review_exam_schedule.create');
                     Route::any('/details/{sid}', 'ReviewExamScheduleController@details')->name('review_exam_schedule.details');
                     Route::any('/delete/{examination_schedule_review_id}', 'ReviewExamScheduleController@delete')->name('review_exam_schedule.delete');
@@ -2376,7 +2376,7 @@ Route::prefix('question')->group(function (){
                     Route::post('/delete-semester','ReviewExamScheduleController@deleteSemesterFromSchedule')->name('review_exam_schedule.delete_semester');
                     // Route::delete('/{review_schedule_id}/course/{course_id}', 'ReviewExamScheduleController@deleteCourseFromSchedule');
                     Route::any('/review-exam-schedule/{review_schedule_id}/course/{course_id}', 'ReviewExamScheduleController@deleteCourseFromSchedule')->name('review-exam-schedule.course.delete');
-                    Route::any('/create_schedule', 'ReviewExamScheduleController@createScheduleCourse')->name('review_exam_schedule.create_schedule_course');
+                    Route::any('/review-exam-create-schedule', 'ReviewExamScheduleController@reviewcreateScheduleCourse')->name('review_exam_schedule.review_exam_create_schedule_course');
                     Route::any('/schedule/course', 'ReviewExamScheduleController@storeScheduleCourse')->name('review_exam_schedule.store_schedule_course');
                     //Route::post('/process-automation', 'ReviewExamScheduleController@processAutomation')->name('exam_schedule.process_automation');
                     // Route::any('/student-enrollment-regular/{examination_schedule_id}', 'ExamScheduleController@student_enrollment_regular')->name('exam_schedule.student_enrollment_regular');

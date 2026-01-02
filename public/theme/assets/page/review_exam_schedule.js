@@ -472,6 +472,7 @@ $(document).on('click', '.form-open', function() {
   var title = $(this).data('title'),
       ajaxFormUrl = $(this).data('action');
   var termId = $(this).data('term-id');
+  console.log('ajaxFormUrl:', ajaxFormUrl);
 
   $.ajax({
       headers: {
