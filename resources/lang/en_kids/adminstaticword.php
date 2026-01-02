@@ -1290,4 +1290,5 @@ return [
     'AWSBucket' => 'AWS Bucket',
     'Employee' => 'Employee',
     'CTO' => 'Dean Academic',
+    'MentorshipDiary' => 'Mentorship Diary',
 ];
