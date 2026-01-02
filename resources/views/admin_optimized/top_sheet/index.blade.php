@@ -131,38 +131,111 @@
     </div>
   </div>
 </div>
-<div class="card">
-  <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('top_sheet')}}" data-page="{{__('adminstaticword.TopSheet')}}">
-    <table class="datatables-ajax table">
-      <thead>
-        <tr>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Foil') }}</th>
-          <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
-          <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}.</th>
-          <th>{{ __('adminstaticword.No') }}. {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Student') }}</th>
-          <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Evaluation') }}</th>
-          <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.scrutiny') }}</th>
-          <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.hoe') }}</th>
-          <th>{{ __('adminstaticword.Evaluator') }}</th>
-          <th>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</th>
-          <th>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</th>
-          <th>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</th>
-          <th>{{ __('adminstaticword.scrutinizer') }}</th>
-          <th>{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</th>
-          <th>{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</th>
-          <th>{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</th>
-          <th>{{ __('adminstaticword.hoe') }}</th>
-          <th>{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</th>
-          <th>{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</th>
-          <th>{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</th>
-        </tr>
-      </thead>
-    </table>
+<div class="col-xl-12">
+  <div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs nav-fill" role="tablist">
+      <li class="nav-item">
+        <a href="{{route('top_sheet')}}" class="nav-link <?=$segment == "review" ? "" : "active" ?>" role="tab">
+          Regular
+        </a>
+      </li>
+      </li>
+      <li class="nav-item">
+        <a href="{{route('top_sheet.review')}}" class="nav-link <?=$segment == "review" ? "active" : "" ?>" role="tab">
+          Review
+        </a>
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">       
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">       
+      </li>  
+    </ul>
   </div>
 </div>
+@if($segment != 'review')
+  <div class="card">
+    <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('top_sheet')}}" data-page="{{__('adminstaticword.TopSheet')}}">
+      <table class="datatables-ajax table">
+        <thead>
+          <tr>
+            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            <th class="text-center">{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Foil') }}</th>
+            <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
+            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
+            <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}.</th>
+            <th>{{ __('adminstaticword.No') }}. {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Student') }}</th>
+            <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Evaluation') }}</th>
+            <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.scrutiny') }}</th>
+            <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.hoe') }}</th>
+            <th>{{ __('adminstaticword.Evaluator') }}</th>
+            <th>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.scrutinizer') }}</th>
+            <th>{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.hoe') }}</th>
+            <th>{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
+  </div>
+@endif
+@if($segment == 'review')
+  <div class="card">
+    <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('top_sheet.review')}}" data-page="{{__('adminstaticword.TopSheet')}}">
+      <table class="datatables-ajax-1 table">
+        <thead>
+          <tr>
+            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            <th class="text-center">{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Foil') }}</th>
+            <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
+            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
+            <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}.</th>
+            <th>{{ __('adminstaticword.No') }}. {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Student') }}</th>
+            {{-- <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Evaluation') }}</th> --}}
+            <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.scrutiny') }}</th>
+            <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.hoe') }}</th>
+            {{-- <th>{{ __('adminstaticword.Evaluator') }}</th>
+            <th>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</th> --}}
+            <th>{{ __('adminstaticword.scrutinizer') }}</th>
+            <th>{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.hoe') }}</th>
+            <th>{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</th>
+            <th>{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
+  </div>
+@endif
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
