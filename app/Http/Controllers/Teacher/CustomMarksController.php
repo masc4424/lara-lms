@@ -931,8 +931,11 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
     
 
-    public function rubric_assessment_student(Request $request, $cid, $mshid, $msid, $sid, $up_id)
-    {   
+    public function rubric_assessment_student(Request $request, $cid, $mshid, $msid, $sid, $up_id = null)
+    {   $sectionCreateMethod = DB::table('adm_client_settings_value')
+            ->where('client_id', Auth::user()->client_id)
+            ->value('section_create_method');
+
         if ($request->ajax()) {
             if ($request->isMethod('post')) {
                 $rule = [
@@ -1139,19 +1142,28 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         $selectedSectionId = $sid;
         $selectedUniversityProgramId = $up_id;
 
-        if (!$selectedSectionId && !empty($course_sections)) {
-            $firstSection = $course_sections->first();
-            $selectedSectionId = $firstSection->section_id ?? 0;
-            $selectedUniversityProgramId = $firstSection->university_program_id ?? null;
+        if (
+            !$selectedSectionId ||
+            ($sectionCreateMethod === 'by_program_with_section' && !$selectedUniversityProgramId)
+        ) {
+            if (!empty($course_sections)) {
+                $firstSection = $course_sections->first();
+                $selectedSectionId = $selectedSectionId ?: $firstSection->section_id;
+                $selectedUniversityProgramId = $selectedUniversityProgramId ?: $firstSection->university_program_id;
+            }
         }
 
-        if ($selectedUniversityProgramId) {
-            $active_section = $course_sections->where('section_id', $selectedSectionId)
-                                            ->where('university_program_id', $selectedUniversityProgramId)
-                                            ->first();
+        if ($sectionCreateMethod === 'by_program_with_section') {
+            $active_section = $course_sections
+                ->where('section_id', $selectedSectionId)
+                ->where('university_program_id', $selectedUniversityProgramId)
+                ->first();
         } else {
-            $active_section = $course_sections->where('section_id', $selectedSectionId)->first();
+            $active_section = $course_sections
+                ->where('section_id', $selectedSectionId)
+                ->first();
         }
+
 
         $this->data['active_section'] = $active_section;
         $this->data['selectedSectionId'] = $selectedSectionId;
@@ -1177,12 +1189,14 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
             ->where('cs.client_id', Auth::User()->client_id)
             ->where('cs.course_id', $cid)
             ->where('u.status',1)
-            ->when($selectedSectionId, function ($query) use ($selectedSectionId) {
-                return $query->where('cs.section_id', $selectedSectionId);
-            })
-            ->when($selectedUniversityProgramId, function ($query) use ($selectedUniversityProgramId) {
-                return $query->where('cs.university_program_id', $selectedUniversityProgramId);
-            })
+            ->where('cs.section_id', $selectedSectionId)
+            ->when(
+                $sectionCreateMethod === 'by_program_with_section' && $selectedUniversityProgramId,
+                function ($query) use ($selectedUniversityProgramId) {
+                    $query->where('cs.university_program_id', $selectedUniversityProgramId);
+                }
+            )
+
             ->groupBy('cs.user_id')
             ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id'
                 ])
@@ -1200,6 +1214,10 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
     {
         $course = Course::where('id', $cid)->first();
         $mst_courses_id = $course->mst_courses_id;
+        $sectionCreateMethod = DB::table('adm_client_settings_value')
+            ->where('client_id', Auth::user()->client_id)
+            ->value('section_create_method');
+
         if ($request->isMethod('post')) {
             try {
                 $formType = $request->input('form_type', 'submit');
@@ -1264,12 +1282,14 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                     ->where('cs.client_id', Auth::User()->client_id)
                     ->where('cs.course_id', $cid)
                     ->where('u.status',1)
-                    ->when($selectedSectionId, function ($query) use ($selectedSectionId) {
-                        return $query->where('cs.section_id', $selectedSectionId);
-                    })
-                    ->when($selectedUniversityProgramId, function ($query) use ($selectedUniversityProgramId) {
-                        return $query->where('cs.university_program_id', $selectedUniversityProgramId);
-                    })
+                    ->where('cs.section_id', $selectedSectionId)
+                    ->when(
+                        $sectionCreateMethod === 'by_program_with_section' && $selectedUniversityProgramId,
+                        function ($query) use ($selectedUniversityProgramId) {
+                            $query->where('cs.university_program_id', $selectedUniversityProgramId);
+                        }
+                    )
+
                     ->groupBy('cs.user_id')
                     ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id'
                         ])
