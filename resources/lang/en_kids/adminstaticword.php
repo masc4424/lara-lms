@@ -1288,4 +1288,6 @@ return [
     'SupportEmail' => 'Support Email',
     'SupportPhone' => 'Support Phone',
     'AWSBucket' => 'AWS Bucket',
+    'Employee' => 'Employee',
+    'CTO' => 'Dean Academic',
 ];
