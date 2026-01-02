@@ -44,6 +44,9 @@ class ReviewExamScheduleController extends Controller
    */
   public function index(Request $request, $exam_schedule_id)
   {
+    if(!permissionCheck(['review_exam_schedule', 'All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
     if ($request->ajax()) {
       try
       {

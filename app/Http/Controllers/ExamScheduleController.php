@@ -181,10 +181,11 @@ class ExamScheduleController extends Controller
                                     } else {
                                         $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Allow Student for Enrollment">Allow Student for Enrollment</a>';
                                     }
-                                    $btn .= '<div class="dropdown-divider"></div>';
+                                    // $btn .= '<div class="dropdown-divider"></div>';
                                 }  
                             }
                             if($exam_schedule_finalise){
+                                $btn .= '<div class="dropdown-divider"></div>';
                                 $disabled = ($row->is_enrollment_finalise === 'y') ? 'disabled' : '';
                                 $btn.= '<form class="form-finalise" id="form_finalise_'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.finalise",$row->examination_schedule_id).'" method="post">
                                             '.csrf_field().'
@@ -192,14 +193,13 @@ class ExamScheduleController extends Controller
                                                 Finalise Student Application Process
                                             </button>
                                         </form>';
-                                $btn .= '<div class="dropdown-divider"></div>';
                             }
                             if($exam_schedule_delete){
+                                $btn .= '<div class="dropdown-divider"></div>';
                                 $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.delete",$row->examination_schedule_id).'" method="post">
                                             '.csrf_field().'
                                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                                         </form>';
-                                $btn .= '<div class="dropdown-divider"></div>';
                             }
                             // if (isset($row->is_ready_for_result) && $row->is_ready_for_result === 'n') {
                             //     $btn.= '<form class="form-ready-for-process" id="form_ready_for_process'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.ready_for_result_process",$row->examination_schedule_id).'" method="post">
@@ -223,6 +223,7 @@ class ExamScheduleController extends Controller
                             //     $btn .= '<div class="dropdown-divider"></div>';
                             // }
                             if($review_exam_schedule){
+                                $btn .= '<div class="dropdown-divider"></div>';
                                 $disabled = ($row->is_enrollment_finalise === 'n') ? 'disabled' : '';
                                 $btn.= '<a href="'.route('review_exam_schedule', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item '.$disabled.'" data-title="Review Exam Schedule">Review Exam Schedule</a>';
                                 //   $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item form-finalise" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
