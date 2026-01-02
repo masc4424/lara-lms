@@ -113,6 +113,12 @@ $(function () {
       send_date_time: {
         required: true,
       },
+      'specific_role_user_email[]': {
+        required: function(element) {
+          // Only required if the checkbox is checked
+          return $('#is_specific_role').is(':checked');
+        }
+      },
     },
     messages: {
       msg_title: {
@@ -123,6 +129,9 @@ $(function () {
       },
       send_date_time: {
         required: "Please choose publish date",
+      },
+      'specific_role_user_email[]': {
+        required: "Please select at least one email",
       },
     },
     errorElement: 'span',

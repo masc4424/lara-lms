@@ -117,8 +117,8 @@
 
                 <div class="col-md-12 mb-3 mt-4 d-none" id="specific_role_user">
                     <div>
-                        <label class="form-label" for="specific_role_user_email">Email(s)</label>
-                        <select name="specific_role_user_email[]" id="specific_role_user_email" class="form-select color-dropdown select2" multiple>
+                        <label class="form-label" for="specific_role_user_email">Email(s)<span class="text-danger">*</span></label>
+                        <select name="specific_role_user_email[]" id="specific_role_user_email" class="form-select color-dropdown select2" data-placeholder="Select emails" multiple>
                             
                             @if ($user_mails)
                                 @foreach ($user_mails as $mail)
