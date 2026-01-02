@@ -23,7 +23,7 @@
             <a href="{{ session('back_url', route('student.backlog-exam-enrollment.index')) }}">
               <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
             </a>
-        <h4 class="card-header">New Exam Enrollment</h4>
+        <h4 class="card-header">New Backlog Exam Enrollment</h4>
       </div>
   </div>
 </div>
@@ -31,7 +31,7 @@
   <div class="card">
     <div class="card-body">
       @php
-        $firstCourse = $backlogcourses->first();
+        $firstCourse = $backlogcourses_new->first();
       @endphp
 
       @if($firstCourse)
