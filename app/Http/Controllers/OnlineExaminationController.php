@@ -891,9 +891,17 @@ class OnlineExaminationController extends Controller
     $current_datetime = date('Y-m-d H:i:s');
     $exam_session = Session::get('exam_session');
     // $this->route_exam = $exam_session['route_exam'];
+    $examination_id = $exam_session['examination_id'];
+    $exam_type = ExaminationModel::where('examination_id', '=', $examination_id)
+    ->value('exam_type');
     if(Auth::User()->user_type == 's') {
       if($exam_screen_name == 'soe'){
-        $this->route_exam = route('myexams.simple_online_exam');
+        if($exam_type == 'a') {
+          $this->route_exam = route('student.assignments');
+        }
+        else{
+          $this->route_exam = route('myexams.simple_online_exam');
+        }
       }
       else{
         $this->route_exam = route('myexams.show');
