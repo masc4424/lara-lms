@@ -564,6 +564,14 @@ class ExamEnrollmentController extends Controller
         $examination_schedule_id = $request->examination_schedule_id;
         $schedule = ExamScheduleModel::find($examination_schedule_id);
         $student_id = Auth::user()->id;
+        $current_program = ProgramStudentModel::where('user_id', Auth::user()->id)
+                                        ->where('is_active', '=', 'y')
+                                        ->first();
+
+        $current_program_id = $current_program ? $current_program->program_id : null;
+        if (!$current_program_id) {
+            return redirect()->back()->with('error', 'No active program found for the student.');
+        }
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id') 
         ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id') 
         ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')

@@ -53,7 +53,7 @@
 
 <div class="row">
   <div class="col-12">
-    <form id="validation-form" class="g-3" method="post" action="{{route('teacher.mentors.addSession')}}">
+    <form id="validation-form" class="g-3" method="post" data-action="{{route('teacher.mentors.addSession')}}">
       {{ csrf_field() }}
       <div class="card">
         <div class="card-body">
@@ -106,7 +106,7 @@
               </label>
             </div>
           </div>
-          <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
+          {{-- <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
             @foreach($weekdays as $key => $weekday)
             <div class="col-md mb-md-0">
               <div class="form-check custom-option custom-option-icon mb-2">
@@ -125,7 +125,7 @@
               </div>
             </div>
             @endforeach
-          </div>
+          </div> --}}
           <div class="row">
             <div class="col-md-6 mb-2">
               <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
@@ -139,7 +139,7 @@
             <div class="col-md-6 mb-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
               <label for="end_date" class="form-label">End Date <span class="text-danger">*</span></label>
               <div class="form-group">
-                <div class="input-group datepicker-disable-past end-datepicker" id="datepickerEnd">
+                <div class="input-group {{($back_log_routine_enabled_data->back_log_routine_enabled == 'n') ? 'datepicker-disable-past' : 'datepicker'}} end-datepicker" id="datepickerEnd">
                   <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{ old('end_date') }}" autocomplete="off" data-input required>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
@@ -147,11 +147,11 @@
             </div>
           </div>
           <div class="row">
-            <div class="col-md mb-md-0">
+            <div class="col-md mb-md-0 non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}} form-group">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
-              <div class="form-group mb-2">
-                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
-              </div>
+              {{-- <div class="form-group mb-2"> --}}
+                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker-24" placeholder="00:00 hrs" value="{{ old('begin_at') }}">
+              {{-- </div> --}}
             </div>
             <div class="col-md mb-md-0">
               <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
@@ -186,6 +186,52 @@
         </div>
       </div>
 
+      <div class="row ms-0 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}" id="repetition-container">
+        <div class="row repetition-item mb-3" data-key="0">
+          <div class="card mt-2">
+            <div class="card-body">
+              <div class="row mb-2">
+                <div class="col-md-12">
+                  <label for="" class="form-label">Start Time <span class="text-danger">*</span></label>
+                  <div class="form-group mb-2">
+                    <input type="text" 
+                          name="repetition_start_time[]" 
+                          class="form-control timepicker-24" 
+                          placeholder="00:00 hrs" 
+                          value="{{old('repetition_start_time.0')}}">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                @foreach($weekdays as $key => $weekday)
+                <div class="col-md mb-md-0">
+                  <div class="form-check custom-option custom-option-icon mb-2">
+                    <label class="form-check-label custom-option-content" for="customCheckboxIcon_0_{{$key}}">
+                      <span class="custom-option-body">
+                        <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
+                      </span>
+                      <input class="form-check-input repetition_week" 
+                            type="checkbox" 
+                            name="repetition_0_{{$weekday}}" 
+                            value="y" 
+                            id="customCheckboxIcon_0_{{$key}}"
+                            {{old('repetition_0_'.$weekday) == 'y' ? 'checked' : ''}}>
+                    </label>
+                  </div>
+                </div>
+                @endforeach
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
+        <button type="button" class="btn btn-sm text-primary" id="add-repetition-row">
+          <i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.More') }}
+        </button>
+      </div>
+
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit" name="create_routine" value="save">
           Save
@@ -200,5 +246,8 @@
 
 @endsection
 @section('scripts')
+<script>
+  var incidentRow = "{{ route('teacher.mentors.addRepetitionRow') }}";
+</script>
 <script src='{{asset(theme."assets/page/teacher/mentorship_session_list.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
