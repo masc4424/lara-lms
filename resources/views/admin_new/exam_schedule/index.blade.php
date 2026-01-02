@@ -139,7 +139,7 @@
           <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.On') }}</th>
           <th>{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.Term') }}</th>
-          <th>{{ __('adminstaticword.Degree') }}</th>
+          {{-- <th>{{ __('adminstaticword.Degree') }}</th> --}}
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

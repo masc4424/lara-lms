@@ -17,7 +17,7 @@ window.onload = (function () {
         {data: 'schedule_on', name: 'schedule_on', width: '15%'},
         {data: 'publish_date', name: 'publish_date', width: '15%'},
         {data: 'term_name', name: 'term_name', width: '10%'},
-        {data: 'degree', name: 'degree', width: '10%'},
+        //{data: 'degree', name: 'degree', width: '10%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -34,14 +34,14 @@ window.onload = (function () {
         //     selectAllRender: '<input type="checkbox" class="form-check-input">'
         //   }
         // },
+        // {
+        //   targets: 4,
+        //   render: function(data, type, full, meta) {
+        //     return data ? data : '-';
+        //   }
+        // },
         {
           targets: 4,
-          render: function(data, type, full, meta) {
-            return data ? data : '-';
-          }
-        },
-        {
-          targets: 5,
             render: function (data, type, full, meta) {
               var isActive = full['is_active'];
               var isFinalised = full['is_enrollment_finalise'];
@@ -63,7 +63,7 @@ window.onload = (function () {
             }
         },
         { 
-          targets: 6, 
+          targets: 5, 
           orderable:  false,
         }
       ],

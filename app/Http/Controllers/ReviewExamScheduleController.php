@@ -780,7 +780,6 @@ class ReviewExamScheduleController extends Controller
       //   'request_method' => $request->method(),
       //   'all_request_data' => $request->all()
       // ]);
-      // Optional: Restrict to DELETE method only
       if (!$request->isMethod('delete')) {
           return response()->json([
               'success' => false,
@@ -788,7 +787,6 @@ class ReviewExamScheduleController extends Controller
           ], 405);
       }
 
-      // Validate IDs
       if (!is_numeric($review_schedule_id) || !is_numeric($course_id)) {
           return response()->json([
               'success' => false,
@@ -799,7 +797,6 @@ class ReviewExamScheduleController extends Controller
       try {
           DB::beginTransaction();
 
-          // Check if the record exists before deleting
           $exists = ExamScheduleDetailsReviewModel::where('examination_schedule_review_id', $review_schedule_id)
                     ->where('mst_courses_id', $course_id)
                     ->exists();
@@ -812,7 +809,6 @@ class ReviewExamScheduleController extends Controller
               ], 404);
           }
 
-          // Delete the course
           $deleted = ExamScheduleDetailsReviewModel::where('examination_schedule_review_id', $review_schedule_id)
                     ->where('mst_courses_id', $course_id)
                     ->delete();
@@ -841,8 +837,10 @@ class ReviewExamScheduleController extends Controller
       }
   }
 
-  public function createScheduleCourse(Request $request)
+  public function reviewcreateScheduleCourse(Request $request)
   {
+    // \Log::info('Route hit!');
+    // dd(123);
     if ($request->isMethod('post')) {
       
         try {
@@ -907,7 +905,7 @@ class ReviewExamScheduleController extends Controller
 
         return \Response::json([
             'html' => $formHtml,
-            'action' => route('review_exam_schedule.create_schedule_course')
+            'action' => route('review_exam_schedule.review_exam_create_schedule_course')
         ]);
     } catch (\Exception $e) {
         return \Response::json(['error' => $e->getMessage()], 500);

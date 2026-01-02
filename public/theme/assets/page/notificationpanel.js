@@ -32,9 +32,10 @@ window.onload = (function () {
     $('#is_specific_role').on('change', function() {
         if ($(this).is(':checked')) {
             $('#specific_role_user').removeClass('d-none');
+            loadSelect2();
         } else {
             $('#specific_role_user').addClass('d-none');
-            $('#specific_role_user_email').html('');
+            $('#specific_role_user_email').val(null).trigger('change');
         }
     });
 
