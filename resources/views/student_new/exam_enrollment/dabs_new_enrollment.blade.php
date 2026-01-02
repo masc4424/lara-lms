@@ -31,7 +31,7 @@
   <div class="card">
     <div class="card-body">
       @php
-        $firstCourse = $courses->first();
+        $firstCourse = $courses_new->first();
       @endphp
 
       @if($firstCourse)
@@ -115,7 +115,7 @@
       </div>
     </div>
   </div>
-  @if ($backlog_count > 0)
+  {{-- @if ($backlog_count > 0)
   <div class="row g-2 mb-2">
     <div class="col">
       <div class="accordion" id="accordionExample">
@@ -166,7 +166,7 @@
       </div>
     </div>
   </div>
-  @endif
+  @endif --}}
   <div id="selected-courses-container"></div>
   <div class="d-flex float-end mt-2">
     <button type="reset" class="btn btn-label-primary me-2">Clear All</button>

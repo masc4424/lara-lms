@@ -201,7 +201,7 @@ class ExamEnrollmentController extends Controller
                     else{
                         if (strtolower($row['status']) == 'p') {
                         
-                        if (strtolower($row['final']) == 'n') {
+                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
                             $btn .= '<a href="' . route('student.exam-enrollment.dabs_create', parameters: ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-warning">
                                         Incomplete Form
                                      </a>';
@@ -223,7 +223,7 @@ class ExamEnrollmentController extends Controller
                         }      
                     }                      
                     elseif (strtolower($row['status']) == 'wp') {
-                        if (strtolower($row['final']) == 'n') {
+                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
                             $btn .= '<a href="' . route('student.exam-enrollment.pay_now', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id]). '" class="btn btn-sm btn-success">
                                         Pay Now
                                     </a>';
@@ -253,7 +253,7 @@ class ExamEnrollmentController extends Controller
                     }
                     elseif (strtolower($row['status']) == 'r') {
                         
-                        if (strtolower($row['final']) == 'n') {
+                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
                             $btn .= '<a href="' . route('student.exam-enrollment.dabs_create', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-danger">
                                         Re-fill Form
                                      </a>';
@@ -269,7 +269,7 @@ class ExamEnrollmentController extends Controller
                         }
                     } 
                     else{                        
-                        if (strtolower($row['final']) == 'n') {
+                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
                             $btn .= '<a href="' . route('student.exam-enrollment.dabs_create', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-primary">
                                         Enrollment Form
                                      </a>';
@@ -432,6 +432,62 @@ class ExamEnrollmentController extends Controller
         ->orderBy('mst_courses_id')
         ->get();
 
+        $courses_new = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
+        ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+        ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
+        ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_tran_program_student as ps', function($join) {
+            $join->on('ps.user_id','=','adm_tran_course_student.user_id');
+        })
+        ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+        ->leftJoin('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+        ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
+            $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
+                ->where('esa.student_id', '=', $student_id);
+        })
+        ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
+            $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+                ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
+        })
+        ->where('adm_tran_course_student.user_id', $student_id)
+        ->where('es.examination_schedule_id', $examination_schedule_id)
+        ->where('ps.is_active','y')
+        ->where('ps.is_delete','n')
+        // ->where(function ($query) {
+        //     $query->where('acsg.is_active', '=', 'y')
+        //           ->orWhereNull('acsg.is_active');
+        // })
+        // ->where(function ($query) {
+        //     $query->where('acsg.name', '!=', 'F')
+        //           ->orWhereNull('acsg.name');
+        // })
+        // ->where(function ($query) {
+        //     $query->where('acsg.is_cencle_result', '!=', 'y')
+        //           ->orWhereNull('acsg.is_cencle_result');
+        // })       
+        //->where('acsg.student_id', $student_id) 
+       // ->whereNull('esac.examination_schedule_applicnt_course_id')
+        ->select([
+            'mc.mst_courses_id as mst_courses_id',
+            'mc.course_name as course_name',
+            'mc.course_code',
+            'mc.course_credits',
+            'en.name as exam_type',
+            't.term_name as term',
+            'es.start_date as start_date',
+            'es.end_date as end_date',
+            // 'esa.application_status as status',
+            // 'esa.is_approved as is_approved',
+            // 'esac.examination_schedule_applicnt_course_id as selected',
+            'ps.university_program_id',
+        ])
+        ->groupBy([
+            'mst_courses_id',
+        ])
+        ->orderBy('mst_courses_id')
+        ->get();
+
         $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
         ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
@@ -494,6 +550,7 @@ class ExamEnrollmentController extends Controller
         $this->data['backlogcourses'] = $backlogcourses;
         $this->data['backlog_count'] = $backlogcourses->count();
         $this->data['courses'] = $courses;
+        $this->data['courses_new'] = $courses_new;
         $this->data['student_id'] = $student_id;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
         return view(view_student . '.exam_enrollment.dabs_new_enrollment', $this->data);     
