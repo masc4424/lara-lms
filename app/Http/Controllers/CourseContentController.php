@@ -1295,15 +1295,27 @@ class CourseContentController extends Controller
       if($validator->fails()) {
           return response()->json(['error' => trans('flash.UpdateError')]);
       } else {
+          $contentSession = CourseStructureContentSessionModel::findOrFail($request->id);
 
-            $isScheduled = ExaminationLessonPlanSchedule::where('course_structure_content_session_id', $request->id)
-            ->exists();
+          $mediaCode = CourseContentModel::join('adm_mst_media_type as mt', 'mt.media_type_id', '=', 'adm_tran_course_content.media_type_id')
+              ->where('adm_tran_course_content.course_content_id', $contentSession->course_content_id)
+              ->value('mt.code');
 
-          if (!$isScheduled) {
-              return response()->json([
-                  'error' => 'You need to first schedule this content before publishing.'
-              ]);
+
+          if (in_array($mediaCode, ['quiz', 'assignment'])) {
+
+              $isScheduled = ExaminationLessonPlanSchedule::where(
+                  'course_structure_content_session_id',
+                  $request->id
+              )->exists();
+
+              if (!$isScheduled) {
+                  return response()->json([
+                      'error' => 'You need to first schedule this content before publishing.'
+                  ]);
+              }
           }
+
           DB::beginTransaction();
           try {
               $data = CourseStructureContentSessionModel::findOrFail($request->id);
