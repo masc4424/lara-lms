@@ -136,17 +136,28 @@ class ExamScheduleController extends Controller
             ->value('exam_enrolment_student_method');
         return DataTables::of($exam_schedules)
               ->addIndexColumn()
-              ->addColumn('schedule_on', function($row){
-                $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
-                return $btn;
-              })
-              ->addColumn('publish_date', function($row){
-                $btn = '<div>'.date("d-M-Y",strtotime($row->publish_date)).' at '.date("h:i A",strtotime($row->publish_date)).'</div>';
-                return $btn;
-              })
-              ->addColumn('degree_type_id', function($row) {
-                return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
-              })
+            //   ->addColumn('schedule_on', function($row){
+            //     $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
+            //     return $btn;
+            //   })
+                ->addColumn('schedule_on', function($row){
+                    $btn = '<div>'.date("d-M-Y", strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. 
+                        ((date("Y-m-d", strtotime($row->start_date)) == date("Y-m-d", strtotime($row->end_date))) 
+                            ? 'same day' 
+                            : date("d-M-Y", strtotime($row->end_date))).'</small>';
+                    return $btn;
+                })
+            //   ->addColumn('publish_date', function($row){
+            //     $btn = '<div>'.date("d-M-Y",strtotime($row->publish_date)).' at '.date("h:i A",strtotime($row->publish_date)).'</div>';
+            //     return $btn;
+            //   })
+                ->addColumn('publish_date', function($row){
+                    $btn = '<div>'.date("d-M-Y", strtotime($row->publish_date)).'</div>';
+                    return $btn;
+                })
+            //   ->addColumn('degree_type_id', function($row) {
+            //     return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
+            //   })
               ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_process, $exam_schedule_allow_for_enrollment, $exam_schedule_finalise, $exam_schedule_delete, $exam_schedule_details, $exam_enrolment_student_method){
                     $btn = '<div class="d-inline-block dropstart position-static">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
