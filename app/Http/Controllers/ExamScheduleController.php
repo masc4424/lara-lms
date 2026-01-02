@@ -137,6 +137,11 @@ class ExamScheduleController extends Controller
         } else{
             $review_exam_schedule = false;
         }
+        if(permissionCheck(['review_result_process','All Permission'])){
+            $review_result_process = true;
+        } else{
+            $review_result_process = false;
+        }
         $exam_enrolment_student_method = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
             ->value('exam_enrolment_student_method');
         return DataTables::of($exam_schedules)
@@ -201,34 +206,34 @@ class ExamScheduleController extends Controller
                                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                                         </form>';
                             }
-                            // if (isset($row->is_ready_for_result) && $row->is_ready_for_result === 'n') {
-                            //     $btn.= '<form class="form-ready-for-process" id="form_ready_for_process'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.ready_for_result_process",$row->examination_schedule_id).'" method="post">
-                            //                     '.csrf_field().'
-                            //                     <button type="submit" class="dropdown-item">
-                            //                         Ready for Result Process
-                            //                     </button>
-                            //                 </form>';
-                            //     $btn .= '<div class="dropdown-divider"></div>';
-                            // } 
-                            // elseif (isset($row->is_ready_for_result) && $row->is_ready_for_result === 'y') {
-                            //     $hasFinalizedResult = isset($row->has_finalized_result) && $row->has_finalized_result === 'y';
-    
-                            //     $disabled = $hasFinalizedResult ? 'disabled' : '';
-                            //     $btn.= '<form class="form-review-result-finalize" id="form_review_result_finalize_'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.review_result_finalize",$row->examination_schedule_id).'" method="post">
-                            //                 '.csrf_field().'
-                            //                 <button type="submit" class="dropdown-item" '.$disabled.'>
-                            //                     Review Result Finalize
-                            //                 </button>
-                            //             </form>';
-                            //     $btn .= '<div class="dropdown-divider"></div>';
-                            // }
+                            if($review_result_process){
+                                if (isset($row->is_ready_for_result) && $row->is_ready_for_result === 'n') {
+                                    $btn.= '<form class="form-ready-for-process" id="form_ready_for_process'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.ready_for_result_process",$row->examination_schedule_id).'" method="post">
+                                                '.csrf_field().'
+                                                <button type="submit" class="dropdown-item">
+                                                    Ready for Review Result Process
+                                                </button>
+                                            </form>';
+                                    $btn .= '<div class="dropdown-divider"></div>';
+                                } 
+                                elseif (isset($row->is_ready_for_result) && $row->is_ready_for_result === 'y') {
+                                    $hasFinalizedResult = isset($row->has_finalized_result) && $row->has_finalized_result === 'y';
+        
+                                    $disabled = $hasFinalizedResult ? 'disabled' : '';
+                                    $btn.= '<form class="form-review-result-finalize" id="form_review_result_finalize_'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.review_result_finalize",$row->examination_schedule_id).'" method="post">
+                                                '.csrf_field().'
+                                                <button type="submit" class="dropdown-item" '.$disabled.'>
+                                                    Finalise Review Result Process
+                                                </button>
+                                            </form>';
+                                    $btn .= '<div class="dropdown-divider"></div>';
+                                }
+                            }
                             if($review_exam_schedule){
-                                $btn .= '<div class="dropdown-divider"></div>';
                                 $disabled = ($row->is_enrollment_finalise === 'n') ? 'disabled' : '';
                                 $btn.= '<a href="'.route('review_exam_schedule', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item '.$disabled.'" data-title="Review Exam Schedule">Review Exam Schedule</a>';
-                                //   $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item form-finalise" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
                             }
-                            
+                            //   $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item form-finalise" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
                             $btn.= '</div>
                         </div>';
                 if($exam_schedule_details){
@@ -650,36 +655,35 @@ class ExamScheduleController extends Controller
         }
     }
 
-    // public function review_result_finalize(Request $request, $examination_schedule_id)
-    // {
-    //     try {
-    //         DB::beginTransaction();
+    public function review_result_finalize(Request $request, $examination_schedule_id)
+    {
+        try {
+            DB::beginTransaction();
 
-    //         DB::statement("call ReviewFoilGenerate(?)", [$examination_schedule_id]);
-
-    //         $schedule = ExamScheduleModel::find($examination_schedule_id);
+            $schedule = ExamScheduleModel::find($examination_schedule_id);
             
-    //         if (!$schedule) {
-    //             return \Response::json(['status' => 'false', 'error' => 'Examination schedule not found'], 404);
-    //         }
+            if (!$schedule) {
+                return \Response::json(['status' => 'false', 'error' => 'Examination schedule not found'], 404);
+            }
 
-    //         $updatedCount = ExamScheduleReviewModel::where('examination_schedule_id', $examination_schedule_id)
-    //             ->update(['ready_for_result_process' => 'y']);
-
-    //         DB::commit();
+            $updatedCount = ExamScheduleReviewModel::where('examination_schedule_id', $examination_schedule_id)->update(['result_process_status' => 'f']);
             
-    //         return \Response::json([
-    //             'status' => 'true', 
-    //             'success' => 'Successfully marked as ready for result process',
-    //             'reviews_updated' => $updatedCount,
-    //             'message' => $updatedCount . ' review(s) updated for schedule ID: ' . $examination_schedule_id
-    //         ]);
+            DB::statement("call ReviewFoilGenerate(?)", [$examination_schedule_id]);
 
-    //     } catch (\Exception $e) {
-    //         DB::rollBack();
-    //         return \Response::json(['status' => 'false', 'error' => 'Finalisation failed: ' . $e->getMessage()], 500);
-    //     }
-    // }
+            DB::commit();
+            
+            return \Response::json([
+                'status' => 'true', 
+                'success' => 'Successfully finalize review result process',
+                'reviews_updated' => $updatedCount,
+                'message' => $updatedCount . ' review(s) updated for schedule ID: ' . $examination_schedule_id
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return \Response::json(['status' => 'false', 'error' => 'Finalisation failed: ' . $e->getMessage()], 500);
+        }
+    }
 
 //   public function student_enrollment_regular(Request $request)
 //   {

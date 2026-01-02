@@ -327,13 +327,59 @@ window.onload = (function () {
     });    
   });
 
-    $(document).on('submit', '.form-ready-for-process', function(event) {
+  $(document).on('submit', '.form-ready-for-process', function(event) {
     event.preventDefault();
     var termText = $(this).data('title'),
         data = $(this).serialize(),
         action = $(this).attr('action');
     Swal.fire({
       title: 'Are you sure you want to the ' + termText + ' is ready for result process?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
+  $(document).on('submit', '.form-review-result-finalize', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+    Swal.fire({
+      title: 'Are you sure you want to the ' + termText + ' is finalize for review result process?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes',
