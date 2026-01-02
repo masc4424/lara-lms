@@ -322,14 +322,10 @@
                     <div class="text-center">
                       @php
                         $scrutiny_btn_disabled = false;
-                        
-                        // Scrutiny button logic:
-                        // If type is 'rg': disable until evaluation is completed
-                        // If type is 'rv': always enabled
                         if ($sheet->top_sheet_type === 'rg') {
-                            if (!$evaluation_details_completed) {
-                                $scrutiny_btn_disabled = true;
-                            }
+                          if (!$evaluation_details_completed) {
+                            $scrutiny_btn_disabled = true;
+                          }
                         }
                       @endphp
                       <button type="submit" class="btn btn-primary update-detail-btn" id="update-detail-btn_{{ $sheet->top_sheet_details_id }}" data-id="{{ $sheet->top_sheet_details_id }}" data-section="scrutiny" {{ $scrutiny_btn_disabled ? 'disabled' : '' }}>
@@ -338,7 +334,6 @@
                     </div>
                   @endif
                 @endforeach
-                
               </div>
               <hr>
 
@@ -388,13 +383,20 @@
                     <div class="row mb-3">
                       <div class="col-md-6 d-flex align-items-center">
                         <p class="mb-0"><strong>{{ __('adminstaticword.hoe') }}: </strong>{{ $sheet->head_examiner_name }} {{ $sheet->head_examiner_email ? ' (' . $sheet->head_examiner_email . ')' : '' }}</p>
+                        @php
+                          if ($sheet->top_sheet_type === 'rv') {
+                            $hoeRoute = route('top_sheet.add_review_head_examiner', $sheet->top_sheet_details_id);
+                          } else {
+                            $hoeRoute = route('top_sheet.add_head_examiner', $sheet->top_sheet_details_id);
+                          }
+                        @endphp
                         @if(!$sheet->head_examiner && $sheet->head_examiner_status == 'i')
-                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_head_examiner', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.hoe') }}">
+                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ $hoeRoute }}" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.hoe') }}">
                             <i class="ti ti-plus text-primary"></i>
                           </a>
                         @else
                           @if($sheet->head_examiner && $sheet->head_examiner_status == 'i')
-                            <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_head_examiner', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.hoe') }}">
+                            <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ $hoeRoute }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.hoe') }}">
                               <i class="ti ti-edit text-primary"></i>
                             </a>
                           @endif

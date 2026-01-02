@@ -84,6 +84,7 @@ class ExaminationEvaluationController extends Controller
                 OR (aet.role_id = 2 AND tsd.evaluation_status = "s" AND tsd.scrutinizer_status IN("r","s"))
                 OR (aet.role_id = 3 AND tsd.scrutinizer_status = "s" AND  tsd.head_examiner_status IN("r","s"))
                 OR (aet.role_id = 4 AND (tsd.top_sheet_type = "rv" OR tsd.evaluation_status = "s") AND tsd.scrutinizer_status IN("r","s"))
+                OR (aet.role_id = 5 AND (tsd.top_sheet_type = "rv" OR tsd.scrutinizer_status = "s") AND tsd.head_examiner_status IN("r","s"))
               )
               GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id';
       $results = DB::select($sql);
@@ -807,7 +808,86 @@ class ExaminationEvaluationController extends Controller
 
    /*End Head Examiner*/
 
+   /*Review Head Examiner*/
 
+    $teacher_student_review_head_examiner = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+        ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+        ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+        ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+        ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+        ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+            $join->on('aet.teacher_id', '=', 'tsd.head_examiner')
+                ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                ->where('aet.role_id', 5);
+        })
+        ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+        ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+        
+        ->join('users as u', 'u.id', '=', 'aes.student_id')
+        ->where('tsd.top_sheet_details_id', $topsheetId)
+        ->select([
+        'aets.*',
+        'aes.assign_exam_student_id',
+        'aes.student_id',
+        'u.identification_number',
+        'u.full_name',
+        'u.fname',
+        'u.lname',
+        'u.user_img'
+        ])
+        ->get();
+
+    $results_review_head_examiner = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+        ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+        ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+        ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+        ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+        ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+        ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+        ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+            $join->on('aet.teacher_id', '=', 'tsd.head_examiner')
+                ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+        })
+        ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+        ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+        ->join('users as u', 'u.id', '=', 'aet.teacher_id')
+        ->join('users as u_s', 'u_s.id', '=', 'aes.student_id')
+        ->leftJoin('adm_tran_result_details_tab_entry as rdte', function($join) {
+            $join->on('rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
+                ->on('rdte.examination_question_id', '=', 'eq.examination_question_id');
+        })
+        ->where('tsd.top_sheet_details_id',$topsheetId)
+        ->select(
+            [
+            'rdte.result_details_tab_entry_id',
+            'rdte.answer_status',
+            'rdte.weightage',
+            'rdte.negative_marks',
+
+            'eq.examination_question_id',
+            'aes.assign_exam_student_id',
+            'aets.assign_exam_teacher_student_id',
+            
+            ]
+        )
+        ->get();
+
+        // dd($results_review_head_examiner);
+
+    $review_head_examiner = array();
+    $review_head_examiner_max_weightage = [];
+
+    foreach($results_review_head_examiner as $key=>$value)
+    {
+      $review_head_examiner[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
+      if (!isset($review_head_examiner_max_weightage[$value->assign_exam_teacher_student_id])) {
+        $review_head_examiner_max_weightage[$value->assign_exam_teacher_student_id] = 0;
+      }
+      $review_head_examiner_max_weightage[$value->assign_exam_teacher_student_id] += ($value->weightage ?? 0);
+    }
+
+    /*End Review Head Examiner*/
 
     $view_question_paper_link = '';
     
@@ -933,14 +1013,16 @@ class ExaminationEvaluationController extends Controller
 
 
     $this->data['teacher_student_head_examiner']  = $teacher_student_head_examiner;
+    $this->data['teacher_student_review_head_examiner'] = $teacher_student_review_head_examiner;
 
     $this->data['results_head_examiner']          = $scutinizer_head_examiner;
 
     $this->data['evaluator_max_weightage'] = $evaluator_max_weightage;
     $this->data['scutinizer_max_weightage'] = $scutinizer_max_weightage;
     $this->data['head_examiner_max_weightage'] = $head_examiner_max_weightage;
-
-
+    $this->data['review_scutinizer_max_weightage'] = $review_scutinizer_max_weightage;
+    $this->data['review_head_examiner_max_weightage'] = $review_head_examiner_max_weightage;
+    $this->data['results_review_head_examiner'] = $results_review_head_examiner;
     return view(view_teacher.'.evaluation.check_segrigation', $this->data);
   }
 
