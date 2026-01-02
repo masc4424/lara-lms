@@ -1280,4 +1280,12 @@ return [
     'ShowFilesstudent_signature' => 'Student Signature',
     'QuizResult' => 'Quiz Result',
     'AssignmentResult' => 'Assignment Result',
+    'Background' => 'Background',
+    'Banner' => 'Banner',
+    'GoogleLoginEnable' => 'Google Login',
+    'MicrosoftLogin' => 'Microsoft Login',
+    'MaintenanceMode' => 'Maintenance Mode',
+    'SupportEmail' => 'Support Email',
+    'SupportPhone' => 'Support Phone',
+    'AWSBucket' => 'AWS Bucket',
 ];
