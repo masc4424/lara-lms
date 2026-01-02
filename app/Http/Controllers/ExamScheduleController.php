@@ -168,7 +168,7 @@ class ExamScheduleController extends Controller
             //   ->addColumn('degree_type_id', function($row) {
             //     return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
             //   })
-              ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_process, $exam_schedule_allow_for_enrollment, $exam_schedule_finalise, $exam_schedule_delete, $exam_schedule_details, $exam_enrolment_student_method, $review_exam_schedule){
+              ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_process, $exam_schedule_allow_for_enrollment, $exam_schedule_finalise, $exam_schedule_delete, $exam_schedule_details, $exam_enrolment_student_method, $review_exam_schedule, $review_result_process){
                     $btn = '<div class="d-inline-block dropstart position-static">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';   
