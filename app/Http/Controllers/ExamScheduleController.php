@@ -825,9 +825,10 @@ class ExamScheduleController extends Controller
                 })
                 ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
                 ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-                ->leftJoin('adm_tran_examination_schedule_application as app', function($join) use ($examination_schedule_id) {
+                ->leftJoin('adm_tran_examination_schedule_application as app', function($join) use ($examination_schedule_id, $program_id) {
                     $join->on('app.student_id', '=', 'u.id')
-                         ->where('app.examination_schedule_id', '=', $examination_schedule_id);
+                         ->where('app.examination_schedule_id', '=', $examination_schedule_id)
+                         ->where('app.program_id', '=', $program_id);
                 })
                 ->where('esd.examination_schedule_id', $examination_schedule_id)
                 ->where('es.term_id', $term_id)
