@@ -99,3 +99,5 @@ DROP PROCEDURE test_test;
 DROP PROCEDURE user_selection_result_process;
 
 DROP PROCEDURE student_waise_room_allotment;
+
+DROP PROCEDURE ReviewFoilGenerate;
