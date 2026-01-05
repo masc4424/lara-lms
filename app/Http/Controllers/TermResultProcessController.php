@@ -176,20 +176,25 @@ class TermResultProcessController extends Controller
   public function provisitional_result_process(Request $request, $preprocess_id)
   {
     if($request->isMethod('post')) {
+      // dd(123);
       $data = [
         'user_group'=>'required|array',
       ];
+      // dd($data);
       $validator = Validator::make($request->all(),$data, []);
+      // dd($validator);
+      // dd($request->all());
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       } else {
         $rand_number = rand();
         foreach($request->user_group as $user_group)
         {
+          // dd($user_group);
           $params = explode('_',$user_group);
           $university_program_id = $params[0];
           $program_id = $params[1];
-          $student_id = (isset($params[2]) && $params[2]) ? $params[2] : NULL;
+          $student_id = (isset($params[2]) && !empty($params[2])) ? $params[2] : NULL;
           $selectedUserResultProcess = SelectedUserResultProcess::where('step_1_randnumber',$preprocess_id)
                                                                 ->where('university_program_id',$university_program_id)
                                                                 ->where('program_id',$program_id);
@@ -329,7 +334,7 @@ class TermResultProcessController extends Controller
         ->select([
             'u.full_name as student_name',
             'u.identification_number as registration_no',
-            DB::raw('SUM(acsg.course_credits) as total_course_credits'),
+            DB::raw('IFNULL(SUM(acsg.course_credits), "--") as total_course_credits'),
             'adm_tran_selected_user_result_process.student_id',
             'up.university_program_id',
             'up.name as program_name',
