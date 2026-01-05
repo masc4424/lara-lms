@@ -36,7 +36,7 @@ class BacklogExamEnrollmentController extends Controller
    
     public function index(Request $request)
     {
-        if(!permissionCheck(['student_exam_enrollment','All Permission']))
+        if(!permissionCheck(['student_backlog_exam_enrollment','All Permission']))
         {
             return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
@@ -53,38 +53,6 @@ class BacklogExamEnrollmentController extends Controller
             ->value('exam_enrolment_student_method');
 
         if ($request->ajax()) {
-            // $courses = CourseStudentModel::join('courses as c', 'c.id', '=', 'adm_tran_course_student.course_id')
-            //     ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
-            //     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-            //     ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
-            //     ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id') 
-            //     ->join('adm_tran_program_student as ps', function($join) {
-            //             $join->on('ps.user_id','=','adm_tran_course_student.user_id');
-            //         })
-            //     ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id');
-            //         $courses = $courses->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) {
-            //             $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
-            //                 ->where('esa.student_id', '=', Auth::user()->id);
-            //         });
-              
-
-            //     $courses = $courses->leftJoin('adm_tran_exam_schedule_student as ess', 'ess.examination_schedule_application_id', 'esa.examination_schedule_application_id')
-            //         ->where('adm_tran_course_student.user_id', '=', Auth::user()->id)
-            //         ->groupBy('es.examination_schedule_id', 'en.name', 't.term_name', 'es.start_date', 'es.end_date', 'esa.application_status')
-            //         ->orderBy('es.examination_schedule_id', 'DESC')
-            //         ->select([
-            //             'es.examination_schedule_id', 
-            //             'en.name as exam_type',
-            //             't.term_name as term',
-            //             'es.start_date as start_date',
-            //             'es.end_date as end_date',
-            //             'esa.application_status as status',
-            //             'es.is_enrollment_finalise as final',
-            //             'es.application_end_date as application_end_date',
-            //             'es.is_generate_admit_card',
-            //             'ess.exam_schedule_student_id',
-            //             'ps.university_program_id'
-            //         ]);
             $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
                                                 ->where('is_active','=','y')
                                                 ->first()->program_id;
@@ -166,41 +134,33 @@ class BacklogExamEnrollmentController extends Controller
                       if (strtolower($row['status']) == 'p') {
                         
                         if (strtolower($row['final']) == 'n') {
-                            // if($exam_enrolment_student_method == 'paba'){
-                            //     $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_create', parameters: ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-primary">
-                            //             Enrollment Form
-                            //           </a>';
-                            // } else{
-                                $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_create', parameters: ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-warning">
-                                        Incomplete Form
-                                      </a>';
-                            //}
-                        }
-                      } 
+                            $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_create', parameters: ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-warning">
+                                    Incomplete Form
+                                    </a>';
+                            }
+                        } 
                       elseif (strtolower($row['status']) == 'sa') {
-                          $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
-                                      <i class="ti ti-eye"></i>
-                                  </a>';     
-                      }                      
-                      elseif (strtolower($row['status']) == 'wp') {
-                          if (strtolower($row['final']) == 'n') {
-                              $btn .= '<a href="' . route('student.backlog-exam-enrollment.pay_now', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id]). '" class="btn btn-sm btn-success">
-                                          Pay Now
-                                      </a>';
-                          }
+                        $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                                    <i class="ti ti-eye"></i>
+                                </a>';     
+                        }                      
+                        elseif (strtolower($row['status']) == 'wp') {
+                            if (strtolower($row['final']) == 'n') {
+                            $btn .= '<a href="' . route('student.backlog-exam-enrollment.pay_now', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id]). '" class="btn btn-sm btn-success">
+                                        Pay Now
+                                    </a>';
+                            }
                   
                           $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                       <i class="ti ti-eye"></i>
                                   </a>';
                           
-                      }
+                        }
                   
                       elseif (strtolower($row['status']) == 'c') {
                           $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                       <i class="ti ti-eye"></i>
                                   </a>';
-                  
-
                       }
                       elseif (strtolower($row['status']) == 'r') {
                           
@@ -208,21 +168,20 @@ class BacklogExamEnrollmentController extends Controller
                               $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_create', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-danger">
                                           Re-fill Form
                                       </a>';
-                          }
+                            } 
                           
                           $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.backlog-exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
                                       <i class="ti ti-eye"></i>
-                                  </a>';
-                          
-                      } 
+                                  </a>';                          
+                        } 
                       else{                        
                           if (strtolower($row['final']) == 'n') {
-                              $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_create', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-primary">
-                                          Enrollment Form
-                                      </a>';
+                            $btn .= '<a href="' . route('student.backlog-exam-enrollment.dabs_create', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-primary">
+                                        Enrollment Form
+                                    </a>';
                           }
                          
-                      }
+                        }
                 
                     $btn .= '</div>';
                 
