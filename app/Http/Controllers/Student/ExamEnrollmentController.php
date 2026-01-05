@@ -81,9 +81,10 @@ class ExamEnrollmentController extends Controller
                             ->where('esa.program_id', '=', $current_program_id);
                     });
                 } else {
-                    $courses = $courses->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) {
+                    $courses = $courses->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use($current_program_id) {
                         $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
-                            ->where('esa.student_id', '=', Auth::user()->id);
+                            ->where('esa.student_id', '=', Auth::user()->id)
+                            ->where('esa.program_id', '=', $current_program_id);
                     });
                 }
 
