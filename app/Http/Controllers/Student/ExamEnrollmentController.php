@@ -51,22 +51,34 @@ class ExamEnrollmentController extends Controller
         $this->data['university_program_id'] = $request->input('university_program_id'); 
         $exam_enrolment_student_method = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
             ->value('exam_enrolment_student_method');
+        $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
+                                                ->where('is_active','=','y')
+                                                ->first()->program_id;
+
+        $this->data['current_program_id'] = $current_program_id;
 
         if ($request->ajax()) {
+            $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
+                                                ->where('is_active','=','y')
+                                                ->first()->program_id;
+
+            $this->data['current_program_id'] = $current_program_id;
             $courses = CourseStudentModel::join('courses as c', 'c.id', '=', 'adm_tran_course_student.course_id')
                 ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
                 ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
                 ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
                 ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id') 
+                ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
                 ->join('adm_tran_program_student as ps', function($join) {
                         $join->on('ps.user_id','=','adm_tran_course_student.user_id');
                     })
                 ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id');
 
                 if ($exam_enrolment_student_method == 'paba') {
-                    $courses = $courses->join('adm_tran_examination_schedule_application as esa', function ($join) {
+                    $courses = $courses->join('adm_tran_examination_schedule_application as esa', function ($join) use($current_program_id) {
                         $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
-                            ->where('esa.student_id', '=', Auth::user()->id);
+                            ->where('esa.student_id', '=', Auth::user()->id)
+                            ->where('esa.program_id', '=', $current_program_id);
                     });
                 } else {
                     $courses = $courses->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) {
@@ -98,12 +110,6 @@ class ExamEnrollmentController extends Controller
                 } else{
                     $student_view_schedule_info = false;
                 }
-
-                $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
-                                                ->where('is_active','=','y')
-                                                ->first()->program_id;
-
-                $this->data['current_program_id'] = $current_program_id;
 
                 return DataTables::of($courses)
                 ->addIndexColumn()
@@ -573,13 +579,18 @@ class ExamEnrollmentController extends Controller
             return redirect()->back()->with('error', 'No active program found for the student.');
         }
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id') 
-        ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id') 
+        ->join('adm_tran_examination_schedule_details as esd', function($join) use ($examination_schedule_id) {
+                $join->on('esd.mst_courses_id', '=', 'c.mst_courses_id')
+                    ->where('esd.examination_schedule_id', '=', $examination_schedule_id);
+            }) 
         ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id') 
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id') 
         ->join('adm_tran_program_student as ps', function($join) {
-                $join->on('ps.user_id','=','adm_tran_course_student.user_id');
-            })
+            $join->on('ps.user_id','=','adm_tran_course_student.user_id')
+                ->where('ps.is_active', '=', 'y')
+                ->where('ps.is_delete', '=', 'n');
+        })
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
         ->join('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) 
         { $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id') ->where('esa.student_id', '=', $student_id); }) 
@@ -604,6 +615,7 @@ class ExamEnrollmentController extends Controller
             ->where('es.examination_schedule_id', $examination_schedule_id) 
             ->where('ps.is_active','y')
             ->where('ps.is_delete','n')
+            ->where('c.program_id',$current_program_id)
                 ->select([ 
                     'mc.mst_courses_id', 
                     'mc.course_name', 
@@ -619,6 +631,7 @@ class ExamEnrollmentController extends Controller
                     'ps.university_program_id', 
                 ])
                 ->orderBy('mc.mst_courses_id')
+                ->groupBy('mc.mst_courses_id')
                 ->get();
 
         $backlogcourses = DB::table('adm_tran_course_student')

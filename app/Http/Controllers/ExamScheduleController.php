@@ -168,7 +168,7 @@ class ExamScheduleController extends Controller
             //   ->addColumn('degree_type_id', function($row) {
             //     return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
             //   })
-              ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_process, $exam_schedule_allow_for_enrollment, $exam_schedule_finalise, $exam_schedule_delete, $exam_schedule_details, $exam_enrolment_student_method, $review_exam_schedule){
+              ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_process, $exam_schedule_allow_for_enrollment, $exam_schedule_finalise, $exam_schedule_delete, $exam_schedule_details, $exam_enrolment_student_method, $review_exam_schedule, $review_result_process){
                     $btn = '<div class="d-inline-block dropstart position-static">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';   
@@ -825,9 +825,10 @@ class ExamScheduleController extends Controller
                 })
                 ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
                 ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-                ->leftJoin('adm_tran_examination_schedule_application as app', function($join) use ($examination_schedule_id) {
+                ->leftJoin('adm_tran_examination_schedule_application as app', function($join) use ($examination_schedule_id, $program_id) {
                     $join->on('app.student_id', '=', 'u.id')
-                         ->where('app.examination_schedule_id', '=', $examination_schedule_id);
+                         ->where('app.examination_schedule_id', '=', $examination_schedule_id)
+                         ->where('app.program_id', '=', $program_id);
                 })
                 ->where('esd.examination_schedule_id', $examination_schedule_id)
                 ->where('es.term_id', $term_id)

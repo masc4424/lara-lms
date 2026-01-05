@@ -218,3 +218,146 @@ $('#result_publish_type').on('change',function(){
 $('select[name="number_of_section"]').on('change', function(e) {
 	getConfigurationData();
 });
+
+// NEW CODE: Add validation check on "Proceed to add questions" button click
+$(document).on('click', '#proceedToQuestionsBtn, button[data-bs-target="#pricingModal"]', function(e) {
+	e.preventDefault();
+	e.stopPropagation();
+	e.stopImmediatePropagation();
+	
+	var button = $(this);
+	
+	// Get the first section's "Same Marks" radio button value
+	var haveSameMarks = $('.same-marks-container .have-same-marks input[type="radio"]:checked').first().val();
+	
+	console.log('Have Same Marks:', haveSameMarks); // Debug log
+	
+	// If haveSameMarks is undefined or empty, try alternative method
+	if (!haveSameMarks) {
+		// Try to find any checked radio with name containing "have_same_marks"
+		var $checkedRadio = $('input[type="radio"]:checked').filter(function() {
+			return this.name && this.name.indexOf('have_same_marks') >= 0;
+		}).first();
+		haveSameMarks = $checkedRadio.val();
+		console.log('Have Same Marks (fallback):', haveSameMarks);
+	}
+	
+	// If Same Marks is OFF, skip validation and proceed directly
+	if (haveSameMarks === 'off' || !haveSameMarks) {
+		console.log('Same Marks is OFF or not found - skipping validation');
+		
+		// Show confirmation modal directly
+		Swal.fire({
+			icon: 'success',
+			title: 'Ready to Proceed!',
+			html: `
+				<p><strong>Ready to proceed to add questions?</strong></p>
+			`,
+			showCancelButton: true,
+			confirmButtonText: 'Yes, Proceed',
+			cancelButtonText: 'Cancel',
+			confirmButtonColor: '#7367f0',
+			cancelButtonColor: '#d33'
+		}).then((result) => {
+			if (result.isConfirmed) {
+				$('#exam_configuration_form').submit();
+			}
+		});
+		return false;
+	}
+	
+	// Only validate if Same Marks is ON
+	if (haveSameMarks === 'on') {
+		// Get the section index from the first checked radio button
+		var sectionIndex = 0; // default to first section
+		var $checkedRadio = $('.same-marks-container .have-same-marks input[type="radio"]:checked').first();
+		if ($checkedRadio.length > 0) {
+			var radioName = $checkedRadio.attr('name');
+			var match = radioName.match(/\[(\d+)\]/);
+			if (match) {
+				sectionIndex = match[1];
+			}
+		}
+		
+		console.log('Section Index:', sectionIndex); // Debug log
+		
+		// Parse values as numbers and ensure they're valid
+		var totalMarks = parseFloat($('input[name="total_marks"]').val()) || 0;
+		var totalQuestions = parseFloat($('input[name="total_number_question[' + sectionIndex + ']"]').val()) || 0;
+		var questionMarks = parseFloat($('input[name="question_marks[' + sectionIndex + ']"]').val()) || 0;
+		
+		// Debug logs
+		console.log('Total Marks:', totalMarks);
+		console.log('Total Questions:', totalQuestions);
+		console.log('Question Marks:', questionMarks);
+		
+		var calculatedMarks = questionMarks * totalQuestions;
+		
+		console.log('Calculated Marks:', calculatedMarks); // Debug log
+		
+		// Check if any required value is missing or zero
+		if (totalMarks === 0 || totalQuestions === 0 || questionMarks === 0) {
+			Swal.fire({
+				icon: 'error',
+				title: 'Missing Required Values',
+				html: `
+					<p><strong>Cannot proceed!</strong></p>
+					<p>Please fill in all required fields:</p>
+					<ul style="text-align: left; display: inline-block;">
+						<li>Full Marks: <strong>${totalMarks || 'Not set'}</strong></li>
+						<li>Total Questions: <strong>${totalQuestions || 'Not set'}</strong></li>
+						<li>Same Marks per Question: <strong>${questionMarks || 'Not set'}</strong></li>
+					</ul>
+				`,
+				confirmButtonText: 'OK',
+				confirmButtonColor: '#7367f0'
+			});
+			return false;
+		}
+		
+		// Check if calculation matches (with tolerance for floating point errors)
+		if (Math.abs(calculatedMarks - totalMarks) > 0.01) {
+			Swal.fire({
+				icon: 'error',
+				title: 'Validation Error',
+				html: `
+					<p><strong>Cannot proceed!</strong></p>
+					<p>The marks calculation doesn't match:</p>
+					<ul style="text-align: left; display: inline-block;">
+						<li>Full Marks: <strong>${totalMarks}</strong></li>
+						<li>Total Questions: <strong>${totalQuestions}</strong></li>
+						<li>Same Marks per Question: <strong>${questionMarks}</strong></li>
+						<li>Calculated Total: <strong>${totalQuestions} × ${questionMarks} = ${calculatedMarks}</strong></li>
+					</ul>
+					<p style="color: #d9534f; font-weight: bold;">
+						${calculatedMarks} ≠ ${totalMarks}
+					</p>
+					<p>Please update the fields so that: <br><strong>Total Questions × Same Marks per Question = Full Marks</strong></p>
+				`,
+				confirmButtonText: 'OK, I\'ll fix it',
+				confirmButtonColor: '#7367f0'
+			});
+			return false;
+		}
+	}
+	
+	// If validation passes, show confirmation SweetAlert
+	Swal.fire({
+		icon: 'success',
+		title: 'Validation Successful!',
+		html: `
+			<p>All validations have passed successfully.</p>
+			<p><strong>Ready to proceed to add questions?</strong></p>
+		`,
+		showCancelButton: true,
+		confirmButtonText: 'Yes, Proceed',
+		cancelButtonText: 'Cancel',
+		confirmButtonColor: '#7367f0',
+		cancelButtonColor: '#d33'
+	}).then((result) => {
+		if (result.isConfirmed) {
+			// Submit the form
+			$('#exam_configuration_form').submit();
+		}
+	});
+});

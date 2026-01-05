@@ -66,7 +66,7 @@
 <form method="POST" action="{{ route('student.backlog-exam-enrollment.dabs_submit') }}">
   @csrf
   <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}">
-  <input type="hidden" name="program_id" value="{{ $current_program_id }}">
+  <input type="hidden" name="program_id" value="{{ $backlogcourses->first()->program_id ?? '' }}">
   <input type="hidden" name="university_program_id" value="{{ $backlogcourses->first()->university_program_id ?? '' }}">
   @if ($backlog_count > 0)
   <div class="row g-2 mb-2">
