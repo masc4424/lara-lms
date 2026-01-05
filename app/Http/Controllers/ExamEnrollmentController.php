@@ -283,6 +283,11 @@ class ExamEnrollmentController extends Controller
 
             $user = $user->select('users.*','up.name as program_name','up.code as code','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                     ->first();
+        $current_program = ProgramStudentModel::where('user_id', $student_id)
+                                        ->where('is_active', '=', 'y')
+                                        ->first();
+
+        $current_program_id = $current_program ? $current_program->program_id : null;
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
             ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
             ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
@@ -305,6 +310,7 @@ class ExamEnrollmentController extends Controller
             ->where('es.examination_schedule_id', $examination_schedule_id)
             ->where('ps.is_active','y')
             ->where('ps.is_delete','n')
+            ->where('c.program_id',$current_program_id)
             // ->where(function ($query) {
             //     $query->where('acsg.is_active', '=', 'y')
             //           ->orWhereNull('acsg.is_active');

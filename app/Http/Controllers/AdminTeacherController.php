@@ -91,7 +91,8 @@ class AdminTeacherController extends Controller
                     ->where('asur.status','y');
                     })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                    // ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','asur.academic_struct_id')
                     ->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n');
                     // ->orderBy('users.id', 'desc');

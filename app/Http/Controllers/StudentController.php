@@ -628,12 +628,14 @@ class StudentController extends Controller
         $this->data['gender_list'] = GenderModel::getClientGender();
         $this->data['semester'] = ProgramModel::getClientProgram();
         $this->data['term_list'] = Terms::where('client_id',Auth::User()->client_id)->where('is_active','y')->where('is_admission','y')->get();
-        if(Auth::user()->user_type == "c"){
-          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        } else {
-          $academic_struct_id = explode(',', Auth::user()->access_to_academic_struct_id);
-          $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-        }
+        $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+        // As per Amit da Group concept is removed.
+        // if(Auth::user()->user_type == "c"){
+        //   $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        // } else {
+        //   $academic_struct_id = explode(',', Auth::user()->access_to_academic_struct_id);
+        //   $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+        // }
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.adduser',$this->data);
       }

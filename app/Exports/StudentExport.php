@@ -208,6 +208,9 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
                 $event->sheet->getStyle("{$dateColumn}2:{$dateColumn}{$row_count}")->getNumberFormat()->setFormatCode('dd-mm-yyyy');
                 $event->sheet->getStyle("{$dateColumn}2:{$dateColumn}{$row_count}")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 
+                $admissionTermColumn = 'I';
+                $event->sheet->getStyle("{$admissionTermColumn}2:{$admissionTermColumn}{$row_count}")->getNumberFormat()->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
+
             },
         ];
     }
