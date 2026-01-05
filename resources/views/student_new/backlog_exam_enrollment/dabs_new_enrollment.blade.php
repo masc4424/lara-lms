@@ -1,10 +1,13 @@
 @extends(view_student.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Exam Enrollment</a>
+  <a href="javascript:void(0);" class="text-black">Enrollment</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Backlog Exam Enrollment</a>
 </li>
 @endsection
-@section('title',  'New Exam Enrollment')
+@section('title',  'New Backlog Exam Enrollment')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
@@ -63,7 +66,7 @@
 <form method="POST" action="{{ route('student.backlog-exam-enrollment.dabs_submit') }}">
   @csrf
   <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}">
-  <input type="hidden" name="program_id" value="{{ $current_program_id }}">
+  <input type="hidden" name="program_id" value="{{ $backlogcourses->first()->program_id ?? '' }}">
   <input type="hidden" name="university_program_id" value="{{ $backlogcourses->first()->university_program_id ?? '' }}">
   @if ($backlog_count > 0)
   <div class="row g-2 mb-2">
