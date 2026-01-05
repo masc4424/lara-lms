@@ -220,31 +220,19 @@ $('select[name="number_of_section"]').on('change', function(e) {
 });
 
 // NEW CODE: Add validation check on "Proceed to add questions" button click
-$(document).on('click', 'button[data-bs-target="#pricingModal"]', function(e) {
+$(document).on('click', '#proceedToQuestionsBtn, button[data-bs-target="#pricingModal"]', function(e) {
 	e.preventDefault();
 	e.stopPropagation();
 	e.stopImmediatePropagation();
 	
 	var button = $(this);
 	
-	// DIAGNOSTIC: Let's see what radio buttons exist on the page
-	console.log('=== DIAGNOSTIC INFO ===');
-	console.log('All radio buttons on page:', $('input[type="radio"]').length);
-	console.log('Checked radio buttons:', $('input[type="radio"]:checked').length);
-	console.log('Same marks containers:', $('.same-marks-container').length);
-	console.log('Have same marks groups:', $('.have-same-marks').length);
-	
-	// Log all radio buttons with their names
-	$('input[type="radio"]').each(function(index) {
-		console.log(`Radio ${index}: name="${this.name}", value="${this.value}", checked=${this.checked}`);
-	});
-	
 	// Get the first section's "Same Marks" radio button value
 	var haveSameMarks = $('.same-marks-container .have-same-marks input[type="radio"]:checked').first().val();
 	
 	console.log('Have Same Marks:', haveSameMarks); // Debug log
 	
-	// If haveSameMarks is undefined, check using alternative method
+	// If haveSameMarks is undefined or empty, try alternative method
 	if (!haveSameMarks) {
 		// Try to find any checked radio with name containing "have_same_marks"
 		var $checkedRadio = $('input[type="radio"]:checked').filter(function() {
@@ -252,23 +240,18 @@ $(document).on('click', 'button[data-bs-target="#pricingModal"]', function(e) {
 		}).first();
 		haveSameMarks = $checkedRadio.val();
 		console.log('Have Same Marks (fallback):', haveSameMarks);
-		console.log('Found radio button name:', $checkedRadio.attr('name'));
 	}
 	
-	// If STILL not found, something is wrong with the HTML structure
-	if (!haveSameMarks) {
-		console.error('ERROR: Could not find "Same Marks" radio button!');
-		console.log('Please check if the HTML is loaded in #exam_configuration');
-		console.log('Content of #exam_configuration:', $('#exam_configuration').html().substring(0, 500));
+	// If Same Marks is OFF, skip validation and proceed directly
+	if (haveSameMarks === 'off' || !haveSameMarks) {
+		console.log('Same Marks is OFF or not found - skipping validation');
 		
-		// For now, let's skip validation and just show the success modal
+		// Show confirmation modal directly
 		Swal.fire({
-			icon: 'warning',
-			title: 'Validation Skipped',
+			icon: 'success',
+			title: 'Ready to Proceed!',
 			html: `
-				<p><strong>Warning:</strong> Could not detect "Same Marks for all Questions" setting.</p>
-				<p>The validation will be skipped. Please ensure your settings are correct.</p>
-				<p><strong>Ready to proceed anyway?</strong></p>
+				<p><strong>Ready to proceed to add questions?</strong></p>
 			`,
 			showCancelButton: true,
 			confirmButtonText: 'Yes, Proceed',
@@ -283,6 +266,7 @@ $(document).on('click', 'button[data-bs-target="#pricingModal"]', function(e) {
 		return false;
 	}
 	
+	// Only validate if Same Marks is ON
 	if (haveSameMarks === 'on') {
 		// Get the section index from the first checked radio button
 		var sectionIndex = 0; // default to first section
@@ -320,7 +304,7 @@ $(document).on('click', 'button[data-bs-target="#pricingModal"]', function(e) {
 					<p><strong>Cannot proceed!</strong></p>
 					<p>Please fill in all required fields:</p>
 					<ul style="text-align: left; display: inline-block;">
-						<li>Total Marks: <strong>${totalMarks || 'Not set'}</strong></li>
+						<li>Full Marks: <strong>${totalMarks || 'Not set'}</strong></li>
 						<li>Total Questions: <strong>${totalQuestions || 'Not set'}</strong></li>
 						<li>Same Marks per Question: <strong>${questionMarks || 'Not set'}</strong></li>
 					</ul>
@@ -340,7 +324,7 @@ $(document).on('click', 'button[data-bs-target="#pricingModal"]', function(e) {
 					<p><strong>Cannot proceed!</strong></p>
 					<p>The marks calculation doesn't match:</p>
 					<ul style="text-align: left; display: inline-block;">
-						<li>Total Marks: <strong>${totalMarks}</strong></li>
+						<li>Full Marks: <strong>${totalMarks}</strong></li>
 						<li>Total Questions: <strong>${totalQuestions}</strong></li>
 						<li>Same Marks per Question: <strong>${questionMarks}</strong></li>
 						<li>Calculated Total: <strong>${totalQuestions} × ${questionMarks} = ${calculatedMarks}</strong></li>
@@ -348,9 +332,9 @@ $(document).on('click', 'button[data-bs-target="#pricingModal"]', function(e) {
 					<p style="color: #d9534f; font-weight: bold;">
 						${calculatedMarks} ≠ ${totalMarks}
 					</p>
-					<p>Please update the fields so that: <br><strong>Total Questions × Same Marks per Question = Total Marks</strong></p>
+					<p>Please update the fields so that: <br><strong>Total Questions × Same Marks per Question = Full Marks</strong></p>
 				`,
-				confirmButtonText: 'OK',
+				confirmButtonText: 'OK, I\'ll fix it',
 				confirmButtonColor: '#7367f0'
 			});
 			return false;
