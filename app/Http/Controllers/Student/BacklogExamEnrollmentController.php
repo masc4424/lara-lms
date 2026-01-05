@@ -85,7 +85,11 @@ class BacklogExamEnrollmentController extends Controller
             //             'ess.exam_schedule_student_id',
             //             'ps.university_program_id'
             //         ]);
+            $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
+                                                ->where('is_active','=','y')
+                                                ->first()->program_id;
 
+            $this->data['current_program_id'] = $current_program_id;
             $courses = CourseStudentModel::join('courses as c', 'c.id', '=', 'adm_tran_course_student.course_id')
             ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
             ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
@@ -107,9 +111,10 @@ class BacklogExamEnrollmentController extends Controller
             
             ->whereColumn('adm_tran_course_student.term_id', '!=', 'es.term_id')
             
-            ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) {
+            ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use($current_program_id) {
                 $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
-                    ->where('esa.student_id', '=', Auth::user()->id);
+                    ->where('esa.student_id', '=', Auth::user()->id)
+                    ->where('esa.program_id', '!=', $current_program_id);
             })
             
             ->leftJoin('adm_tran_exam_schedule_student as ess', 'ess.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
