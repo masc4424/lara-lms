@@ -41,7 +41,7 @@
 <div class="row">
   <div class="col-12">
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-          <h4 class="card-header">Exam Enrollment</h4>
+          <h4 class="card-header">Backlog Exam Enrollment</h4>
       </div>
   </div>
 </div>
@@ -60,7 +60,7 @@
                         <label for="term_id">Term <span class="text-danger">*</span></label>
                         <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="examination_schedule_id" data-next-url="{{route('ajax.getScheduleByTerm')}}" data-next-value="{{$examination_schedule_id}}" required>
                             @foreach($terms as $term)
-                            <option value="{{$term->term_id}}" @if($term->term_id == $term_id) selected  @endif >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                            <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected  @endif >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                             @endforeach
                         </select>
                     </div>

@@ -209,9 +209,9 @@
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-bordered table-sm mb-0" id="timetableGrid">
-        <thead class="table-light">
+        <thead class="table">
           <tr>
-            <th class="fw-bold" style="min-width: 80px; max-width: 100px;">Day / Period</th>
+            <th class="fw-bold" style="min-width: 80px; max-width: 100px;">Period / Day</th>
             @if(!empty($period_schedule) && count($period_schedule) > 0)
               @foreach($period_schedule as $period)
                 <th class="text-center" style="min-width: 100px; max-width: 130px;">
@@ -238,7 +238,7 @@
             @endphp
             @foreach($days as $day)
               <tr>
-                <th class="table-light align-top p-2" style="font-size: 0.8rem;">
+                <th class="table align-top p-2" style="font-size: 0.8rem;">
                   <div class="fw-bold">{{ $dayNames[$day] }}</div>
                   <small class="text-muted" style="font-size: 0.65rem;">
                     @php
@@ -248,7 +248,6 @@
                       if ($dayData && isset($dayData['date'])) {
                         $displayDate = $dayData['date'];
                       } elseif (isset($week_dates[$day])) {
-                        // If no data, use calculated week date
                         $displayDate = $week_dates[$day];
                       }
                       

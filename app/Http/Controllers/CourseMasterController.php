@@ -116,7 +116,7 @@ class CourseMasterController extends Controller
         } else{
           $course_master_update = false;
         }
-        if(permissionCheck(array_value: ['co_view','All Permission'])) {
+        if(permissionCheck( ['co_view','All Permission'])) {
           $co_view = true;
         } else{
           $co_view = false;

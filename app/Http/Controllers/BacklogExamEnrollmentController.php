@@ -191,8 +191,7 @@ class BacklogExamEnrollmentController extends Controller
                                     if (strtolower($row['final']) == 'n') {
                                         $btn .= '<a href="' 
                                             . route('backlog-exam-enrollment.pay_now', [
-                                                'student_id' => $row['student_primary_id'],
-                                                'examination_schedule_id' => $examination_schedule_id
+                                                'schedule_application_id' => $row['id'],
                                             ]) 
                                             . '" class="btn btn-sm btn-success">Pay and Complete Process</a>';
                                     }
@@ -424,7 +423,7 @@ class BacklogExamEnrollmentController extends Controller
         return view(theme_admin . '.backlog_exam_enrollment.student_details', $this->data);     
     }
 
-    public function submitSelectedCourses(Request $request)
+    public function submitSelectedCourses(Request $request, $schedule_application_id)
     {
         $student_id = $request->input('student_id');
         $examination_schedule_id = $request->input('examination_schedule_id');
@@ -434,20 +433,14 @@ class BacklogExamEnrollmentController extends Controller
                                 ->where('client_id', Auth::user()->client_id)
                                 ->first()->university_program_id;
 
-        $program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
-                                        ->where('university_program_id', $university_program_id)
-                                        ->where('is_active', 'y')
-                                        ->where('client_id', Auth::user()->client_id)
-                                        ->first()->program_id;
+        $program_id = ExaminationScheduleApplication::find($schedule_application_id)
+                                        ->program_id;
 
         DB::beginTransaction();
         try {
-            $application = ExaminationScheduleApplication::where('student_id', $student_id)
-                ->where('examination_schedule_id', $examination_schedule_id)
-                ->where('program_id', $program_id)
-                ->first();
+            $application = ExaminationScheduleApplication::find($schedule_application_id);
 
-            $existingCoursesCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application->examination_schedule_application_id)
+            $existingCoursesCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $schedule_application_id)
                 ->count();
 
                 if (empty($mst_courses_ids) && $existingCoursesCount == 0) {
@@ -457,7 +450,7 @@ class BacklogExamEnrollmentController extends Controller
             if (!empty($mst_courses_ids)) {
                 foreach ($mst_courses_ids as $mst_courses_id) {
                     ExaminationScheduleApplicantCourse::create([
-                        'examination_schedule_application_id' => $application->examination_schedule_application_id,
+                        'examination_schedule_application_id' => $schedule_application_id,
                         'mst_courses_id' => (int) $mst_courses_id,
                         'university_program_id' => (int) $university_program_id,
                         'program_id' => (int) $program_id,
@@ -728,14 +721,11 @@ class BacklogExamEnrollmentController extends Controller
     }
     public function pay_now(Request $request)
     {
-        $examination_schedule_id = $request->examination_schedule_id;
-        $student_id = $request->student_id;
+        $schedule_application_id = $request->schedule_application_id;
 
         DB::beginTransaction();
         try {
-            $application = ExaminationScheduleApplication::where('student_id', $student_id)
-            ->where('examination_schedule_id', $examination_schedule_id)
-            ->first();
+            $application = ExaminationScheduleApplication::find($schedule_application_id);
         
             if (!$application) {
                 return redirect()->back()->with('error', 'Application not found.');
