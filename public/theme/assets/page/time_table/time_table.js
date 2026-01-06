@@ -267,7 +267,7 @@ function renderTimetable(data) {
     const timetableData = data.timetable_data || [];
     const weekDates = data.week_dates || {};
     
-    let headerHtml = '<tr><th class="fw-bold" style="min-width: 80px; max-width: 100px;">Day / Period</th>';
+    let headerHtml = '<tr><th class="fw-bold" style="min-width: 80px; max-width: 100px;">Period / Day</th>';
     
     if (periodSchedule.length > 0) {
         periodSchedule.forEach(period => {
@@ -305,7 +305,7 @@ function renderTimetable(data) {
             const fullDate = displayDate !== '-' ? moment(displayDate).format('MMMM D, YYYY') : '';
             
             bodyHtml += `
-                <th class="table-light align-top p-2" style="font-size: 0.8rem;">
+                <th class="align-top p-2" style="font-size: 0.8rem;">
                     <div class="fw-bold">${dayNames[day]}</div>
                     <small class="text-muted" style="font-size: 0.65rem;">${formattedDate}</small>
                 </th>
