@@ -65,7 +65,9 @@
                 <thead>
                     <tr>
                         <th>Exam Type</th>
+                        <th>Schedule</th>
                         <th>Term</th>
+                        <th>Term Category</th>
                         <th>Start Date</th>
                         <th>End Date</th>
                         {{-- <th>Download Admit Card</th> --}}

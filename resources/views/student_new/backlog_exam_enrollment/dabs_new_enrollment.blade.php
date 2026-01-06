@@ -43,16 +43,20 @@
             <span class="text-secondary">Exam Type</span>
             <span>{{$firstCourse->exam_type}}</span>
           </div>
-          <div class="col-md-3">
+          <div class="col-md-2">
             <span class="text-secondary">Term</span>
             <span>{{$firstCourse->term}}</span>
           </div>
           <div class="col-md-3">
+            <span class="text-secondary">Term Category</span>
+            <span>{{$firstCourse->program_name}}</span>
+          </div>
+          <div class="col-md-2">
             <span class="text-secondary">Start Date</span>
             <span>{{ \Carbon\Carbon::parse($firstCourse->start_date)->format('d-m-Y') }}
             </span>
           </div>
-          <div class="col-md-3">
+          <div class="col-md-2">
             <span class="text-secondary">End Date</span>
             <span>{{ \Carbon\Carbon::parse($firstCourse->end_date)->format('d-m-Y') }}
             </span>

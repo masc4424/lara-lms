@@ -59,7 +59,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
       @if($is_enrollment_finalise == 'n' && \Carbon\Carbon::parse($application_end_date)->isFuture())
         {{-- @if ($firstCourse && $firstCourse->is_approved == 'n') --}}
         <div class="float-end">
-          <a href="{{ route('student.backlog-exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]) }}"
+          <a href="{{ route('student.backlog-exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id, 'program_id' => $program_id]) }}"
             class="btn btn-primary @if ($firstCourse && $firstCourse->is_approved == 'y') disabled @endif"
             @if ($firstCourse && $firstCourse->is_approved == 'y') onclick="return false;" @endif>            
             <i class="ti ti-plus me-1"></i>Add More Courses

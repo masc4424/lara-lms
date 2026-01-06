@@ -65,7 +65,7 @@ window.onload = (function () {
         // button.prop('disabled', true).html('<i class="ti ti-loader ti-spin"></i>');
   
         $.ajax({
-          url: `/student/exam-enrollment/delete/${examinationScheduleApplicntCourseId}`, // URL parameter not used in your controller
+          url: `/student/exam-enrollment/delete/${examinationScheduleApplicntCourseId}`, 
           type: 'POST',
           data: {
             examination_schedule_applicnt_course_id: examinationScheduleApplicntCourseId,
@@ -225,6 +225,7 @@ window.onload = (function () {
       },
       columns: [
         { data: 'exam_type', name: 'exam_type' },
+        { data: 'schedule_title', name: 'schedule_title' },
         { data: 'term', name: 'term' },
         { data: 'start_date', name: 'start_date' },
         { data: 'end_date', name: 'end_date' },

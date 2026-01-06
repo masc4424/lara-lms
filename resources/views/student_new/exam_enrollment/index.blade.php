@@ -65,6 +65,7 @@
                 <thead>
                     <tr>
                         <th>Exam Type</th>
+                        <th>Schedule</th>
                         <th>Term</th>
                         <th>Start Date</th>
                         <th>End Date</th>
