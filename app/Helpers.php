@@ -15,7 +15,7 @@
 
 
 
-    function permissionCheck($array_value=[])
+    function permissionCheck_satyajit($array_value=[])
     {
     
         $role = Role::findByName(Auth::User()->last_login_role);
@@ -34,6 +34,29 @@
         }
 
 
+    }
+
+    function permissionCheck(array $permissionsToCheck = [])
+    {
+        static $rolePermissions = null; // cache permissions per request
+
+        $user = Auth::user();
+
+        if (!$user || !$user->last_login_role) {
+            return false;
+        }
+
+        // Load role permissions only once
+        if ($rolePermissions === null) {
+            $role = Role::where('name', $user->last_login_role)
+                ->with('permissions:name') // only load permission names
+                ->first();
+
+            $rolePermissions = $role ? $role->permissions->pluck('name')->toArray() : [];
+        }
+
+        // Check if any permission matches
+        return count(array_intersect($permissionsToCheck, $rolePermissions)) > 0;
     }
 
 
