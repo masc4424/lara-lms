@@ -32,7 +32,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
       </div>
       @if($is_enrollment_finalise == 'n')
         <div class="float-end">
-          <a href="{{ route('student.backlog-exam-enrollment.dabs_new_enrollment', ['examination_schedule_id' => $examination_schedule_id]) }}"
+          <a href="{{ route('student.backlog-exam-enrollment.dabs_new_enrollment', ['examination_schedule_id' => $examination_schedule_id, 'program_id' => $program_id]) }}"
             class="btn btn-primary @if ($firstBacklogCourse && $firstBacklogCourse->is_approved == 'y') disabled @endif"
             @if ($firstBacklogCourse && $firstBacklogCourse->is_approved == 'y') onclick="return false;" @endif>            
             <i class="ti ti-plus me-1"></i>Add More Courses
@@ -43,6 +43,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
 <form method="POST" action="{{ route('student.backlog-exam-enrollment.final_submit') }}">
   @csrf
   <input type="hidden" name="examination_schedule_id" value="{{ $examination_schedule_id }}">
+  <input type="hidden" name="program_id" value="{{ $program_id }}">
   @if($selectedBacklogCourses->count() > 0)
     <div class="row g-2 mb-2">
       <div class="col">

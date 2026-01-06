@@ -2824,7 +2824,7 @@ Route::prefix('exam-enrollment')->group(function () {
 
 Route::prefix('backlog-exam-enrollment')->group(function () {
     Route::any('/', 'BacklogExamEnrollmentController@index')->name('backlog-exam-enrollment.index');
-    Route::get('/student-details/{student_id}/{examination_schedule_id}', 'BacklogExamEnrollmentController@student_details')->name('backlog-exam-enrollment.student_details');
+    Route::get('/student-details/{student_id}/{examination_schedule_id}/{schedule_application_id}', 'BacklogExamEnrollmentController@student_details')->name('backlog-exam-enrollment.student_details');
     Route::any('/payment/{student_id}/{examination_schedule_id}', 'BacklogExamEnrollmentController@payment')->name('backlog-exam-enrollment.payment');
     Route::any('/pay-now/{student_id}/{examination_schedule_id}', 'BacklogExamEnrollmentController@pay_now')->name('backlog-exam-enrollment.pay_now');
     Route::post('/submit',  'BacklogExamEnrollmentController@submitSelectedCourses')->name('backlog-exam-enrollment.submit');

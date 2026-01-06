@@ -230,6 +230,7 @@ window.onload = (function () {
           // },
       columns: [
         { data: 'exam_type', name: 'exam_type' },
+        { data: 'schedule_title', name: 'schedule_title' },
         { data: 'term', name: 'term' },
         { data: 'start_date', name: 'start_date' },
         { data: 'end_date', name: 'end_date' },
