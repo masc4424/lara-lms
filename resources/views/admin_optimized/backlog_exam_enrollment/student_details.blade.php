@@ -78,13 +78,13 @@
   <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
     <div class="row g-2 mb-2">
       <div class="col">
-        <form method="POST" action="{{ route('backlog-exam-enrollment.submit') }}">
+        <form method="POST" action="{{ route('backlog-exam-enrollment.submit', $application_id) }}">
           @csrf 
           <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}"> 
           <input type="hidden" name="student_id" value="{{ request()->student_id }}">   
-          @if(isset($application_id))
-            <input type="hidden" id="application_id" value="{{ $application_id }}">
-          @endif              
+          {{-- @if(isset($application_id)) --}}
+          <input type="hidden" id="application_id" value="{{ $application_id }}">
+          {{-- @endif               --}}
           @if ($backlogcourses_count > 0)
           <div class="accordion mt-2" id="accordionExample">
             <div class="card accordion-item">
@@ -156,7 +156,7 @@
               @if(permissionCheck(['exam_enrollment_reject_application','All Permission']))                              
                 <a href="javascript:void(0);" 
                   class="btn btn-label-danger waves-effect waves-light me-2 form-open" 
-                  data-action="{{ route('exam-enrollment.reject') }}" 
+                  data-action="{{ route('backlog-exam-enrollment.reject') }}" 
                   data-title="Reject Application"
                   data-application-id="{{ $application_id }}">
                   Reject
@@ -168,7 +168,7 @@
               @endif
             
             @if(permissionCheck(['exam_enrollment_pay_now','All Permission']))                              
-              <a class="btn btn-success text-white me-2" href="{{route('backlog-exam-enrollment.pay_now', [$student_id, $examination_schedule_id])}}">Pay And Complete Process</a>
+              <a class="btn btn-success text-white me-2" href="{{route('backlog-exam-enrollment.pay_now', $application_id)}}">Pay And Complete Process</a>
             @endif
           </div>
           @endif
