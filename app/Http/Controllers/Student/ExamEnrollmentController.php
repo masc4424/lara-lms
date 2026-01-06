@@ -94,6 +94,7 @@ class ExamEnrollmentController extends Controller
                     ->orderBy('es.examination_schedule_id', 'DESC')
                     ->select([
                         'es.examination_schedule_id', 
+                        'es.schedule_title',
                         'en.name as exam_type',
                         't.term_name as term',
                         'es.start_date as start_date',
@@ -115,6 +116,7 @@ class ExamEnrollmentController extends Controller
                 return DataTables::of($courses)
                 ->addIndexColumn()
                 ->addColumn('exam_type', fn($row) => $row['exam_type'])
+                ->addColumn('schedule_title', fn($row) => $row['schedule_title'])
                 ->addColumn('term', fn($row) => $row['term'])
                 ->addColumn('start_date', function ($row) {
                     return Carbon::parse($row['start_date'])->format('d-m-Y');

@@ -72,6 +72,7 @@ class ExamReviewEnrollmentController extends Controller
                     'esr.start_date as start_date',
                     'esr.end_date as end_date',
                     'esra.application_status as status',
+                    'es.schedule_title',
                     // 'es.is_enrollment_finalise as final' 
                     'esr.application_end_date as application_end_date',
                     'ps.university_program_id'
@@ -90,10 +91,11 @@ class ExamReviewEnrollmentController extends Controller
             $this->data['current_program_id'] = $current_program_id;
         
               return DataTables::of($courses)
-                  ->addIndexColumn()
-                  ->addColumn('exam_type', fn($row) => $row['exam_type'])
-                  ->addColumn('term', fn($row) => $row['term'])
-                  ->addColumn('start_date', function ($row) {
+                ->addIndexColumn()
+                ->addColumn('exam_type', fn($row) => $row['exam_type'])
+                ->addColumn('schedule_title', fn($row) => $row['schedule_title'])
+                ->addColumn('term', fn($row) => $row['term'])
+                ->addColumn('start_date', function ($row) {
                     return Carbon::parse($row['start_date'])->format('d-m-Y');
                 })
                 ->addColumn('end_date', function ($row) {
