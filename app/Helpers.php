@@ -36,27 +36,32 @@
 
     }
 
-    function permissionCheck(array $permissionsToCheck = [])
+    function permissionCheck($permissionsToCheck = [])
     {
-        static $rolePermissions = null; // cache permissions per request
+      static $rolePermissions = null; // cache permissions per request
 
-        $user = Auth::user();
+      $user = Auth::user();
 
-        if (!$user || !$user->last_login_role) {
-            return false;
-        }
+      if (!$user || !$user->last_login_role) {
+          return false;
+      }
 
-        // Load role permissions only once
-        if ($rolePermissions === null) {
-            $role = Role::where('name', $user->last_login_role)
-                ->with('permissions:name') // only load permission names
-                ->first();
+      // 🔒 Force permissions to be an array
+      if (!is_array($permissionsToCheck)) {
+        $permissionsToCheck = [$permissionsToCheck];
+      }
 
-            $rolePermissions = $role ? $role->permissions->pluck('name')->toArray() : [];
-        }
+      // Load role permissions only once
+      if ($rolePermissions === null) {
+          $role = Role::where('name', $user->last_login_role)
+              ->with('permissions:name') // only load permission names
+              ->first();
 
-        // Check if any permission matches
-        return count(array_intersect($permissionsToCheck, $rolePermissions)) > 0;
+          $rolePermissions = $role ? $role->permissions->pluck('name')->toArray() : [];
+      }
+
+      // Check if any permission matches
+      return count(array_intersect($permissionsToCheck, $rolePermissions)) > 0;
     }
 
 
