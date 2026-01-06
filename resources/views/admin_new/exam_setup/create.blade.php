@@ -192,9 +192,15 @@
 									<div class="form-group mb-3">
 										<label>Answer Type <span class="text-danger">*</span> </label>
 										<select class="form-control select2" name="answer_sheet" style="width: 100%;">
-											<option value="onf">Upload</option>
-											<option value="ue">Editor/Option</option>
-											<option value="bo">Both</option>
+											@if($exam_screen_name === 'soe')
+												<option value="ue">Editor/Option</option>
+												<option value="onf">Upload</option>
+												<option value="bo">Both</option>
+											@else
+												<option value="onf">Upload</option>
+												<option value="ue">Editor/Option</option>
+												<option value="bo">Both</option>
+											@endif
 										</select>
 									</div>
 								</div>
@@ -280,7 +286,7 @@
               <div class="col-md-12 mt-2">
                 <div class="form-group mb-3 online_off_line">
                   <div class="form-check-inline">
-                    <input class="form-check-input me-1" type="checkbox" name="has_manual_submit" id="has_manual_submit" value="y" checked/>
+                    <input class="form-check-input me-1" type="checkbox" name="has_manual_submit" id="has_manual_submit" value="y" {{ ($exam_screen_name !== 'soe') ? 'checked' : '' }} />
                     <label class="form-check-label" for="has_manual_submit"> {{ __('adminstaticword.has_manual_submit') }} ?</label>
                   </div>
                 </div>
@@ -288,7 +294,7 @@
 							<div class="col-md-12 mt-2">
                 <div class="form-group mb-3 online_off_line">
                   <div class="form-check-inline">
-                    <input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" checked/>
+                    <input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" {{ ($exam_screen_name !== 'soe') ? 'checked' : '' }} />
                     <label class="form-check-label" for="attachment_allow_for_subjective_exam"> {{ __('adminstaticword.allowed_subjective_questions') }} ?</label>
                   </div>
                 </div>

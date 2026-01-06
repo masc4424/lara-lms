@@ -1124,6 +1124,11 @@ class ExamSetupController extends Controller
     }
     $this->data['title']="Create new question paper";
     $this->data['ai_image_proctoring'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
+    $this->data['exam_screen_name'] = ClientSettingsValueModel::where(
+          'client_id',
+          Auth::user()->client_id
+      )->value('exam_screen_name');
+
     $this->data['course_list'] = Course::getInfo();
     $this->data['client_courses'] = Course::getClientCourse();
     $this->data['exam_type'] = $request->type;
