@@ -50,6 +50,13 @@ class BacklogExamEnrollmentController extends Controller
             $data = ExaminationScheduleApplicantCourse::join('adm_tran_examination_schedule_application as esa','esa.examination_schedule_application_id','=','adm_tran_examination_schedule_applicnt_course.examination_schedule_application_id')
                 ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_id','=','esa.examination_schedule_id')
                 ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
+                ->whereExists(function($query) {
+                    $query->select(DB::raw(1))
+                        ->from('adm_tran_program_student as ps')
+                        ->whereColumn('ps.user_id', '=', 'esa.student_id')
+                        ->where('ps.is_active', '=', 'y')
+                        ->whereColumn('ps.program_id', '!=', 'esa.program_id');
+                })
                 ->leftJoin('adm_tran_send_application_alert as sa','sa.examination_schedule_application_id','=','esa.examination_schedule_application_id')
                 ->leftJoin('users as u','u.id','=','esa.student_id')
                 //->groupBy('adm_tran_examination_schedule_applicnt_course.mst_courses_id')
@@ -111,7 +118,8 @@ class BacklogExamEnrollmentController extends Controller
                 
                     $url = route('backlog-exam-enrollment.student_details', [
                         'student_id' => $row['student_primary_id'],
-                        'examination_schedule_id' => $examination_schedule_id
+                        'examination_schedule_id' => $examination_schedule_id,
+                        'schedule_application_id' => $row['id']
                     ]);
                 
                     $isDisabled = strtolower($row['status']) === 'p';
@@ -194,13 +202,15 @@ class BacklogExamEnrollmentController extends Controller
                             case 'c':
                                 $btn .= '<a href="' . route('backlog-exam-enrollment.student_details', [
                                     'student_id' => $row['student_primary_id'],
-                                    'examination_schedule_id' => $examination_schedule_id
+                                    'examination_schedule_id' => $examination_schedule_id,
+                                    'schedule_application_id' => $row['id']
                                 ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
                                 break;
                             case 'r':
                                 $btn .= '<a href="' . route('backlog-exam-enrollment.student_details', [
                                     'student_id' => $row['student_primary_id'],
-                                    'examination_schedule_id' => $examination_schedule_id
+                                    'examination_schedule_id' => $examination_schedule_id,
+                                    'schedule_application_id' => $row['id']
                                 ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
                                 break;
                                 
@@ -241,13 +251,15 @@ class BacklogExamEnrollmentController extends Controller
         }
         $examination_schedule_id = $request->examination_schedule_id;
         $student_id = $request->student_id;
+        $examination_schedule_application_id = $request->schedule_application_id;
         $application = ExaminationScheduleApplication::where('student_id', $student_id)
             ->where('examination_schedule_id', $examination_schedule_id)
+            ->where('examination_schedule_application_id', $examination_schedule_application_id)
             ->first();
         $examinationSchedule = ExamScheduleModel::where('examination_schedule_id', $examination_schedule_id)
             ->where('client_id', Auth::user()->client_id)
             ->first();
-        $application_id = $application->examination_schedule_application_id;
+        $application_id = $request->schedule_application_id;
         $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
             ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
@@ -284,6 +296,7 @@ class BacklogExamEnrollmentController extends Controller
             ->where('es.examination_schedule_id', $examination_schedule_id)
             ->where('ps.is_active','y')
             ->where('ps.is_delete','n')
+            ->where('esa.examination_schedule_application_id', $application_id)
             // ->where(function ($query) {
             //     $query->where('acsg.is_active', '=', 'y')
             //           ->orWhereNull('acsg.is_active');
@@ -361,6 +374,7 @@ class BacklogExamEnrollmentController extends Controller
                     ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
             })
             ->where('adm_tran_course_student.user_id', $student_id)
+            ->where('esa.examination_schedule_application_id', $application_id)
             //->where('es.examination_schedule_id', $examination_schedule_id)
             //->where('acsg.is_active','=','y')
             ->whereColumn('adm_tran_course_student.term_id', '!=', 'es.term_id')

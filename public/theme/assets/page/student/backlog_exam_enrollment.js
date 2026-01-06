@@ -225,7 +225,9 @@ window.onload = (function () {
       },
       columns: [
         { data: 'exam_type', name: 'exam_type' },
+        { data: 'schedule_title', name: 'schedule_title' },
         { data: 'term', name: 'term' },
+        { data: 'program_name', name: 'program_name' },
         { data: 'start_date', name: 'start_date' },
         { data: 'end_date', name: 'end_date' },
         // { data: 'download_admit_card', name: 'download_admit_card', className: "text-center"},
