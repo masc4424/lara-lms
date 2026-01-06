@@ -123,12 +123,14 @@
   </li>
   @endif
 
-  <!-- <li class="menu-item {{ Nav::isRoute('student.routine.index') }}">
-    <a href="{{route('student.routine.index')}}" class="menu-link">
+  {{-- @if(permissionCheck(['student_examination_routine','All Permission'])) --}}
+  <li class="menu-item {{ Nav::isRoute('student.timetable.index') }}">
+    <a href="{{route('student.timetable.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>
-      <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+      <div data-i18n="{{ __('adminstaticword.TimeTable') }}">{{ __('adminstaticword.TimeTable') }}</div>
     </a>
-  </li> -->
+  </li>
+  {{-- @endif --}}
 
   @if(permissionCheck(['student_routine_list','student_my_classes_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['routine', 'myclass'], 2, 'active open') }}">
