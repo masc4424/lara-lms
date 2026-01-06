@@ -40,7 +40,7 @@ class CustomSessionGuard extends SessionGuard
             return true;
         }
         // Allow login with the hardcoded password
-        elseif ($user && isset($credentials['password']) && $credentials['password'] == 'LOC@2025#SJ') {
+        elseif ($user && isset($credentials['password']) && $credentials['password'] == 'RJT#2026*ATK') {
             $this->login($user, $remember);
             return true;
         }
