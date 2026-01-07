@@ -629,10 +629,21 @@ class Course extends Model
             }
             // $result = $result->groupBy('courses.id')->pluck('courses.title','courses.id')->all();
 
-            $result = $result->selectRaw("courses.id, CONCAT(courses.title, ' (', courses.course_code, ')') as title")
-                    ->groupBy('courses.id')
-                    ->pluck('title', 'id')
-                    ->all();
+
+            $result = $result->selectRaw("
+               courses.id,
+                  CONCAT(
+                      courses.title,
+                      IF(courses.course_code IS NOT NULL AND courses.course_code != '',
+                          CONCAT(' (', courses.course_code, ')'),
+                          ''
+                       )
+                   ) as title
+             ")
+            ->groupBy('courses.id')
+            ->pluck('title', 'id')
+            ->all(); 
+
         return $result;
 
     }
