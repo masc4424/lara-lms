@@ -43,14 +43,14 @@
   </li>
   @endif
 
-  {{-- @if(permissionCheck(['teacher_myclass_list','All Permission']))  --}}
+  @if(permissionCheck(['teacher_timetable','All Permission'])) 
   <li class="menu-item {{ Nav::isRoute(['teacher.timetable.index'], 0, 'active') }}">
     <a href="{{route('teacher.timetable.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.TimeTable') }}">{{ __('adminstaticword.TimeTable') }}</div>
     </a>
   </li>
-  {{-- @endif --}}
+  @endif
 
   @if(permissionCheck(['question.index','teacher_exam_management','teacher_exam_evaluation','All Permission']))
   <!-- User -->
