@@ -275,14 +275,14 @@
             </div>
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
-                <label for="schedule_pdf" class="form-label">Upload {{ __('adminstaticword.Schedule') }} File <span class="text-danger">*</span></label>
+                <label for="schedule_pdf" class="form-label">Upload {{ __('adminstaticword.Schedule') }} File </label>
                 <div class="input-group">
                   <input type="file" class="form-control" id="schedule_pdf" name="schedule_pdf" accept="application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, .png, .jpg, .jpeg" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
                 </div>
               </div>
             </div>
             <div class="col-md-4">
-              <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }} <span class="text-danger">*</span></label>
+              <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }} </label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker-disable-past datepicker" id="datepickerStart">
                   <input type="text" id="publish_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{ old('publish_date') }}" autocomplete="off" data-input>
