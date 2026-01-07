@@ -70,7 +70,10 @@ class ExamScheduleStudent extends Model
                       })
                       ->join('users as u', 'u.identification_number', '=', 'ssv.registration_no')
                       ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
-                      ->join('adm_tran_schedule_admit_card as sac', 'sac.registration_no', '=', 'ssv.registration_no')
+                      ->join('adm_tran_schedule_admit_card as sac', function ($join) {
+                            $join->on('sac.registration_no', '=', 'ssv.registration_no')
+                                ->on('sac.examination_schedule_id', '=', 'ssv.examination_schedule_id'); 
+                        })
                       ->join('adm_mst_authority as ace', 'ace.authority_id', '=', 'sac.asst_controller_examinations')
                       ->join('adm_mst_authority as ce', 'ce.authority_id', '=', 'sac.controller_examination')
                       ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'ssv.subject_id')
