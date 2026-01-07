@@ -1,11 +1,11 @@
 <?php
 return [
-  'welcome_header' => 'Welcome to Arivoo AIS',
+  'welcome_header' => 'Welcome to Arivoo LMS',
   'generate_password_header' => 'Generate New Password',
   'reset_password_header' => 'Reset Password',
-  'staff_welcome_text' => 'Teach, assess and connect with Arivoo',
-  'teacher_welcome_text' => 'Teach, assess and connect with Arivoo',
-  'student_welcome_text' => 'Learn, Grow and connect with Arivoo',
+  'staff_welcome_text' => 'Teach, assess and connect with LMS',
+  'teacher_welcome_text' => 'Teach, assess and connect with LMS',
+  'student_welcome_text' => 'Learn, Grow and connect with LMS',
   'generate_password_text' => 'Please generate your new password',
   'reset_password_text' => 'Please reset your password',
   'invitation_text' => "You have been invited to :client_name Exam Management System Platform!",
