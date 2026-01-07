@@ -1,11 +1,11 @@
 <?php
 return [
-  'welcome_header' => 'Welcome to Arivoo TestGUARD',
+  'welcome_header' => 'Welcome to Arivoo AIS',
   'generate_password_header' => 'Generate New Password',
   'reset_password_header' => 'Reset Password',
-  'staff_welcome_text' => 'Teach, assess and connect with TestGUARD',
-  'teacher_welcome_text' => 'Teach, assess and connect with TestGUARD',
-  'student_welcome_text' => 'Learn, Grow and connect with TestGUARD',
+  'staff_welcome_text' => 'Teach, assess and connect with Arivoo',
+  'teacher_welcome_text' => 'Teach, assess and connect with Arivoo',
+  'student_welcome_text' => 'Learn, Grow and connect with Arivoo',
   'generate_password_text' => 'Please generate your new password',
   'reset_password_text' => 'Please reset your password',
   'invitation_text' => "You have been invited to :client_name Exam Management System Platform!",
