@@ -377,7 +377,7 @@ class ExamEnrollmentController extends Controller
         return response()->json(array('success' => true, 'html'=>$returnHTML) );
     }
 
-        public function dabs_new_enrollment(Request $request)
+    public function dabs_new_enrollment(Request $request)
     {
         if (url()->previous() !== url()->current()) {
             session(['back_url' => url()->previous()]);

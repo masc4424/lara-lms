@@ -1096,6 +1096,9 @@ class CourseContentController extends Controller
         return back();
       }
     } else {
+      if (url()->previous() !== url()->current()) {
+          session(['back_url' => url()->previous()]);
+      }
       $this->data['contents'] = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
                                   ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                   ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')

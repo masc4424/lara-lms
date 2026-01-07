@@ -58,7 +58,12 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{$contents->media_title}} will be {{($action=='move') ? 'moved' : 'copied'}} to</h5>
+      <div class="d-flex">
+        <a href="{{session('back_url')}}">
+          <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
+        </a>
+        <h5 class="card-header">{{$contents->media_title}} will be {{($action=='move') ? 'moved' : 'copied'}} to</h5>
+      </div>
     </div>
   </div>
 </div>
