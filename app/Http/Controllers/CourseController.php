@@ -1275,7 +1275,7 @@ class CourseController extends Controller
           //$term_id = 1;
           foreach($request->course_student_id as $user_id)
           {
-            $term_id = ProgramStudentModel::where(['user_id' => $user_id, 'client_id' => Auth::user()->client_id])->select('term_id')->first();
+            $term_id = ProgramStudentModel::where(['user_id' => $user_id,  'is_active'=>'y', 'client_id' => Auth::user()->client_id])->select('term_id')->first();
             $input = array(
               'course_id' => $id,
               'section_id' => $sid,

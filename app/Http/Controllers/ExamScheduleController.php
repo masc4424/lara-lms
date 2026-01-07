@@ -55,7 +55,8 @@ class ExamScheduleController extends Controller
                                           ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
                                           ->where('term.is_active', 'y')
                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
-                                          ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id');
+                                          ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id')
+                                          ->groupBy('adm_tran_examination_schedule.examination_schedule_id');
 
         $exam_schedules = $exam_schedules->addSelect([
             'is_ready_for_result' => ExamScheduleReviewModel::whereColumn('examination_schedule_id', 'adm_tran_examination_schedule.examination_schedule_id')
