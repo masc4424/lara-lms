@@ -170,17 +170,17 @@ window.onload = (function () {
       term_id: {
         required: true,
       },
-      publish_date: {
-        required: true,
-      },
+      // publish_date: {
+      //   required: true,
+      // },
       /*program_id: {
         required: true,
       },*/
-      schedule_pdf: {
-        required: true,
-        extension: "pdf|doc|docx|xls|xlsx|jpg|jpeg|png|gif",
-        filesize: 10
-      }
+      // schedule_pdf: {
+      //   required: true,
+      //   extension: "pdf|doc|docx|xls|xlsx|jpg|jpeg|png|gif",
+      //   filesize: 10
+      // }
     },
     messages: {
       exam_paper_format: {
@@ -213,14 +213,14 @@ window.onload = (function () {
       course_id: {
         required: "Select a course",
       },
-      publish_date :{
-        required: "Please Select a publish Date"
-      },
-      schedule_pdf: {
-        required: "Please select a file",
-        extension: "Please upload a valid file format",
-        filesize: "File size must be less than 10 MB"
-      }
+      // publish_date :{
+      //   required: "Please Select a publish Date"
+      // },
+      // schedule_pdf: {
+      //   required: "Please select a file",
+      //   extension: "Please upload a valid file format",
+      //   filesize: "File size must be less than 10 MB"
+      // }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
