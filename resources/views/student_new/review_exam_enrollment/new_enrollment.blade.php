@@ -51,7 +51,7 @@
           </div>
           <div class="col-md-3">
             <span class="text-secondary">End Date</span>
-            <span>{{ \Carbon\Carbon::parse($firstCourse->start_date)->format('d-m-Y') }}
+            <span>{{ \Carbon\Carbon::parse($firstCourse->end_date)->format('d-m-Y') }}
             </span>
           </div>
         </div>

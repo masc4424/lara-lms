@@ -121,7 +121,7 @@
                 data-placeholder="{{__('adminstaticword.Select')}} Course"
                 data-id="course_id"
                 data-next-id="section"
-                data-next-url="{{ route('ajax.getSectionByAcademicStructureId') }}">
+                data-next-url="{{ route('ajax.getSectionListByCourse') }}">
           <option value="">All Courses</option>
           @foreach($courses as $id => $name)
             <option value="{{ $id }}" @if($selected_course_id == $id) selected @endif>
@@ -157,6 +157,7 @@
         <label class="form-label">Teacher</label>
         <select id="teacher" name="teacher" 
                 class="form-select select2"
+                data-id="teacher_id"
                 data-allow-clear="true" 
                 data-placeholder="{{__('adminstaticword.Select')}} Teacher">
           <option value="">All Teachers</option>

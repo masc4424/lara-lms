@@ -313,10 +313,21 @@ class TimeTableController extends Controller
                     'c.title', 
                     'c.course_code', 
                     'rhs.section_id', 
-                    's.name as section_name' 
+                    DB::raw("CASE 
+                    WHEN up.name IS NULL OR up.name = '' 
+                    THEN s.name 
+                    ELSE CONCAT(up.name, ' : ', s.name) 
+                    END AS section_name"), 
                 ) 
                 ->join('adm_tran_routine_tamplate_details as rtd', 'rtd.routine_tamplate_header_id', '=', 'rmap.routine_tamplate_header_id') 
                 ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'rmap.university_program_id') 
+                ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+                    $join->on('up.university_program_id', '=', 'upc.university_program_id');
+                    if(!empty($parentChildAccount))
+                    {
+                        $join->whereIn('up.academic_struct_id',$parentChildAccount);
+                    } 
+                })
                 ->join('courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id') 
                 ->join('adm_tran_routine_header as rh', function ($join) { 
                     $join->on('rh.term_id', '=', 'rmap.term_id') 
@@ -333,6 +344,10 @@ class TimeTableController extends Controller
                 }) 
                 ->where('rmap.client_id', Auth::User()->client_id); 
  
+        if (!empty($parentChildAccount)) {
+            $query->whereIn('s.academic_struct_id', $parentChildAccount);
+        }
+
         if ($request->term_id) { 
             $query->where('rmap.term_id', $request->term_id); 
         } 
@@ -356,10 +371,20 @@ class TimeTableController extends Controller
         if ($request->course_id) { 
             $query->where('c.id', $request->course_id); 
         } 
+
+        if($request->teacher_id){
+            $query->where('r.user_id', $request->teacher_id);
+        }
  
         if ($request->section_id) { 
-            $query->where('rhs.section_id', $request->section_id); 
+            if (!empty($parentChildAccount)) {
+                $query->where('rhs.section_id', $request->section_id)
+                    ->whereIn('s.academic_struct_id', $parentChildAccount);
+            } else {
+                $query->where('rhs.section_id', $request->section_id);
+            }
         } 
+
  
         if ($request->period_id) { 
             $query->where('rtd.routine_tamplate_details_id', $request->period_id); 
