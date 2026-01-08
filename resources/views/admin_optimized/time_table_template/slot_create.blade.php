@@ -29,7 +29,7 @@
       </div>
 
       <div class="col-md-4 mb-2">
-        <label class="form-label">Duration<span class="text-danger">*</span></label>
+        <label class="form-label">Duration (in minutes)<span class="text-danger">*</span></label>
         <input 
           type="text" 
           class="form-control" 
