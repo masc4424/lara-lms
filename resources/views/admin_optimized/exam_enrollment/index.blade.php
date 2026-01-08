@@ -105,7 +105,7 @@
             <table class="datatables-ajax table">
                 <thead>
                     <tr>
-                        <th></th>
+                        {{-- <th></th> --}}
                         <th>Name</th>
                         <th>Student ID</th>
                         <th>Email</th>

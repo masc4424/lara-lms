@@ -31,6 +31,7 @@ $(document).ready(function() {
     columns: [
       { data: 'name', name: 'name', width: '25%' },
       { data: 'working_days', name: 'working_days', width: '25%' },
+      { data: 'slots', name: 'slots', width: '25%' },
       { data: 'status', name: 'status', width: '15%' },
       { data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center" }
     ],

@@ -99,12 +99,12 @@ class ExamEnrollmentController extends Controller
                     }
                 })
                 ->addIndexColumn()
-                ->addColumn('checkbox', function ($row) {
-                    if (strtolower($row['status']) == 'sa' || $row['status'] == 'p') {
-                        return $row['id']; 
-                    }
-                    return null;
-                })
+                // ->addColumn('checkbox', function ($row) {
+                //     if (strtolower($row['status']) == 'sa' || $row['status'] == 'p') {
+                //         return $row['id']; 
+                //     }
+                //     return null;
+                // })
                 ->addColumn('name', function ($row) use ($request) {
                     $shortName = strtoupper(substr($row['name'], 0, 1));
                 
@@ -244,7 +244,7 @@ class ExamEnrollmentController extends Controller
                 })                        
                 
                 ->with(['is_enrollment_finalise' => $is_enrollment_finalise]) 
-                ->rawColumns(['checkbox', 'name', 'status', 'actions'])
+                ->rawColumns(['name', 'status', 'actions'])
                 ->make(true);
         }
             

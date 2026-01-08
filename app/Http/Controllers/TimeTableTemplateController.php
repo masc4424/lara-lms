@@ -52,6 +52,9 @@ class TimeTableTemplateController extends Controller
 								}
 								return $workingDays;
 						})
+                        ->addColumn('slots', function($row) {
+                            return $row->slots;
+                        })
 						->editColumn('status', function ($row) {
 								if ($row->is_active == 'y') {
 										return '<span class="badge bg-label-success">Active</span>';

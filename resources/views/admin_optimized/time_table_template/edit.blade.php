@@ -1,7 +1,13 @@
 @extends(theme_admin.'/layouts.master')
-@section('title', 'Edit TimeTable Template')
 @section('breadcrumbs')
+<li class="breadcrumb-item">
+  <span class="text-black">{{ __("adminstaticword.Setup") }} </span>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ route('time_table_template.index') }}">TimeTable Template </a>
+</li>
 @endsection
+@section('title', 'Edit TimeTable Template')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
