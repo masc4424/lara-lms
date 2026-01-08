@@ -50,13 +50,24 @@ class VenueAdmitCardPrintController extends Controller
           sleep(1);
           
             //$schedule = ExamScheduleModel::all();
+          // $schedule = ExamScheduleModel::from('adm_tran_examination_schedule as es')
+          // ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
+          // //->leftJoin('adm_tran_examination_schedule_university_program as esup', 'esup.examination_schedule_id', '=', 'es.examination_schedule_id')
+          // //->leftJoin('adm_tran_examination_schedule_program_or_semester as espos', 'espos.examination_schedule_id', '=', 'es.examination_schedule_id')
+          // ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
+          // ->where('es.client_id', Auth::user()->client_id)
+          // ->groupBy('es.examination_schedule_id', 'es.schedule_title')
+          // ->orderByDesc('es.examination_schedule_id');
+
           $schedule = ExamScheduleModel::from('adm_tran_examination_schedule as es')
-          ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
           ->leftJoin('adm_tran_examination_schedule_university_program as esup', 'esup.examination_schedule_id', '=', 'es.examination_schedule_id')
           ->leftJoin('adm_tran_examination_schedule_program_or_semester as espos', 'espos.examination_schedule_id', '=', 'es.examination_schedule_id')
-          ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
+          ->select('es.examination_schedule_id', 'es.schedule_title', 'es.is_active',
+                  DB::raw('(SELECT COUNT(*) 
+                            FROM adm_tran_exam_schedule_student 
+                            WHERE examination_schedule_id = es.examination_schedule_id) as student_count'))
           ->where('es.client_id', Auth::user()->client_id)
-          ->groupBy('es.examination_schedule_id', 'es.schedule_title')
+          ->groupBy('es.examination_schedule_id', 'es.schedule_title', 'es.is_active')
           ->orderByDesc('es.examination_schedule_id');
 
           if($request->input('examination_schedule_id'))

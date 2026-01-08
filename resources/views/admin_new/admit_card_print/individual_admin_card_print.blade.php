@@ -7,7 +7,10 @@
   <span href="javascript:void(0);" class="text-black">Pre-Examination</span>
 </li>
 <li class="breadcrumb-item">
-  <a href="{{ route('admit_card_print.index') }}">Print</a>
+  <span href="javascript:void(0);" class="text-black">Print</span>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ route('admit_card_print.index') }}">Admin Card Print</a>
 </li>
 @endsection
 @section('title', $title)
@@ -34,17 +37,22 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex flex-column">
-      <h4 class="card-header">{{ __('adminstaticword.Individual') }} {{ __('adminstaticword.Admit') }} {{__('adminstaticword.Card') }} {{ __('adminstaticword.Print') }}</h4>
-      <h6 class="text-muted">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}: {{$schedule_details->schedule_title}}</h6>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-    {{--    <a href="" class="btn btn-primary waves-effect waves-light form-open" 
-          data-bs-toggle="popover"
-          data-bs-placement="bottom"
-          data-bs-content="Click here to add {{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}"
-          data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}">
-          <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}
-        </a> --}}
+    <div class="d-flex">
+      <a href="{{route('admit_card_print.index')}}">
+        <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
+      </a>
+      <div class="d-flex flex-column">
+        <h4 class="card-header">{{ __('adminstaticword.Individual') }} {{ __('adminstaticword.Admit') }} {{__('adminstaticword.Card') }} {{ __('adminstaticword.Print') }}</h4>
+        <h6 class="text-muted">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}: {{$schedule_details->schedule_title}}</h6>
+        <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        {{--    <a href="" class="btn btn-primary waves-effect waves-light form-open" 
+              data-bs-toggle="popover"
+              data-bs-placement="bottom"
+              data-bs-content="Click here to add {{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}"
+              data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}">
+              <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}
+            </a> --}}
+        </div>
       </div>
     </div>
   </div>
@@ -112,7 +120,7 @@
           {{-- <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th> --}}
           <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
 
-          <th>{{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</th>
+          <th>{{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }} {{ __('adminstaticword.No') }}</th>
 
 
           <th>{{ __('adminstaticword.Registration') }} {{ __('adminstaticword.No') }}</th>       
