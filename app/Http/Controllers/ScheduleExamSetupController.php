@@ -113,7 +113,14 @@ class ScheduleExamSetupController extends Controller
       $exam_schedule = $exam_schedule->select(
           'adm_tran_examination_schedule_details.examination_schedule_details_id',
           't.term_name',
-          DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as course_title"),
+          DB::raw("
+              IF(
+                  c.course_code IS NULL OR c.course_code = '',
+                  c.title,
+                  CONCAT(c.title, ' (', c.course_code, ')')
+              ) AS course_title
+          "),
+
           'es.schedule_title',
           'es.start_date',
           'es.end_date',
