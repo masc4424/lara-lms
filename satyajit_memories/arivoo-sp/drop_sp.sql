@@ -101,3 +101,5 @@ DROP PROCEDURE user_selection_result_process;
 DROP PROCEDURE student_waise_room_allotment;
 
 DROP PROCEDURE ReviewFoilGenerate;
+
+DROP PROCEDURE cour_exam_examascontain_part2;
