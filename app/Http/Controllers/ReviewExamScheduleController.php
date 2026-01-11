@@ -59,7 +59,8 @@ class ReviewExamScheduleController extends Controller
                                           ->where('term.is_active', 'y')
                                           ->where('es.examination_schedule_id', $exam_schedule_id)
                                           ->select('adm_tran_examination_schedule_review.*','term.term_name', 'dt.name as degree', 'es.schedule_title')
-                                          ->orderByDesc('adm_tran_examination_schedule_review.examination_schedule_review_id');
+                                          ->orderByDesc('adm_tran_examination_schedule_review.examination_schedule_review_id')
+                                          ->groupBy('adm_tran_examination_schedule_review.examination_schedule_review_id');
 
         if($request->input('term_id'))
         {
