@@ -33,11 +33,11 @@ document.getElementById('downloadBtn').addEventListener('click', async function 
 
   // Use html2canvas to capture the div
   html2canvas(previewElement, {
-    scale: 3, // improves quality
-    useCORS: true,
-    allowTaint: true
+  scale: 3,
+  useCORS: true,
+  allowTaint: false
   }).then(canvas => {
-    const imageData = canvas.toDataURL('image/png');
+  const imageData = canvas.toDataURL("image/png");
     
     // Use jsPDF to create a PDF
     const { jsPDF } = window.jspdf;
