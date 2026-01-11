@@ -31,6 +31,7 @@ use DataTables;
 use App\ProgramModel;
 use App\UniversityProgramModel;
 use App\StudentExaminationFinalModel;
+use App\ClientSettingsValueModel;
 
 use App\Helpers\ImageHelper;
 
@@ -79,7 +80,12 @@ class AssignmentExamController extends Controller
           }
           if(isset($request->course_id) && !empty($request->course_id)) {
               $search_param['course_id'] = $request->course_id;
-          }      
+          }   
+        $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+            ->first();
+
+        $isDueDateEnabledForAssignment = ($clientSettings && $clientSettings->due_date_enable_for_assignment === 'y');
+        $isDueDateEnabledForQuiz = ($clientSettings && $clientSettings->due_date_enable_for_quiz === 'y');
           $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'a');
           return DataTables::of($student_exams)
               ->addIndexColumn()
@@ -100,24 +106,68 @@ class AssignmentExamController extends Controller
                   }
                   return $exam_type;
               })
-              ->addColumn('schedule', function($row){
-                  $schedule = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>';
-                  return $schedule;
-              })
+            //   ->addColumn('schedule', function($row){
+            //       $schedule = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>';
+            //       return $schedule;
+            //   })
+
+            ->addColumn('schedule', function($row) use ($isDueDateEnabledForAssignment, $isDueDateEnabledForQuiz){
+                $showDueDate = false;
+                if ($row->exam_type == 'a' && $isDueDateEnabledForAssignment) {
+                    $showDueDate = true;
+                } else if ($row->exam_type == 'q' && $isDueDateEnabledForQuiz) {
+                    $showDueDate = true;
+                }
+                
+                $schedule = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div>';
+                
+                if ($showDueDate && !empty($row->due_date)) {
+                    $schedule .= '<small class="text-muted">Due on '. date("d-M-Y",strtotime($row->due_date)).' at '.date("h:i A",strtotime($row->due_date)).'</small>';
+                } else {
+                    $schedule .= '<small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>';
+                }
+                
+                return $schedule;
+            })
             //   ->addColumn('duration', function($row){               
             //       $duration = formatTimeDifference(date('Y-m-d H:i:s'), date("Y-m-d",strtotime($row->end_at)));
             //       return $duration;
             //   })
 
-                ->addColumn('duration', function($row) {
+                // ->addColumn('duration', function($row) {
+                //     $current_date = date('Y-m-d H:i:s');
+                //     $end_date = date('Y-m-d H:i:s', strtotime($row->end_at));
+                    
+                //     if (strtotime($current_date) > strtotime($end_date)) {
+                //         // If end date has passed, just return the end date
+                //         return '<small class="text-muted">Expired on <br>' . date('d-m-Y', strtotime($row->end_at)) . '</small>';
+                //     } else {
+                //         // If end date hasn't passed yet, show the duration
+                //         return formatTimeDifference($current_date, $end_date);
+                //     }
+                // })
+
+                ->addColumn('duration', function($row) use ($isDueDateEnabledForAssignment, $isDueDateEnabledForQuiz) {
                     $current_date = date('Y-m-d H:i:s');
-                    $end_date = date('Y-m-d H:i:s', strtotime($row->end_at));
+                    
+                    // Determine which date to use for duration calculation
+                    $compareDate = $row->end_at;
+                    $showDueDate = false;
+                    
+                    if ($row->exam_type == 'a' && $isDueDateEnabledForAssignment && !empty($row->due_date)) {
+                        $compareDate = $row->due_date;
+                        $showDueDate = true;
+                    } else if ($row->exam_type == 'q' && $isDueDateEnabledForQuiz && !empty($row->due_date)) {
+                        $compareDate = $row->due_date;
+                        $showDueDate = true;
+                    }
+                    
+                    $end_date = date('Y-m-d H:i:s', strtotime($compareDate));
                     
                     if (strtotime($current_date) > strtotime($end_date)) {
-                        // If end date has passed, just return the end date
-                        return '<small class="text-muted">Expired on <br>' . date('d-m-Y', strtotime($row->end_at)) . '</small>';
+                        $label = $showDueDate ? 'Due date passed on' : 'Expired on';
+                        return '<small class="text-muted">'.$label.' <br>' . date('d-m-Y', strtotime($compareDate)) . '</small>';
                     } else {
-                        // If end date hasn't passed yet, show the duration
                         return formatTimeDifference($current_date, $end_date);
                     }
                 })

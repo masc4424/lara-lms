@@ -1,7 +1,13 @@
 @extends(theme_admin.'/layouts.master')
-@section('title', 'Edit TimeTable Template')
 @section('breadcrumbs')
+<li class="breadcrumb-item">
+  <span class="text-black">{{ __("adminstaticword.Setup") }} </span>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ route('time_table_template.index') }}">TimeTable Template </a>
+</li>
 @endsection
+@section('title', 'Edit TimeTable Template')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
@@ -106,7 +112,7 @@
                         </div>
 
                         <div class="col-md-4 mb-2">
-                            <label class="form-label">Duration (minutes)<span class="text-danger">*</span></label>
+                            <label class="form-label">Duration (in minutes)<span class="text-danger">*</span></label>
                             <input 
                                 type="text" 
                                 class="form-control" 

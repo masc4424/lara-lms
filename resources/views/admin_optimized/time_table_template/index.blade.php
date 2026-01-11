@@ -1,11 +1,10 @@
 @extends(theme_admin.'/layouts.master')
-
-@section('title', 'TimeTable Template')
-
 @section('breadcrumbs')
-
-
+<li class="breadcrumb-item">
+    <span class="text-black">{{ __("adminstaticword.Setup") }} </span>
+</li>
 @endsection
+@section('title', 'TimeTable Template')
 
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
@@ -75,7 +74,7 @@
             <tr>
               <th>{{ __('adminstaticword.Name') }}</th>
               <th>No. OF WORKING DAYS</th>
-              {{--  <th>SLOTS</th> --}}
+               <th>SLOTS</th>
               <th>STATUS</th>
               <th>ACTIONS</th>
             </tr>

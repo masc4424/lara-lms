@@ -113,7 +113,14 @@ class ScheduleExamSetupController extends Controller
       $exam_schedule = $exam_schedule->select(
           'adm_tran_examination_schedule_details.examination_schedule_details_id',
           't.term_name',
-          DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as course_title"),
+          DB::raw("
+              IF(
+                  c.course_code IS NULL OR c.course_code = '',
+                  c.title,
+                  CONCAT(c.title, ' (', c.course_code, ')')
+              ) AS course_title
+          "),
+
           'es.schedule_title',
           'es.start_date',
           'es.end_date',
@@ -4763,7 +4770,15 @@ class ScheduleExamSetupController extends Controller
                     ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']); */
 
         $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
-        ->select('es.*', 'esd.examination_schedule_details_id', DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as title"))
+        ->select('es.*', 'esd.examination_schedule_details_id', 
+        DB::raw("
+              IF(
+                  c.course_code IS NULL OR c.course_code = '',
+                  c.title,
+                  CONCAT(c.title, ' (', c.course_code, ')')
+              ) AS title
+          ")
+        )
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', function ($join) {
             $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
@@ -4894,7 +4909,14 @@ class ScheduleExamSetupController extends Controller
 
         //dd($request);
         $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
-        ->select('es.*', 'esd.examination_schedule_details_id', DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as title"))
+        ->select('es.*', 'esd.examination_schedule_details_id',
+         DB::raw("
+              IF(
+                  c.course_code IS NULL OR c.course_code = '',
+                  c.title,
+                  CONCAT(c.title, ' (', c.course_code, ')')
+              ) AS title
+          "))
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', function ($join) {
             $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')

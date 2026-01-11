@@ -13,7 +13,7 @@ window.onload = (function () {
             searchPlaceholder: "Search "+page.toLowerCase()+" here",
           },
           columns: [
-            { data: 'checkbox', name: 'checkbox', orderable: false, searchable: false },
+            // { data: 'checkbox', name: 'checkbox', orderable: false, searchable: false },
             { data: 'name', name: 'name' },
             { data: 'student_id', name: 'student_id' },
             { data: 'email', name: 'email' },
@@ -22,18 +22,18 @@ window.onload = (function () {
             { data: 'actions', name: 'actions', orderable: false, searchable: false },
           ],
           columnDefs: [
-            {
-              targets: 0,
-              searchable: false,
-              orderable: false,
-              render: function (data, type, full, meta) {
-                return '<input type="checkbox" class="dt-checkboxes form-check-input" name="application_ids[]" value="' + data + '">';
-              },
-              checkboxes: {
-                selectRow: false,
-                selectAllRender: '<input type="checkbox" class="form-check-input" id="select-all-checkbox">'
-            }
-            }
+            // {
+            //   targets: 0,
+            //   searchable: false,
+            //   orderable: false,
+            //   render: function (data, type, full, meta) {
+            //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="application_ids[]" value="' + data + '">';
+            //   },
+            //   checkboxes: {
+            //     selectRow: false,
+            //     selectAllRender: '<input type="checkbox" class="form-check-input" id="select-all-checkbox">'
+            // }
+            // }
           ],
         
           order: [],

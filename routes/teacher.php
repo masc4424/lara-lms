@@ -810,12 +810,17 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
     });
  
     Route::prefix('mentorship-report')->group(function () {
-      Route::any('/','MentorshipController@mentorship_report')->name('mentorship_report.index');
+      Route::any('/','MentorshipController@mentorship_report')->name('teacher.mentorship_report.index');
     });
  
 		Route::prefix('parent-teacher-meeting')->group(function () {
       Route::any('/','MentorshipController@parent_teacher_meeting')->name('mentorship.parent_teacher_meeting');
     });
+	});
+
+	Route::prefix('time-table')->group(function (){
+		Route::any('/', 'TimeTableController@index')->name('teacher.timetable.index');
+		Route::any('/fetch-events', 'TimeTableController@fetchTimeTable')->name('teacher.timetable.fetch_events');
 	});
 	
 

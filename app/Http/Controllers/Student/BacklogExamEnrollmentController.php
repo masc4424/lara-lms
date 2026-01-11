@@ -283,9 +283,9 @@ class BacklogExamEnrollmentController extends Controller
                     $student_view_schedule_info = false;
                 }
 
-                $current_program_id = $courses->first()->program_id;
+                // $current_program_id = $courses->first()->program_id;
 
-                $this->data['current_program_id'] = $current_program_id;
+                // $this->data['current_program_id'] = $current_program_id;
 
                 return DataTables::of($courses)
                 ->addIndexColumn()
@@ -299,7 +299,7 @@ class BacklogExamEnrollmentController extends Controller
                 ->addColumn('end_date', function ($row) {
                     return Carbon::parse($row['end_date'])->format('d-m-Y');
                 })              
-                ->addColumn('actions', function ($row) use($student_view_schedule_info, $current_program_id) {
+                ->addColumn('actions', function ($row) use($student_view_schedule_info) {
                     $btn = '<div class="btn-group" role="group">';
                       if (strtolower($row['status']) == 'p') {
                         

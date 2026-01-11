@@ -17,6 +17,7 @@ use App\Models\ActivityLog;
 use App\ExaminationModel;
 use App\CourseUser;
 use App\AssignExamTeacherStudentModel;
+use App\ClientSettingsValueModel;
 class AssignmentExamController extends Controller
 {
   /**
@@ -36,6 +37,7 @@ class AssignmentExamController extends Controller
           e.name,
           elps.start_time,
           elps.end_time as end_at,
+          elps.due_date,
           e.status,
           e.result_publish_type,
           e.result_process_status,
@@ -126,7 +128,11 @@ class AssignmentExamController extends Controller
 
       // dd($examinations);
 
-      
+       $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+            ->first();
+
+        $isDueDateEnabledForAssignment = ($clientSettings && $clientSettings->due_date_enable_for_assignment === 'y');
+        $isDueDateEnabledForQuiz = ($clientSettings && $clientSettings->due_date_enable_for_quiz === 'y');
 
       return DataTables::of($examinations)
               ->addIndexColumn()
@@ -136,13 +142,49 @@ class AssignmentExamController extends Controller
                           <small class="text-muted">'.$row->title.'</small>
                         </div>';
               })
-              ->addColumn('schedule_exam', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
-                if($row->total_student) {
-                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('course_contain_exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
-                }
-                return $btn;
+              // ->addColumn('schedule_exam', function($row){
+              //   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+              //   if($row->total_student) {
+              //     $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('course_contain_exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+              //   }
+              //   return $btn;
+              // })
+              ->addColumn('schedule_exam', function($row) use ($isDueDateEnabledForAssignment) {
+
+                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">
+                            '.__('adminstaticword.Schedule').' '.__('adminstaticword.Now').'
+                          </a>';
+
+                  if ($row->total_student && $row->start_time) {
+
+                      $endDate = $row->end_at;
+                      $label = 'Ends on';
+
+                      if ($isDueDateEnabledForAssignment && $row->due_date) {
+                          $endDate = $row->due_date;
+                          $label = 'Due on';
+                      }
+
+                      $btn = '
+                          <div>
+                              '.date("d-M-Y", strtotime($row->start_time)).' 
+                              at '.date("h:i A", strtotime($row->start_time)).'
+                          </div>
+                          <small class="text-muted">
+                              '.$label.' '.
+                              (
+                                  date("Y-m-d", strtotime($row->start_time)) == date("Y-m-d", strtotime($endDate))
+                                  ? 'same day'
+                                  : date("d-M-Y", strtotime($endDate))
+                              ).'
+                              at '.date("h:i A", strtotime($endDate)).'
+                          </small>
+                      ';
+                  }
+
+                  return $btn;
               })
+
               ->addColumn('result_status', function($row){
                 if($row->result_process_status == 'c') {
                   return '<span class="badge bg-label-success">Published</span>';

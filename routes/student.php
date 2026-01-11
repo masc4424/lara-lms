@@ -273,6 +273,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/delete/{id}','BacklogExamEnrollmentController@delete')->name('student.backlog-exam-enrollment.delete');
     });
 
+    Route::prefix('time-table')->group(function (){
+		Route::any('/', 'TimeTableController@index')->name('student.timetable.index');
+		Route::any('/fetch-events', 'TimeTableController@fetchTimeTable')->name('student.timetable.fetch_events');
+	});
+
     /*==== Review Exam Enrollment ===*/
     Route::prefix('review-exam-enrollment')->group(function () {
       Route::any('/', 'ExamReviewEnrollmentController@index')->name('student.review-exam-enrollment.index');

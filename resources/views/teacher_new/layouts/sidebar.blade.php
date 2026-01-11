@@ -43,6 +43,15 @@
   </li>
   @endif
 
+  @if(permissionCheck(['teacher_timetable','All Permission'])) 
+  <li class="menu-item {{ Nav::isRoute(['teacher.timetable.index'], 0, 'active') }}">
+    <a href="{{route('teacher.timetable.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>
+      <div data-i18n="{{  __('adminstaticword.TimeTable') }}">{{ __('adminstaticword.TimeTable') }}</div>
+    </a>
+  </li>
+  @endif
+
   @if(permissionCheck(['question.index','teacher_exam_management','teacher_exam_evaluation','All Permission']))
   <!-- User -->
   <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}  {{ Nav::isResource('check-individual-paper/e') ? 'active open' : '' }}  {{ Nav::isResource('check-bulk-papers/e') ? 'active open' : '' }} {{ Nav::isRoute('teacher.examination.index.live.exam') ? 'active open' : '' }} {{ Nav::isRoute('teacher.examination.student_summary.live' ? 'active open' : '') }} {{ Nav::isRoute('teacher.assessment' ? 'active open' : '') }}  {{ Nav::hasSegment('check-individual-paper-live', 2, 'active open') }}  {{ Nav::isResource('check-bulk-papers-live/e' ? 'active open' : '') }}">

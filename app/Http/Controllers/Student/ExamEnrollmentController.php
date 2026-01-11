@@ -385,13 +385,26 @@ class ExamEnrollmentController extends Controller
         $examination_schedule_id = $request->examination_schedule_id;
         $schedule = ExamScheduleModel::find($examination_schedule_id);
         $student_id = Auth::user()->id;
+        $current_program = ProgramStudentModel::where('user_id', Auth::user()->id)
+                                        ->where('is_active', '=', 'y')
+                                        ->first();
+
+        $current_program_id = $current_program ? $current_program->program_id : null;
+        if (!$current_program_id) {
+            return redirect()->back()->with('error', 'No active program found for the student.');
+        }
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
-        ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_tran_examination_schedule_details as esd', function($join) use ($examination_schedule_id) {
+            $join->on('esd.mst_courses_id', '=', 'c.mst_courses_id')
+                ->where('esd.examination_schedule_id', '=', $examination_schedule_id);
+        }) 
         ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
         ->join('adm_tran_program_student as ps', function($join) {
-            $join->on('ps.user_id','=','adm_tran_course_student.user_id');
+            $join->on('ps.user_id','=','adm_tran_course_student.user_id')
+                ->where('ps.is_active', '=', 'y')
+                ->where('ps.is_delete', '=', 'n');
         })
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
         //->leftJoin('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
@@ -405,8 +418,9 @@ class ExamEnrollmentController extends Controller
         })
         ->where('adm_tran_course_student.user_id', $student_id)
         ->where('es.examination_schedule_id', $examination_schedule_id)
-        ->where('ps.is_active','y')
-        ->where('ps.is_delete','n')
+        ->where('c.program_id',$current_program_id)
+        //->where('ps.is_active','y')
+        //->where('ps.is_delete','n')
         // ->where(function ($query) {
         //     $query->where('acsg.is_active', '=', 'y')
         //           ->orWhereNull('acsg.is_active');
@@ -616,8 +630,8 @@ class ExamEnrollmentController extends Controller
             //->where('acsg.student_id', $student_id) 
             ->where('adm_tran_course_student.user_id', $student_id) 
             ->where('es.examination_schedule_id', $examination_schedule_id) 
-            ->where('ps.is_active','y')
-            ->where('ps.is_delete','n')
+            //->where('ps.is_active','y')
+            //->where('ps.is_delete','n')
             ->where('c.program_id',$current_program_id)
                 ->select([ 
                     'mc.mst_courses_id', 

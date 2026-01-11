@@ -47,33 +47,33 @@ class MentorshipController extends Controller
     return view(theme_teacher.'.mentor.mentorship_session', $this->data);
 	}
 
-  private function getAllMentorSessions()
-  {
-      $sessions = RoutineHeaderModel::join('users as u', 'u.id', 'adm_tran_routine_header.user_id')
-          ->join('adm_tran_mentor_assign as ma', 'ma.teacher__id', 'adm_tran_routine_header.user_id')
-          ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
-          ->select([
-              'r.*',
-              'adm_tran_routine_header.duration as duration',
-              'u.full_name as user_name',
-              'u.created_at as user_created_at',
-              'ma.created_at as mentor_assign_created_at'
-          ])
-          ->where('ma.is_active', 'y')
-          ->where('adm_tran_routine_header.user_id', Auth::user()->id)
-          ->where(['adm_tran_routine_header.routine_categories' => 'Mentorship'])
-          ->groupBy('r.routine_id')   
-          ->orderBy('r.date','desc')
-          ->orderBy('r.start_time','desc')
-          ->get();
-  
-          $total = $sessions->count();
-          return $sessions->values()->map(function ($row, $index) use ($total) {
-              $row->session_number = $total - $index;   
-              return $row;
-          });
+    private function getAllMentorSessions()
+    {
+        $sessions = RoutineHeaderModel::join('users as u', 'u.id', 'adm_tran_routine_header.user_id')
+        ->join('adm_tran_mentor_assign as ma', 'ma.teacher__id', 'adm_tran_routine_header.user_id')
+        ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
+        ->select([
+            'r.*',
+            'adm_tran_routine_header.duration as duration',
+            'u.full_name as user_name',
+            'u.created_at as user_created_at',
+            'ma.created_at as mentor_assign_created_at'
+        ])
+        ->where('ma.is_active', 'y')
+        ->where('adm_tran_routine_header.user_id', Auth::user()->id)
+        ->where(['adm_tran_routine_header.routine_categories' => 'Mentorship'])
+        ->groupBy('r.routine_id')   
+        ->orderBy('r.date','desc')
+        ->orderBy('r.start_time','desc')
+        ->get();
+
+        $total = $sessions->count();
+        return $sessions->values()->map(function ($row, $index) use ($total) {
+            $row->session_number = $total - $index;   
+            return $row;
+        });
           
-  }
+    }
 
   public function upcomingSessionAjax(Request $request)
   {

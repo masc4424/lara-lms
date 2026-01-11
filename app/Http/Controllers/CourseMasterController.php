@@ -449,20 +449,27 @@ class CourseMasterController extends Controller
           $MstCourse->update($input);
           ActivityLog::create_activity_log('update', 'Course Master', $id);
 
+          if($request->input('gc_marking_scheme_header_id'))
+          {
+            $markingSchemeData['mst_course_id'] = $id;
+            $markingSchemeData['gc_marking_scheme_header_id'] = $request->input('gc_marking_scheme_header_id');
+            $markingSchemeData['client_id'] = Auth::User()->client_id;
+            $markingSchemeData['created_by'] = Auth::User()->id;
 
-          $markingSchemeData['mst_course_id'] = $id;
-          $markingSchemeData['gc_marking_scheme_header_id'] = $request->input('gc_marking_scheme_header_id');
-          $markingSchemeData['client_id'] = Auth::User()->client_id;
-          $markingSchemeData['created_by'] = Auth::User()->id;
+            
+            $checkMCExist = MarkingSchemeCourseMaster::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y','mst_course_id' => $id])->first();
 
-          
-          $checkMCExist = MarkingSchemeCourseMaster::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y','mst_course_id' => $id])->first();
-
-          if($checkMCExist){
-            $MarkingSchemeCourseId = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $checkMCExist->gc_marking_scheme_mst_course_id)->update($markingSchemeData);
-          } else {            
-            $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($markingSchemeData);
-          }         
+            if($checkMCExist){
+              $MarkingSchemeCourseId = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $checkMCExist->gc_marking_scheme_mst_course_id)->update($markingSchemeData);
+            } else {            
+              $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($markingSchemeData);
+            }       
+          }  else{
+            $checkMCExist = MarkingSchemeCourseMaster::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y','mst_course_id' => $id])->first();
+            if($checkMCExist){
+              $MarkingSchemeCourseId = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $checkMCExist->gc_marking_scheme_mst_course_id)->delete();
+            }
+          }
 
 
 
