@@ -53,6 +53,8 @@ class ClientSettingsValueModel extends Model
         'section_create_method',
         'marking_scheme_value',
         'student_assign_course_section',
+        'due_date_enable_for_quiz',
+        'due_date_enable_for_assignment',
         'password_format',
         'is_section_order',
         'answersheet_upload_without_attendance',

@@ -240,6 +240,7 @@ class StudentExaminationModel extends Model
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, ".$course_field." 
 		elps.start_time, 
 		elps.end_time,
+		elps.due_date,  
 		adm_tran_examination.have_grace_time, adm_tran_examination.grace_time,
 		elps.end_time as end_at, 
 

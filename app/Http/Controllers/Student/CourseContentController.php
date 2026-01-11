@@ -647,7 +647,26 @@ class CourseContentController extends Controller
       //$expirationDate = Carbon::parse($this->data['exam_config']->end_date);
 
       $content_exam_details = ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->first();
-      $expirationDate = Carbon::parse($content_exam_details->end_time);
+      // $expirationDate = Carbon::parse($content_exam_details->end_time);
+      $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
+
+      $useDueDate = false;
+
+      if ($course_structure_content_session->code == 'quiz' && 
+          $clientSettings && $clientSettings->due_date_enable_for_quiz == 'y') {
+          $useDueDate = true;
+      }
+
+      if ($course_structure_content_session->code == 'assignment' && 
+          $clientSettings && $clientSettings->due_date_enable_for_assignment == 'y') {
+          $useDueDate = true;
+      }
+
+      if ($useDueDate && $content_exam_details->due_date) {
+          $expirationDate = Carbon::parse($content_exam_details->due_date);
+      } else {
+          $expirationDate = Carbon::parse($content_exam_details->end_time);
+      }
 
       // dd($content_exam_details);
 

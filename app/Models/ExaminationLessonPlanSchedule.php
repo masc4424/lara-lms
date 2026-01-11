@@ -19,6 +19,7 @@ class ExaminationLessonPlanSchedule extends Model
     'start_time',
     'duration',
     'end_time',
+    'due_date',
     'result_process_status',
     'created_by',
     'updated_by',
