@@ -464,7 +464,12 @@ class CourseMasterController extends Controller
             } else {            
               $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($markingSchemeData);
             }       
-          }  
+          }  else{
+            $checkMCExist = MarkingSchemeCourseMaster::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y','mst_course_id' => $id])->first();
+            if($checkMCExist){
+              $MarkingSchemeCourseId = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $checkMCExist->gc_marking_scheme_mst_course_id)->delete();
+            }
+          }
 
 
 
