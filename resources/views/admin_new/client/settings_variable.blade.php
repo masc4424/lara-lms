@@ -350,13 +350,27 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             </div>
                                           </div>
                                           <div class="col-md-6 mt-3">
-                                            <div class="demo-inline-spacing mt-1">
                                               <div class="list-group">
                                                 <label class="list-group-item">
                                                 <input class="form-check-input me-1" type="checkbox" name="is_exam_schedule_date_remove" value="1" @if(isset($settings->is_exam_schedule_date_remove) && ($settings->is_exam_schedule_date_remove =='y')) checked @endif>
                                                   Is Exam Schedule Removed
                                                 </label>
                                               </div>
+                                          </div>
+                                          <div class="col-md-6 mt-3">
+                                            <div class="list-group">
+                                              <label class="list-group-item">
+                                                <input class="form-check-input me-1" type="checkbox" name="due_date_enable_for_quiz" value="1" @if(isset($settings->due_date_enable_for_quiz) && ($settings->due_date_enable_for_quiz =='y')) checked @endif>
+                                                Enable Due Date for Quiz
+                                              </label>
+                                            </div>
+                                          </div>
+                                          <div class="col-md-6 mt-3">
+                                            <div class="list-group">
+                                              <label class="list-group-item">
+                                                <input class="form-check-input me-1" type="checkbox" name="due_date_enable_for_assignment" value="1" @if(isset($settings->due_date_enable_for_assignment) && ($settings->due_date_enable_for_assignment =='y')) checked @endif>
+                                                Enable Due Date for Assignment
+                                              </label>
                                             </div>
                                           </div>
                                         </div>
