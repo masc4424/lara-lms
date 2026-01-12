@@ -318,18 +318,18 @@ class ExamReviewEnrollmentController extends Controller
         ->where('mc.is_non_reviewable', 'n')
         ->where('adm_tran_course_student.user_id', $student_id)
         ->where('esr.examination_schedule_review_id', $examination_schedule_review_id)
-        ->where(function ($query) {
-            $query->where('acsg.is_active', '=', 'y')
-                  ->orWhereNull('acsg.is_active');
-        })
-        ->where(function ($query) {
-            $query->where('acsg.name', '!=', 'F')
-                  ->orWhereNull('acsg.name');
-        })
-        ->where(function ($query) {
-            $query->where('acsg.is_cencle_result', '!=', 'y')
-                  ->orWhereNull('acsg.is_cencle_result');
-        })  
+        // ->where(function ($query) {
+        //     $query->where('acsg.is_active', '=', 'y')
+        //           ->orWhereNull('acsg.is_active');
+        // })
+        // ->where(function ($query) {
+        //     $query->where('acsg.name', '!=', 'F')
+        //           ->orWhereNull('acsg.name');
+        // })
+        // ->where(function ($query) {
+        //     $query->where('acsg.is_cencle_result', '!=', 'y')
+        //           ->orWhereNull('acsg.is_cencle_result');
+        // })  
         ->where('acsg.student_id', $student_id)      
         ->whereNull('esrac.examination_schedule_review_applicnt_course_id')
         ->select([
