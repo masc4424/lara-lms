@@ -604,8 +604,7 @@ class ReviewExamScheduleController extends Controller
 
   public function reviewcreateScheduleCourse(Request $request)
   {
-    // \Log::info('Route hit!');
-    // dd(123);
+
     if ($request->isMethod('post')) {
       
         try {
@@ -616,12 +615,10 @@ class ReviewExamScheduleController extends Controller
                 'program_id' => 'required',
                 'course_id' => 'required'
             ]);
-            // dd('Validated data:', $validated);
             $existingSchedule = ExamScheduleDetailsReviewModel::where([
               'examination_schedule_review_id' => $request->review_schedule_id,
               'mst_courses_id' => $request->course_id
             ])->first();
-            // dd($existingSchedule);
 
             if ($existingSchedule) {
                 return redirect()->back()->with('error', 'This course is already scheduled.');
