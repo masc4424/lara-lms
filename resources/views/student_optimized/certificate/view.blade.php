@@ -11,7 +11,7 @@
   .background-image {
     position: relative;
     width: 100%; /* Or a specific width */
-    background-image: url("{{App\Helpers\ImageHelper::file_get_path('certificate_template/'.$template->image)}}");
+    background-image: url("{{App\Helpers\ImageHelper::getBase64Image($template->image,'certificate_template')}}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
