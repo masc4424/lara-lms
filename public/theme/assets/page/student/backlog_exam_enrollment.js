@@ -230,7 +230,7 @@ window.onload = (function () {
         { data: 'program_name', name: 'program_name' },
         { data: 'start_date', name: 'start_date' },
         { data: 'end_date', name: 'end_date' },
-        // { data: 'download_admit_card', name: 'download_admit_card', className: "text-center"},
+        { data: 'download_admit_card', name: 'download_admit_card', className: "text-center"},
         // { data: 'status', name: 'status' },
         { data: 'actions', name: 'actions', orderable: false, searchable: false },
       ],

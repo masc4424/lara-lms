@@ -298,7 +298,16 @@ class BacklogExamEnrollmentController extends Controller
                 })
                 ->addColumn('end_date', function ($row) {
                     return Carbon::parse($row['end_date'])->format('d-m-Y');
-                })              
+                })     
+                ->addColumn('download_admit_card', function($row){
+                    $btn = '';
+                    if ($row->is_generate_admit_card === 'y' && !empty($row->exam_schedule_student_id)) {
+                        $btn = '<a href="'.route("student.exam-enrollment.admit_card_print", ['id' => $row->exam_schedule_student_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-download"></i></a>';
+                    } else {
+                        $btn = '-';
+                    }
+                    return $btn;
+                })         
                 ->addColumn('actions', function ($row) use($student_view_schedule_info) {
                     $btn = '<div class="btn-group" role="group">';
                       if (strtolower($row['status']) == 'p') {
