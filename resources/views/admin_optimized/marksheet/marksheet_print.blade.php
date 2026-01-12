@@ -51,7 +51,7 @@ $marksheet = $marksheets->first();
         <td>{{ $marksheet->course_name }}</td>
         <td>{{ $marksheet->grade }}</td>
       </tr>
-        @endforeach
+      @endforeach
 
     </tbody>
   </table>
@@ -72,7 +72,7 @@ $marksheet = $marksheets->first();
         <td>{{ $gradecardprint['sgpa'] ?? 'N/A' }}</td>
         <td>{{ $gradecardprint['cgpa'] ?? 'N/A' }}</td></tr>
       <tr>
-        <td>DATE: N/A</td>
+        <td>DATE: {{ $marksheet['created_at']->format('d-m-Y') }}</td>
         <td>CHECKED BY</td>
         <td colspan="2">CONTROLLER OF EXAMINATION</td>
       </tr>

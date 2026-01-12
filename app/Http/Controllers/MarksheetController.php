@@ -723,6 +723,7 @@ class MarksheetController extends Controller
 					'mcs.course_credits as credit',
 					'mcs.grade_point as grade_point',
 					'mcs.name as grade',
+					'mcs.created_at',
 					't.term_name as exam_held_in'
 				)
 			->get();
