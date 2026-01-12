@@ -293,17 +293,31 @@ class ExamReviewEnrollmentController extends Controller
         if (url()->previous() !== url()->current()) {
             session(['back_url' => url()->previous()]);
         }
-      $examination_schedule_review_id = $request->examination_schedule_review_id;
-      $schedule = ExamScheduleReviewModel::find($examination_schedule_review_id);
-      $student_id = Auth::user()->id;
-      $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
-        ->join('adm_tran_examination_schedule_details_review as esdr', 'esdr.mst_courses_id', '=', 'c.mst_courses_id')
+        $examination_schedule_review_id = $request->examination_schedule_review_id;
+        $schedule = ExamScheduleReviewModel::find($examination_schedule_review_id);
+        $student_id = Auth::user()->id;
+        $current_program = ProgramStudentModel::where('user_id', Auth::user()->id)
+                                            ->where('is_active', '=', 'y')
+                                            ->first();
+
+        $current_program_id = $current_program ? $current_program->program_id : null;
+        if (!$current_program_id) {
+            return redirect()->back()->with('error', 'No active program found for the student.');
+        }
+        $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
+        //->join('adm_tran_examination_schedule_details_review as esdr', 'esdr.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_tran_examination_schedule_details_review as esdr', function($join) use ($examination_schedule_review_id) {
+            $join->on('esdr.mst_courses_id', '=', 'c.mst_courses_id')
+                ->where('esdr.examination_schedule_review_id', '=', $examination_schedule_review_id);
+        })
         ->join('adm_tran_examination_schedule_review as esr', 'esr.examination_schedule_review_id', '=', 'esdr.examination_schedule_review_id')
         ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esr.examination_schedule_id')
         ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
         ->join('adm_tran_program_student as ps', function($join) {
-                $join->on('ps.user_id','=','adm_tran_course_student.user_id');
+                $join->on('ps.user_id','=','adm_tran_course_student.user_id')
+                    ->where('ps.is_active', '=', 'y')
+                    ->where('ps.is_delete', '=', 'n');
             })
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
         ->leftJoin('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esdr.mst_courses_id')
@@ -318,19 +332,8 @@ class ExamReviewEnrollmentController extends Controller
         ->where('mc.is_non_reviewable', 'n')
         ->where('adm_tran_course_student.user_id', $student_id)
         ->where('esr.examination_schedule_review_id', $examination_schedule_review_id)
-        // ->where(function ($query) {
-        //     $query->where('acsg.is_active', '=', 'y')
-        //           ->orWhereNull('acsg.is_active');
-        // })
-        // ->where(function ($query) {
-        //     $query->where('acsg.name', '!=', 'F')
-        //           ->orWhereNull('acsg.name');
-        // })
-        // ->where(function ($query) {
-        //     $query->where('acsg.is_cencle_result', '!=', 'y')
-        //           ->orWhereNull('acsg.is_cencle_result');
-        // })  
-        ->where('acsg.student_id', $student_id)      
+        ->where('acsg.student_id', $student_id)    
+        ->where('c.program_id',$current_program_id)  
         ->whereNull('esrac.examination_schedule_review_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
