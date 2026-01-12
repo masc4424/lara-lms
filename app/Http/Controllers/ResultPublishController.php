@@ -42,9 +42,12 @@ class ResultPublishController extends Controller
         }
 
         $data = ActiveCourseStudentGrade::join('adm_tran_course_student as cs', function($join) {
-                    $join->on('cs.course_id', '=', 'adm_tran_course_student_grade.mst_course_id')
-                        ->on('cs.term_id', '=', 'adm_tran_course_student_grade.term_id')
-                        ->on('cs.user_id', '=', 'adm_tran_course_student_grade.student_id');
+                  $join->on('cs.term_id', '=', 'adm_tran_course_student_grade.term_id')
+                    ->on('cs.user_id', '=', 'adm_tran_course_student_grade.student_id');
+                })
+                ->join('courses', function ($join) {
+                    $join->on('courses.id', '=', 'cs.course_id')
+                      ->on('courses.mst_courses_id', '=', 'adm_tran_course_student_grade.mst_course_id');
                 })
                 ->join('adm_trn_term as t', 't.term_id', '=', 'adm_tran_course_student_grade.term_id')
                 ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'adm_tran_course_student_grade.university_program_id')
@@ -128,10 +131,13 @@ class ResultPublishController extends Controller
       }
 
       $query = ActiveCourseStudentGrade::from('adm_tran_course_student_grade as csg')
-            ->join('adm_tran_course_student as cs', function($join) {
-                $join->on('cs.course_id', '=', 'csg.mst_course_id')
-                     ->on('cs.term_id', '=', 'csg.term_id')
-                     ->on('cs.user_id', '=', 'csg.student_id');
+            ->join('adm_tran_course_student as cs', function ($join) {
+                    $join->on('cs.term_id', '=', 'csg.term_id')
+                      ->on('cs.user_id', '=', 'csg.student_id');
+            })
+            ->join('courses', function ($join) {
+                $join->on('courses.id', '=', 'cs.course_id')
+                  ->on('courses.mst_courses_id', '=', 'csg.mst_course_id');
             })
             ->where('csg.client_id', Auth::user()->client_id)
             ->where('csg.term_id', $term_id)
