@@ -54,13 +54,13 @@
         </a>
       </li>
       @endif
-      @if(permissionCheck(['exam_schedule_allow_for_backlog_enrollment','All Permission']))
+      {{-- @if(permissionCheck(['exam_schedule_allow_for_backlog_enrollment','All Permission']))
       <li class="nav-item">
         <a href="{{route('exam_schedule.student_enrollment_backlog', ['examination_schedule_id' => $examination_schedule_id])}}" class="nav-link" role="tab">
           Backlog
         </a>
       </li>
-      @endif
+      @endif --}}
 
       <li class="nav-item">        
       </li>

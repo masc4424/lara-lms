@@ -271,15 +271,15 @@
                               data-bs-target="#collapse_sem_{{$dept['department_id']}}{{$program['program_id']}}{{$semester['semester_id']}}" 
                               aria-expanded="true">{{$semester['semester_name']}}
                             </button>
-                            <button type="button" 
+                            {{-- <button type="button" 
                               class="btn btn-label-danger waves-effect btn-sm me-2 delete-semester-courses" 
                               data-schedule-id="{{ $schedule_id }}"
                               data-program-id="{{ $program['program_id'] }}" 
                               data-semester-id="{{ $semester['semester_id'] }}"
                               data-duplicate-count="{{ $semester['semester_duplicate_count'] }}"
-                              data-action="{{route('exam_schedule.delete_semester')}}">
+                              data-action="{{route('review_exam_schedule.delete_semester')}}">
                               <i class="ti ti-trash"></i>
-                            </button>
+                            </button> --}}
                           </h2>
                           <div id="collapse_sem_{{$dept['department_id']}}{{$program['program_id']}}{{$semester['semester_id']}}" class="accordion-collapse collapse px-3">
                             <div class="accordion-body px-2">

@@ -368,7 +368,7 @@ class BacklogExamEnrollmentController extends Controller
                 })
                 
             
-                ->rawColumns(['actions'])
+                ->rawColumns(['download_admit_card','actions'])
                 ->make(true);
         }            
 
@@ -939,15 +939,15 @@ class BacklogExamEnrollmentController extends Controller
         ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
         ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esa.examination_schedule_id')
         ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
-        ->join('adm_tran_course_student_grade as acsg', function($join) use ($student_id) {
-            $join->on('acsg.mst_course_id', '=', 'esac.mst_courses_id')
-                ->where('acsg.is_active', '=', 'y')
-                ->where(function($query) {
-                    $query->where('acsg.name', '=', 'F')
-                        ->orWhere('acsg.is_cencle_result', '=', 'y');
-                })
-                ->where('acsg.student_id', '=', $student_id);
-        })
+        // ->join('adm_tran_course_student_grade as acsg', function($join) use ($student_id) {
+        //     $join->on('acsg.mst_course_id', '=', 'esac.mst_courses_id')
+        //         ->where('acsg.is_active', '=', 'y')
+        //         ->where(function($query) {
+        //             $query->where('acsg.name', '=', 'F')
+        //                 ->orWhere('acsg.is_cencle_result', '=', 'y');
+        //         })
+        //         ->where('acsg.student_id', '=', $student_id);
+        // })
         ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
         ->whereColumn('es.term_id', '!=', 'cs.term_id')
         ->get();
