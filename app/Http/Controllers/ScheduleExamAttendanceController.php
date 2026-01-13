@@ -114,7 +114,7 @@ class ScheduleExamAttendanceController extends Controller
                           </div>';
 
                 
-                  $btn.= '<a href="'.route('schedule_exam_setup.attendance',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
+                  $btn.= '<a href="'.route('schedule_exam_setup.attendance',$row->examination_schedule_id).'" class="btn btn-label-primary btn-sm btn-icon item-edit" title="'. __("adminstaticword.Next").'"><i class="ti ti-arrow-right"></i></a>';
                 
 
                 return $btn;

@@ -118,7 +118,7 @@ window.onload = (function () {
             toastr.error(response.error);
           } else { 
             toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
+            location.reload();
           }
         },
         error: function(xhr, status, error) {
@@ -470,4 +470,36 @@ window.onload = (function () {
       }
     });
   });
+
+  setTimeout(function() {
+    // Check Evaluation Update Button
+    $('.update-detail-btn[data-section="evaluation"]').each(function() {
+      let top_sheet_details_id = $(this).data('id');
+      let submitInput = $('#evaluator_submition_date_' + top_sheet_details_id);
+      
+      if (submitInput.val() !== '' && submitInput.val() !== null) {
+        $(this).prop('disabled', true);
+      }
+    });
+
+    // Check Scrutiny Update Button
+    $('.update-detail-btn[data-section="scrutiny"]').each(function() {
+      let top_sheet_details_id = $(this).data('id');
+      let submitInput = $('#scrutinizer_submition_date_' + top_sheet_details_id);
+      
+      if (submitInput.val() !== '' && submitInput.val() !== null) {
+        $(this).prop('disabled', true);
+      }
+    });
+
+    // Check Head Examiner Update Button
+    $('.update-detail-btn[data-section="head_examiner"]').each(function() {
+      let top_sheet_details_id = $(this).data('id');
+      let submitInput = $('#head_examiner_submition_date_' + top_sheet_details_id);
+      
+      if (submitInput.val() !== '' && submitInput.val() !== null) {
+        $(this).prop('disabled', true);
+      }
+    });
+  }, 500);
 });

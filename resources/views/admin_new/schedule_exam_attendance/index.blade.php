@@ -41,7 +41,9 @@
 				<div class="col-12">
 					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
 						<div class="col-md-6">
-						
+							<a href="{{route('schedule_exam_setup.exam_attendance')}}">
+								<i class="ti ti-arrow-left text-muted"></i>
+							</a>
 						</div>
 						
 					</div>
@@ -146,9 +148,9 @@
 					<table class="datatables-ajax-e table">
 						<thead>
 							<tr>
-								<th></th>
-								<th>{{ __('adminstaticword.schedule') }} </th>
-								<th>{{ __('adminstaticword.Course') }}</th>
+								{{-- <th></th> --}}
+								<th>{{ __('adminstaticword.schedule') }} {{ __('adminstaticword.Name') }}</th>
+								<th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
 								<th>{{ __('adminstaticword.Venue') }}</th>
 								<th>{{ __('adminstaticword.Foil') }} No.</th>
 								<th>{{ __('adminstaticword.student') }}</th>
