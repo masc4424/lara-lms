@@ -15,29 +15,29 @@ window.onload = (function () {
         exam_type:exam_type,
       },
       columns: [
-        {data: 'exam_schedule_foil_id', width: '5%'},
+        // {data: 'exam_schedule_foil_id', width: '5%'},
         {data: 'schedule_title', name: 'schedule_title', width: '18%'},
-        {data: 'course_name', name: 'course_name', width: '10%'},
-        {data: 'venue_name', name: 'venue_name', width: '18%'},
-        {data: 'foil_no', name: 'foil_no', width: '18%'},
+        {data: 'course_name', name: 'course_name', width: '20%'},
+        {data: 'venue_name', name: 'venue_name', width: '10%'},
+        {data: 'foil_no', name: 'foil_no', width: '10%'},
         {data: 'student', name: 'student', width: '8%'},
 
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
 
-        {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
+        // {
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
+        //   render: function (data, type, full, meta) {
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: true,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
+        //   }
+        // },
         { 
           targets: 5, 
           orderable:  false
