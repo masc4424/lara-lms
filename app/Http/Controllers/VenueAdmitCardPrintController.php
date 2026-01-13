@@ -530,7 +530,7 @@ class VenueAdmitCardPrintController extends Controller
   public function individual_card_print(Request $request, $id)
   {
     $examScheduleStudent = ExamScheduleStudent::find($id);
-    $this->data['student_info'] = ExamScheduleStudent::getAdmitCards($examScheduleStudent->exam_schedule_student_id, $id);
+    $this->data['student_info'] = ExamScheduleStudent::getAdmitCards($examScheduleStudent->examination_schedule_id, $examScheduleStudent->exam_schedule_student_id);
     $this->data['client_details'] = ClientModel::getPerInfo();
     $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
 
