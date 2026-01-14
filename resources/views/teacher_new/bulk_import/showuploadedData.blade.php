@@ -70,11 +70,11 @@
   </div>
   <div class="col-12">
         
-        @if(permissionCheck(['exam_setup.exam.create']))
+        {{-- @if(permissionCheck(['exam_setup.exam.create'])) --}}
           <button class="btn btn-primary waves-effect waves-light mt-3 float-end" >
             <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Submit") }}
           </button>
-          @endif
+          {{-- @endif --}}
 
         <a href="{{ route('teacher.bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __('adminstaticword.cancel') }}</a>
   </div>

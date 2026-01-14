@@ -54,11 +54,11 @@
     </div>
   </div>
   <div class="col-12">   
-    @if(permissionCheck(['exam_setup.exam.create']))
+    {{-- @if(permissionCheck(['exam_setup.exam.create'])) --}}
       <button class="btn btn-primary mt-3 float-end" >
         {{ __("adminstaticword.Submit") }}
       </button>
-    @endif
+    {{-- @endif --}}
     <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Cancel</a>
   </div>
 </form>

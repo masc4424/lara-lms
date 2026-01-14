@@ -1,13 +1,13 @@
-
-
 @extends(view_admin.'/layouts.master')
-
-
-@section('parent_title', __('adminstaticword.Examinations'), __('adminstaticword.Attandance'))
-@section('parent_url', __('#'))
-
-
-@section('title', __('adminstaticword.Examination').' '.__('adminstaticword.Attandance'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Post-Examination</a>
+</li>
+@endsection
+@section('title', __('adminstaticword.Attendance Sheet').' '.__('adminstaticword.Entry'))
 @section('body')
 
 @if(Session::has('success'))
