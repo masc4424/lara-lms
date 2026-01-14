@@ -16,7 +16,7 @@ window.onload = (function () {
       },
       columns: [
         // {data: 'exam_schedule_foil_id', width: '5%'},
-        {data: 'schedule_title', name: 'schedule_title', width: '18%'},
+        // {data: 'schedule_title', name: 'schedule_title', width: '18%'},
         {data: 'course_name', name: 'course_name', width: '20%'},
         {data: 'venue_name', name: 'venue_name', width: '10%'},
         {data: 'foil_no', name: 'foil_no', width: '10%'},
@@ -39,7 +39,7 @@ window.onload = (function () {
         //   }
         // },
         { 
-          targets: 5, 
+          targets: 4, 
           orderable:  false
         }
       ],

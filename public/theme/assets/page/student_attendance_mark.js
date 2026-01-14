@@ -16,11 +16,12 @@ window.onload = (function () {
       },
       columns: [
         {data: 'foil_registration_question_papper_id', width: '5%'},
-        {data: 'schedule_title', name: 'schedule_title', width: '15%'},
-        {data: 'course_name', name: 'course_name', width: '15%'},
+        {data: 'full_name', name: 'full_name', width: '15%'},
+        {data: 'registration_no', name: 'registration_no', width: '10%'},
+        // {data: 'course_name', name: 'course_name', width: '15%'},
         {data: 'venue_name', name: 'venue_name', width: '10%'},
         {data: 'foil_no', name: 'foil_no', width: '5%'},
-        {data: 'registration_no', name: 'registration_no', width: '10%'},
+        
         
         // {data: 'exam_paper', name: 'exam_paper', width: '18%'},
 
