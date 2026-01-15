@@ -123,16 +123,39 @@ class AssignmentExamController extends Controller
 
       $results = $results->groupBy('e.examination_id');
 
+      // $examinations = ExaminationModel::fromSub($results, 't1')
+      //   ->leftJoin('adm_tran_assign_exam_teacher_student as aets', 'aets.examination_id', '=', 't1.examination_id')
+      //   ->selectRaw('
+      //       t1.*,
+      //       SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish
+      //   ')
+      //   ->groupBy('t1.examination_id')
+      //   ->get();
+
       $examinations = ExaminationModel::fromSub($results, 't1')
-        ->leftJoin('adm_tran_assign_exam_teacher_student as aets', 'aets.examination_id', '=', 't1.examination_id')
+        ->leftJoin(
+            'adm_tran_assign_exam_teacher_student as aets',
+            'aets.examination_id',
+            '=',
+            't1.examination_id'
+        )
         ->selectRaw('
             t1.*,
-            SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish
+
+            COUNT(DISTINCT aets.assign_exam_student_id) 
+                AS total_student_assigned_for_review,
+
+            COUNT(DISTINCT CASE 
+                WHEN aets.paper_checking_status = "c" 
+                THEN aets.assign_exam_student_id 
+            END) 
+                AS total_student_result_publish
         ')
         ->groupBy('t1.examination_id')
         ->get();
 
-       //dd($examinations);
+
+      //  dd($examinations);
 
        $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
             ->first();
@@ -148,49 +171,53 @@ class AssignmentExamController extends Controller
                           <small class="text-muted">'.$row->title.'</small>
                         </div>';
               })
-              // ->addColumn('schedule_exam', function($row){
-              //   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
-              //   if($row->total_student) {
-              //     $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('course_contain_exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
-              //   }
-              //   return $btn;
-              // })
-              ->addColumn('schedule_exam', function($row) use ($isDueDateEnabledForAssignment) {
+              ->addColumn('schedule_exam', function($row){
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+                if($row->total_student) {
+                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('course_contain_exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                }
+                return $btn;
+              })
+              ->addColumn('due_date', function ($row) {
 
-                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">
-                            '.__('adminstaticword.Schedule').' '.__('adminstaticword.Now').'
-                          </a>';
+                $dueDate = $row->due_date ?? $row->end_at;
 
-                  if ($row->total_student && $row->start_time) {
+                if (!$dueDate) {
+                    return '-';
+                }
 
-                      $endDate = $row->end_at;
-                      $label = 'Ends on';
+                $due = \Carbon\Carbon::parse($dueDate);
+                $today = now()->startOfDay();
 
-                      if ($isDueDateEnabledForAssignment && $row->due_date) {
-                          $endDate = $row->due_date;
-                          $label = 'Due on';
-                      }
+                if ($today->gt($due->copy()->startOfDay())) {
 
-                      $btn = '
-                          <div>
-                              '.date("d-M-Y", strtotime($row->start_time)).' 
-                              at '.date("h:i A", strtotime($row->start_time)).'
-                          </div>
-                          <small class="text-muted">
-                              '.$label.' '.
-                              (
-                                  date("Y-m-d", strtotime($row->start_time)) == date("Y-m-d", strtotime($endDate))
-                                  ? 'same day'
-                                  : date("d-M-Y", strtotime($endDate))
-                              ).'
-                              at '.date("h:i A", strtotime($endDate)).'
-                          </small>
-                      ';
-                  }
+                    $daysPast = $due->copy()
+                                    ->addDay()
+                                    ->startOfDay()
+                                    ->diffInDays($today);
 
-                  return $btn;
+                    return '<span class="fw-medium">'
+                          . $daysPast . ' day' . ($daysPast > 1 ? 's' : '') . ' past due'
+                          . '</span>';
+                }
+
+                return $due->format('d-M-Y') . ' at ' . $due->format('h:i A');
               })
 
+              ->addColumn('submitted', function ($row) {
+                  return $row->total_student_give_exam ?? 0;
+              })
+              ->addColumn('not_submitted', function ($row) {
+                  return max(0, ($row->total_student ?? 0) - ($row->total_student_give_exam ?? 0));
+              })
+              ->addColumn('reviewed', function ($row) {
+                  return $row->total_student_result_publish ?? 0;
+              })
+              ->addColumn('pending_review', function ($row) {
+                  return max(0, ($row->total_student_assigned_for_review ?? 0) - ($row->total_student_result_publish ?? 0));
+              })
+
+         
               ->addColumn('result_status', function($row){
                 if($row->result_process_status == 'c') {
                   return '<span class="badge bg-label-success">Published</span>';
@@ -257,7 +284,7 @@ class AssignmentExamController extends Controller
                   $btn .= '</div></div>';
                   return $btn;
               })
-              ->rawColumns(['examination_name','schedule_exam','result_status','action'])
+              ->rawColumns(['examination_name','schedule_exam','result_status','action','due_date'])
               ->make(true);
     } else {
       $this->data = [];

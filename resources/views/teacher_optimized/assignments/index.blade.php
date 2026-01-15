@@ -118,6 +118,11 @@
         <tr>
           <th>{{ __('adminstaticword.Exam') }}</th>
           <th>{{ __('adminstaticword.Schedule') }}</th>
+          <th>{{ __('adminstaticword.Due') }} {{ __('adminstaticword.Date') }}</th>
+          <th>{{ __('adminstaticword.Submitted') }}</th>
+          <th>{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Submitted') }}</th>
+          <th>{{ __('adminstaticword.reviewed') }}</th>
+          <th>{{ __('adminstaticword.Pending') }} {{ __('adminstaticword.review') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.Result') }}</th>
           <th>{{ __('adminstaticword.Marks') }}</th>

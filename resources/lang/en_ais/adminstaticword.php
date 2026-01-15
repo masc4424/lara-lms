@@ -1459,4 +1459,5 @@ return [
     'ShowFilesstudent_signature' => 'Student Signature',
     'QuizResult' => 'Quiz Result',
     'AssignmentResult' => 'Assignment Result',
+    'review' => 'Review',
 ];
