@@ -114,7 +114,7 @@ class ScheduleExamAttendanceController extends Controller
                           </div>';
 
                 
-                  $btn.= '<a href="'.route('schedule_exam_setup.attendance',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
+                  $btn.= '<a href="'.route('schedule_exam_setup.attendance',$row->examination_schedule_id).'" class="btn btn-label-primary btn-sm btn-icon item-edit" title="'. __("adminstaticword.Next").'"><i class="ti ti-arrow-right"></i></a>';
                 
 
                 return $btn;
@@ -206,7 +206,7 @@ class ScheduleExamAttendanceController extends Controller
 
       ->addColumn('action', function($row) use($studentAttendance){
           if($studentAttendance){
-              $btn = '<a href="'.route('schedule_exam_setup.studentAttendance',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
+              $btn = '<a href="'.route('schedule_exam_setup.studentAttendance',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-label-primary" title="Next"><i class="ti ti-arrow-right"></i></a>';
           return $btn;
           }
         })
@@ -223,7 +223,7 @@ class ScheduleExamAttendanceController extends Controller
       } else {
         $this->data['order'] =  0;
         $this->data['schedule_id'] =  $schedule_id;
-
+        $this->data['schedule_title'] = ExamScheduleModel::where('examination_schedule_id', $schedule_id)->value('schedule_title');
         $this->data['programs'] = ProgramModel::getClientProgram();        
         $this->data['term_list'] = Terms::getClientTerms();
         $this->data['courses'] = MstCourse::getClientCourse();
@@ -253,6 +253,7 @@ class ScheduleExamAttendanceController extends Controller
       ,ess.exam_schedule_student_id
       ,aes.attendence_status
       ,frqp.foil_registration_question_papper_id
+      ,u.full_name
     FROM
         `adm_tran_exam_schedule_foil`
         
@@ -274,7 +275,7 @@ class ScheduleExamAttendanceController extends Controller
     
     join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
         
-        
+    join users as u on u.identification_number = ess.registration_no
     LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
 
 
@@ -337,8 +338,14 @@ class ScheduleExamAttendanceController extends Controller
         $this->data['exam_paper'] =$exam_paper;
         $this->data['foil_id'] =$foil_id;
         $this->data['attendanceMarkUrl'] = route('schedule_exam_setup.markIndiStudentAttendance');
+        $this->data['schedule_details'] = DB::table('adm_tran_exam_schedule_foil as f')
+          ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'f.examination_schedule_details_id')
+          ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+          ->join('courses as c', 'c.mst_courses_id', '=', 'esd.mst_courses_id')
+          ->where('f.exam_schedule_foil_id', $foil_id)
+          ->select('es.examination_schedule_id', 'es.schedule_title', DB::raw('CONCAT(c.title, " (", c.course_code, ")") as course_name'))
+          ->first();
         return view(view_admin.'.schedule_exam_attendance.student_attendance_mark',$this->data);
-
       }
 		
 	}

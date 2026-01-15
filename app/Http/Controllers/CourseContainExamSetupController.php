@@ -873,200 +873,373 @@ class CourseContainExamSetupController extends Controller
   }
 
 
- public function scheduleQuizAssignment(Request $request, $examination_id = null, $cid = null, $lid = null)
-{
-    if($request->isMethod('post')) {
-        $examination = ExaminationModel::where('examination_id', $examination_id)
-            ->first();
+//  public function scheduleQuizAssignment(Request $request, $examination_id = null, $cid = null, $lid = null)
+// {
+//     if($request->isMethod('post')) {
+//         $examination = ExaminationModel::where('examination_id', $examination_id)
+//             ->first();
         
-        $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
-            ->first();
+//         $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+//             ->first();
         
-        $isDueDateEnabled = false;
+//         $isDueDateEnabled = false;
         
-        if ($examination) {
-            if ($examination->exam_type === 'q' && $clientSettings->due_date_enable_for_quiz === 'y') {
-                $isDueDateEnabled = true;
-            } elseif ($examination->exam_type === 'a' && $clientSettings->due_date_enable_for_assignment === 'y') {
-                $isDueDateEnabled = true;
-            }
-        }
+//         if ($examination) {
+//             if ($examination->exam_type === 'q' && $clientSettings->due_date_enable_for_quiz === 'y') {
+//                 $isDueDateEnabled = true;
+//             } elseif ($examination->exam_type === 'a' && $clientSettings->due_date_enable_for_assignment === 'y') {
+//                 $isDueDateEnabled = true;
+//             }
+//         }
         
-        $validationRules = [
-            'publish_date' => 'required',
-        ];
+//         $validationRules = [
+//             'publish_date' => 'required',
+//         ];
         
-        if ($isDueDateEnabled) {
-            $validationRules['due_date'] = 'required';
-        } else {
-            $validationRules['end_date'] = 'required';
-        }
+//         if ($isDueDateEnabled) {
+//             $validationRules['due_date'] = 'required';
+//         } else {
+//             $validationRules['end_date'] = 'required';
+//         }
         
-        $validator = Validator::make($request->all(), $validationRules);
+//         $validator = Validator::make($request->all(), $validationRules);
 
-        $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+//         $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
         
-        if ($isDueDateEnabled) {
-            $dueDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('due_date'));
+//         if ($isDueDateEnabled) {
+//             $dueDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('due_date'));
             
-            if ($dueDate < $publishDate) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('due_date', 'Due date cannot be before Publish date.');
-                });
-            }
-        } else {
-            $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+//             if ($dueDate < $publishDate) {
+//                 $validator->after(function ($validator) {
+//                     $validator->errors()->add('due_date', 'Due date cannot be before Publish date.');
+//                 });
+//             }
+//         } else {
+//             $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
             
-            if ($endDate < $publishDate) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('end_date', 'End date cannot be before Publish date.');
-                });
-            }
-        }
+//             if ($endDate < $publishDate) {
+//                 $validator->after(function ($validator) {
+//                     $validator->errors()->add('end_date', 'End date cannot be before Publish date.');
+//                 });
+//             }
+//         }
 
-        if ($validator->fails()) {
-            if ($request->ajax()) {
-                return response()->json([
-                    'error' => $validator->errors()->all()
-                ]);
-            } else {
-                return redirect()->back()->withErrors($validator)->withInput();
-            }
-        }
+//         if ($validator->fails()) {
+//             if ($request->ajax()) {
+//                 return response()->json([
+//                     'error' => $validator->errors()->all()
+//                 ]);
+//             } else {
+//                 return redirect()->back()->withErrors($validator)->withInput();
+//             }
+//         }
 
-        DB::beginTransaction();
-        try {
+//         DB::beginTransaction();
+//         try {
 
-            $exam = ExaminationModel::select('duration')
-                ->where('examination_id', $examination_id)
-                ->first();
+//             $exam = ExaminationModel::select('duration')
+//                 ->where('examination_id', $examination_id)
+//                 ->first();
 
-            $duration = $exam ? $exam->duration : null;
+//             $duration = $exam ? $exam->duration : null;
 
-            $schedule = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
-                ->where('course_structure_content_session_id', $lid)
-                ->first();
+//             $schedule = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
+//                 ->where('course_structure_content_session_id', $lid)
+//                 ->first();
 
-            $scheduleData = [
-                'examination_id' => $examination_id,
-                'course_structure_content_session_id' => $lid,
-                'start_time' => date('Y-m-d H:i:s', strtotime($request->input('publish_date'))),
-                'duration'   => $duration,
-                'client_id'  => Auth::user()->client_id,
-                'is_active'  => 'y',
-                'updated_by' => Auth::user()->id,
-                'updated_at' => now(),
-            ];
+//             $scheduleData = [
+//                 'examination_id' => $examination_id,
+//                 'course_structure_content_session_id' => $lid,
+//                 'start_time' => date('Y-m-d H:i:s', strtotime($request->input('publish_date'))),
+//                 'duration'   => $duration,
+//                 'client_id'  => Auth::user()->client_id,
+//                 'is_active'  => 'y',
+//                 'updated_by' => Auth::user()->id,
+//                 'updated_at' => now(),
+//             ];
 
-            if ($isDueDateEnabled) {
-                $latestTerm = Terms::where('client_id', Auth::user()->client_id)
-                    ->where('is_active', 'y')
-                    ->orderBy('end_date', 'desc')
-                    ->first();
+//             if ($isDueDateEnabled) {
+//                 $latestTerm = Terms::where('client_id', Auth::user()->client_id)
+//                     ->where('is_active', 'y')
+//                     ->orderBy('end_date', 'desc')
+//                     ->first();
                 
-                if (!$latestTerm) {
-                    throw new \Exception('No active term found. Please configure term settings.');
+//                 if (!$latestTerm) {
+//                     throw new \Exception('No active term found. Please configure term settings.');
+//                 }
+                
+//                 $dueDateCarbon = Carbon::createFromFormat('d-m-Y H:i', $request->input('due_date'));
+//                 $scheduleData['due_date'] = $dueDateCarbon->format('Y-m-d H:i:s');
+                
+//                 $scheduleData['end_time'] = date('Y-m-d 23:59:59', strtotime($latestTerm->end_date));
+                
+//             } else {
+//                 $scheduleData['end_time'] = date('Y-m-d H:i:s', strtotime($request->input('end_date')));
+//                 $scheduleData['due_date'] = null;
+//             }
+
+//             if ($schedule) {
+//                 $schedule->update($scheduleData);
+
+//                 ActivityLog::create_activity_log(
+//                     'update',
+//                     'Exam Lesson Plan Schedule',
+//                     $schedule->examination_lesson_plan_schedule_id
+//                 );
+
+//             } else {
+//                 $scheduleData['created_by'] = Auth::user()->id;
+//                 $scheduleData['created_at'] = now();
+
+//                 $newSchedule = ExaminationLessonPlanSchedule::create($scheduleData);
+
+//                 ActivityLog::create_activity_log(
+//                     'create',
+//                     'Exam Lesson Plan Schedule',
+//                     $newSchedule->examination_lesson_plan_schedule_id
+//                 );
+//             }
+
+//             DB::commit();
+
+//             if ($request->ajax()) {
+//                 return response()->json([
+//                     'success' => 'Schedule saved successfully'
+//                 ]);
+//             } else {
+//                 Session::flash('success', 'Schedule saved successfully');
+//                 return redirect()->back();
+//             }
+
+//         } catch (\Throwable $e) {
+//             DB::rollback();
+
+//             if ($request->ajax()) {
+//                 return response()->json(['error' => [$e->getMessage()]]);
+//             }
+
+//             Session::flash('error', 'Something went wrong while saving schedule: ' . $e->getMessage());
+//             return redirect()->back();
+//         }
+
+//     } else {
+//         $this->data['cid'] = $cid;
+//         $this->data['lid'] = $lid;
+//         $this->data['examination_id'] = $examination_id;
+
+//         $existingSchedule = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
+//             ->where('course_structure_content_session_id', $lid)
+//             ->first();
+
+//         $this->data['existingSchedule'] = $existingSchedule;
+        
+//         $examination = ExaminationModel::where('examination_id', $examination_id)
+//             ->first();
+        
+//         $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+//             ->first();
+        
+//         $isDueDateEnabled = false;
+        
+//         if ($examination) {
+//             if ($examination->exam_type === 'q' && $clientSettings->due_date_enable_for_quiz === 'y') {
+//                 $isDueDateEnabled = true;
+//             } elseif ($examination->exam_type === 'a' && $clientSettings->due_date_enable_for_assignment === 'y') {
+//                 $isDueDateEnabled = true;
+//             }
+//         }
+        
+//         $this->data['isDueDateEnabled'] = $isDueDateEnabled;
+//         $this->data['examType'] = $examination ? $examination->exam_type : null;
+
+//         $formHtml = view(theme_admin.'.course_quiz.schedule_quiz_assignment', $this->data)->render();
+        
+//         return \Response::json([
+//             'html'   => $formHtml,
+//             'action' => route(
+//                 'course_contain_exam_setup.scheduleQuizAssignment',
+//                 [
+//                     'id'  => $examination_id,   
+//                     'cid' => $cid,  
+//                     'lid' => $lid   
+//                 ]
+//             )
+//         ]);
+//     }
+// }
+
+  public function scheduleQuizAssignment(Request $request, $examination_id = null, $cid = null, $lid = null)
+  {   
+
+      $clientId = Auth::user()->client_id;
+
+      $clientSettings = ClientSettingsValueModel::where('client_id', $clientId)
+          ->where('is_active', 'y')
+          ->first();
+
+      $exam = ExaminationModel::select('exam_type', 'duration')
+          ->where('examination_id', $examination_id)
+          ->first();
+
+      $showDueDate = false;
+
+      if ($exam) {
+          if (
+              ($exam->exam_type === 'q' && $clientSettings->due_date_enable_for_quiz === 'y') ||
+              ($exam->exam_type === 'a' && $clientSettings->due_date_enable_for_assignment === 'y')
+          ) {
+              $showDueDate = true;
+          }
+      }
+
+      if($request->isMethod('post')) {
+          $validator = Validator::make($request->all(), [
+              'publish_date' => 'required',
+              'end_date'     => 'required',
+          ]);
+
+          $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+          $endDate     = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+          if ($endDate < $publishDate) {
+              $validator->after(function ($validator) {
+                  $validator->errors()->add('end_date', 'End date cannot be before Publish date.');
+              });
+          }
+
+          $dueDate = null;
+
+          if ($showDueDate && $request->filled('due_date')) {
+
+              $dueDate = Carbon::createFromFormat(
+                  'd-m-Y H:i',
+                  $request->input('due_date')
+              );
+
+              if ($dueDate < $publishDate) {
+                  $validator->after(function ($validator) {
+                      $validator->errors()->add(
+                          'due_date',
+                          'Due date cannot be before Publish date.'
+                      );
+                  });
+              }
+          }
+
+
+
+          if ($validator->fails()) {
+              if ($request->ajax()) {
+                  return response()->json([
+                      'error' => $validator->errors()->all()
+                  ]);
+              } else {
+                  return redirect()->back()->withErrors($validator)->withInput();
+              }
+          }
+
+          DB::beginTransaction();
+          try {
+
+              $exam = ExaminationModel::select('duration')
+                  ->where('examination_id', $examination_id)
+                  ->first();
+
+              $duration = $exam ? $exam->duration : null;
+
+              $schedule = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
+                  ->where('course_structure_content_session_id', $lid)
+                  ->first();
+
+              $scheduleData = [
+                  'examination_id' => $examination_id,
+                  'course_structure_content_session_id' => $lid,
+                  'start_time' => date('Y-m-d H:i:s', strtotime($request->input('publish_date'))),
+                  'end_time'   => date('Y-m-d H:i:s', strtotime($request->input('end_date'))),
+                  'duration'   => $duration,
+                  'client_id'  => Auth::user()->client_id,
+                  'is_active'  => 'y',
+                  'updated_by' => Auth::user()->id,
+                  'updated_at' => now(),
+              ];
+
+              if ($dueDate) {
+                    $scheduleData['due_date'] = $dueDate;
                 }
-                
-                $dueDateCarbon = Carbon::createFromFormat('d-m-Y H:i', $request->input('due_date'));
-                $scheduleData['due_date'] = $dueDateCarbon->format('Y-m-d H:i:s');
-                
-                $scheduleData['end_time'] = date('Y-m-d 23:59:59', strtotime($latestTerm->end_date));
-                
-            } else {
-                $scheduleData['end_time'] = date('Y-m-d H:i:s', strtotime($request->input('end_date')));
-                $scheduleData['due_date'] = null;
-            }
 
-            if ($schedule) {
-                $schedule->update($scheduleData);
 
-                ActivityLog::create_activity_log(
-                    'update',
-                    'Exam Lesson Plan Schedule',
-                    $schedule->examination_lesson_plan_schedule_id
-                );
+              if ($schedule) {
+                  $schedule->update($scheduleData);
 
-            } else {
-                $scheduleData['created_by'] = Auth::user()->id;
-                $scheduleData['created_at'] = now();
+                  ActivityLog::create_activity_log(
+                      'update',
+                      'Exam Lesson Plan Schedule',
+                      $schedule->examination_lesson_plan_schedule_id
+                  );
 
-                $newSchedule = ExaminationLessonPlanSchedule::create($scheduleData);
+              } else {
+                  $scheduleData['created_by'] = Auth::user()->id;
+                  $scheduleData['created_at'] = now();
 
-                ActivityLog::create_activity_log(
-                    'create',
-                    'Exam Lesson Plan Schedule',
-                    $newSchedule->examination_lesson_plan_schedule_id
-                );
-            }
+                  $newSchedule = ExaminationLessonPlanSchedule::create($scheduleData);
 
-            DB::commit();
+                  ActivityLog::create_activity_log(
+                      'create',
+                      'Exam Lesson Plan Schedule',
+                      $newSchedule->examination_lesson_plan_schedule_id
+                  );
+              }
 
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => 'Schedule saved successfully'
-                ]);
-            } else {
-                Session::flash('success', 'Schedule saved successfully');
-                return redirect()->back();
-            }
+              DB::commit();
 
-        } catch (\Throwable $e) {
-            DB::rollback();
+              if ($request->ajax()) {
+                  return response()->json([
+                      'success' => 'Schedule saved successfully'
+                  ]);
+              } else {
+                  Session::flash('success', 'Schedule saved successfully');
+                  return redirect()->back();
+              }
 
-            if ($request->ajax()) {
-                return response()->json(['error' => [$e->getMessage()]]);
-            }
+          } catch (\Throwable $e) {
+              DB::rollback();
 
-            Session::flash('error', 'Something went wrong while saving schedule: ' . $e->getMessage());
-            return redirect()->back();
-        }
+              if ($request->ajax()) {
+                  return response()->json(['error' => [$e->getMessage()]]);
+              }
 
-    } else {
-        $this->data['cid'] = $cid;
-        $this->data['lid'] = $lid;
-        $this->data['examination_id'] = $examination_id;
+              Session::flash('error', 'Something went wrong while saving schedule');
+              return redirect()->back();
+          }
 
-        $existingSchedule = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
-            ->where('course_structure_content_session_id', $lid)
-            ->first();
+      } else {
+          $this->data['cid'] = $cid;
+          $this->data['lid'] = $lid;
+          $this->data['examination_id'] = $examination_id;
 
-        $this->data['existingSchedule'] = $existingSchedule;
-        
-        $examination = ExaminationModel::where('examination_id', $examination_id)
-            ->first();
-        
-        $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
-            ->first();
-        
-        $isDueDateEnabled = false;
-        
-        if ($examination) {
-            if ($examination->exam_type === 'q' && $clientSettings->due_date_enable_for_quiz === 'y') {
-                $isDueDateEnabled = true;
-            } elseif ($examination->exam_type === 'a' && $clientSettings->due_date_enable_for_assignment === 'y') {
-                $isDueDateEnabled = true;
-            }
-        }
-        
-        $this->data['isDueDateEnabled'] = $isDueDateEnabled;
-        $this->data['examType'] = $examination ? $examination->exam_type : null;
+          $existingSchedule = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
+              ->where('course_structure_content_session_id', $lid)
+              ->first();
 
-        $formHtml = view(theme_admin.'.course_quiz.schedule_quiz_assignment', $this->data)->render();
-        
-        return \Response::json([
-            'html'   => $formHtml,
-            'action' => route(
-                'course_contain_exam_setup.scheduleQuizAssignment',
-                [
-                    'id'  => $examination_id,   
-                    'cid' => $cid,  
-                    'lid' => $lid   
-                ]
-            )
-        ]);
-    }
-}
+          $this->data['existingSchedule'] = $existingSchedule;
+          $this->data['showDueDate'] = $showDueDate;
+
+
+          $formHtml = view(theme_admin.'.course_quiz.schedule_quiz_assignment', $this->data)->render();
+          
+          return \Response::json([
+              'html'   => $formHtml,
+              'action' => route(
+                  'course_contain_exam_setup.scheduleQuizAssignment',
+                  [
+                      'id'  => $examination_id,   
+                      'cid' => $cid,  
+                      'lid' => $lid   
+                  ]
+              )
+          ]);
+      }
+  }
   public function template(Request $request)
   {
 

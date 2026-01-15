@@ -272,7 +272,7 @@ class TermResultProcessController extends Controller
           //dd($selectedUserResultProcess->get()->toArray());
           $selectedUserResultProcess = $selectedUserResultProcess->update(['process_status' => 'f']);
         }
-        return redirect()->route('terms.result_process.provisitional_result_process',$preprocess_id);
+        return redirect()->route('terms.result_process',$preprocess_id)->with('success', 'Result process successfully finalized.');
       }
     } else {
       $this->data['preprocess_id'] = $preprocess_id;

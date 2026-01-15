@@ -7,7 +7,7 @@
   <a href="{{route('top_sheet')}}">{{ __("adminstaticword.TopSheet") }}</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.TopSheet') . ' ' . __('adminstaticword.Details'))
+@section('title', __('adminstaticword.TopSheet') . ' ' . __('adminstaticword.details'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
