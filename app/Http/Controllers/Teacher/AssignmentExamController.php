@@ -44,7 +44,15 @@ class AssignmentExamController extends Controller
           ec.total_marks,
           c.title,
           COUNT(DISTINCT aes.student_id) AS total_student,
-          COUNT(DISTINCT if(aes.start_time IS NOT NULL,aes.student_id,null)) AS total_student_give_exam
+          COUNT(
+              DISTINCT IF(
+                aes.start_time IS NOT NULL 
+                AND aes.end_at IS NOT NULL,
+                aes.student_id,
+                NULL
+              )
+            ) AS total_student_give_exam
+
           -- COUNT(DISTINCT aes1.student_id) AS total_student_give_exam,
           -- SUM(IF(q.question_type_id = 6, 1, 0)) AS des_question
       ")
@@ -180,29 +188,28 @@ class AssignmentExamController extends Controller
               })
               ->addColumn('due_date', function ($row) {
 
-                $dueDate = $row->due_date ?? $row->end_at;
+                  $dueDate = $row->due_date ?? $row->end_at;
 
-                if (!$dueDate) {
-                    return '-';
-                }
+                  if (!$dueDate) {
+                      return '-';
+                  }
 
-                $due = \Carbon\Carbon::parse($dueDate);
-                $today = now()->startOfDay();
+                  $due = \Carbon\Carbon::parse($dueDate);
+                  $today = now()->startOfDay();
+                  $dueDay = $due->copy()->startOfDay();
 
-                if ($today->gt($due->copy()->startOfDay())) {
+                  if ($today->gt($dueDay)) {
 
-                    $daysPast = $due->copy()
-                                    ->addDay()
-                                    ->startOfDay()
-                                    ->diffInDays($today);
+                      $daysPast = $dueDay->diffInDays($today);
 
-                    return '<span class="fw-medium">'
+                      return '<span class="fw-medium">'
                           . $daysPast . ' day' . ($daysPast > 1 ? 's' : '') . ' past due'
                           . '</span>';
-                }
+                  }
 
-                return $due->format('d-M-Y') . ' at ' . $due->format('h:i A');
+                  return $due->format('d-M-Y') . ' at ' . $due->format('h:i A');
               })
+
 
               ->addColumn('submitted', function ($row) {
                   return $row->total_student_give_exam ?? 0;

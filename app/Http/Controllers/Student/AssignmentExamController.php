@@ -106,29 +106,12 @@ class AssignmentExamController extends Controller
                   }
                   return $exam_type;
               })
-            //   ->addColumn('schedule', function($row){
-            //       $schedule = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>';
-            //       return $schedule;
-            //   })
+              ->addColumn('schedule', function($row){
+                  $schedule = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>';
+                  return $schedule;
+              })
 
-            ->addColumn('schedule', function($row) use ($isDueDateEnabledForAssignment, $isDueDateEnabledForQuiz){
-                $showDueDate = false;
-                if ($row->exam_type == 'a' && $isDueDateEnabledForAssignment) {
-                    $showDueDate = true;
-                } else if ($row->exam_type == 'q' && $isDueDateEnabledForQuiz) {
-                    $showDueDate = true;
-                }
-                
-                $schedule = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div>';
-                
-                if ($showDueDate && !empty($row->due_date)) {
-                    $schedule .= '<small class="text-muted">Due on '. date("d-M-Y",strtotime($row->due_date)).' at '.date("h:i A",strtotime($row->due_date)).'</small>';
-                } else {
-                    $schedule .= '<small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>';
-                }
-                
-                return $schedule;
-            })
+            
             //   ->addColumn('duration', function($row){               
             //       $duration = formatTimeDifference(date('Y-m-d H:i:s'), date("Y-m-d",strtotime($row->end_at)));
             //       return $duration;
@@ -147,30 +130,71 @@ class AssignmentExamController extends Controller
                 //     }
                 // })
 
-                ->addColumn('duration', function($row) use ($isDueDateEnabledForAssignment, $isDueDateEnabledForQuiz) {
-                    $current_date = date('Y-m-d H:i:s');
+                // ->addColumn('duration', function($row) use ($isDueDateEnabledForAssignment, $isDueDateEnabledForQuiz) {
+                //     $current_date = date('Y-m-d H:i:s');
                     
-                    // Determine which date to use for duration calculation
-                    $compareDate = $row->end_at;
-                    $showDueDate = false;
+                //     // Determine which date to use for duration calculation
+                //     $compareDate = $row->end_at;
+                //     $showDueDate = false;
                     
-                    if ($row->exam_type == 'a' && $isDueDateEnabledForAssignment && !empty($row->due_date)) {
-                        $compareDate = $row->due_date;
-                        $showDueDate = true;
-                    } else if ($row->exam_type == 'q' && $isDueDateEnabledForQuiz && !empty($row->due_date)) {
-                        $compareDate = $row->due_date;
-                        $showDueDate = true;
-                    }
+                //     if ($row->exam_type == 'a' && $isDueDateEnabledForAssignment && !empty($row->due_date)) {
+                //         $compareDate = $row->due_date;
+                //         $showDueDate = true;
+                //     } else if ($row->exam_type == 'q' && $isDueDateEnabledForQuiz && !empty($row->due_date)) {
+                //         $compareDate = $row->due_date;
+                //         $showDueDate = true;
+                //     }
                     
-                    $end_date = date('Y-m-d H:i:s', strtotime($compareDate));
+                //     $end_date = date('Y-m-d H:i:s', strtotime($compareDate));
                     
-                    if (strtotime($current_date) > strtotime($end_date)) {
-                        $label = $showDueDate ? 'Due date passed on' : 'Expired on';
-                        return '<small class="text-muted">'.$label.' <br>' . date('d-m-Y', strtotime($compareDate)) . '</small>';
-                    } else {
-                        return formatTimeDifference($current_date, $end_date);
-                    }
-                })
+                //     if (strtotime($current_date) > strtotime($end_date)) {
+                //         $label = $showDueDate ? 'Due date passed on' : 'Expired on';
+                //         return '<small class="text-muted">'.$label.' <br>' . date('d-m-Y', strtotime($compareDate)) . '</small>';
+                //     } else {
+                //         return formatTimeDifference($current_date, $end_date);
+                //     }
+                // })
+
+                ->addColumn('due_date', function ($row) use ($isDueDateEnabledForAssignment, $isDueDateEnabledForQuiz) {
+
+                        $dueDate = $row->end_at;
+
+                        if (
+                            $row->exam_type == 'a' &&
+                            $isDueDateEnabledForAssignment &&
+                            !empty($row->due_date)
+                        ) {
+                            $dueDate = $row->due_date;
+                        }
+
+                        if (
+                            $row->exam_type == 'q' &&
+                            $isDueDateEnabledForQuiz &&
+                            !empty($row->due_date)
+                        ) {
+                            $dueDate = $row->due_date;
+                        }
+
+                        if (!$dueDate) {
+                            return '-';
+                        }
+
+                        $due = \Carbon\Carbon::parse($dueDate);
+                        $today = now()->startOfDay();
+                        $dueDay = $due->copy()->startOfDay();
+
+                        if ($today->gt($dueDay)) {
+
+                            $daysPast = $dueDay->diffInDays($today);
+
+                            return '<span class="fw-medium">'
+                                . $daysPast . ' day' . ($daysPast > 1 ? 's' : '') . ' past due'
+                                . '</span>';
+                        }
+
+                        return $due->format('d-M-Y') . ' at ' . $due->format('h:i A');
+                    })
+
 
               ->addColumn('total_marks', function($row){               
                   $total_marks = number_format($row->total_marks);
@@ -215,7 +239,7 @@ class AssignmentExamController extends Controller
                   }
                   return $action;
               })
-              ->rawColumns(['exam_name','action','exam_type','schedule', 'duration'])
+              ->rawColumns(['exam_name','action','exam_type','schedule', 'due_date'])
               ->make(true);
       } else {
           $program_id = isset($request->program_id) ? $request->program_id : NULL;
