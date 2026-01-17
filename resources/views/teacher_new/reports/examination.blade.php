@@ -122,10 +122,37 @@
           <hr class="d-none d-sm-block d-lg-none me-4">
         </div>
         <div class="col-sm-12 col-lg-6">
-          <div class="d-flex align-items-md-center justify-content-between align-items-start card-widget-2 pb-3 pb-sm-0">
-            <div>
-              {{-- <h6 class="mb-2">Question in which students performed least were 03,04,13,20</h6> --}}
+          <div class="row gy-sm-1">
+            <div class="col-sm-6 col-lg-4">
+              <div class="d-flex justify-content-between align-items-start pb-3 pb-sm-0">
+                <div>
+                  <h6 class="mb-2">Completed</h6>
+                  <p class="mb-0 fw-medium">{{ $completed_count ?? 0 }}</p>
+                </div>
+              </div>
+              <hr class="d-none d-sm-block d-lg-none me-4">
             </div>
+            <div class="col-sm-6 col-lg-4">
+              <div class="d-flex justify-content-between align-items-start pb-3 pb-sm-0">
+                <div>
+                  <h6 class="mb-2">Pending</h6>
+                  <p class="mb-0 fw-medium">{{ $pending_count ?? 0 }}</p>
+                </div>
+              </div>
+              <hr class="d-none d-sm-block d-lg-none">
+            </div>
+            @if(in_array($exam_info->exam_type, ['Assessment', 'Quizze']))
+            <div class="col-sm-6 col-lg-4">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h6 class="mb-2">Due Date</h6>
+                  <p class="mb-0 fw-medium">
+                    {{ !empty($due_date) ? \Carbon\Carbon::parse($due_date)->format('d M Y, h:i A') : 'NA' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            @endif
           </div>
         </div>
       </div>
