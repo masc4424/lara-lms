@@ -94,9 +94,9 @@
             </div>
 
             <div class="col-md-3">
-              <label for="academic_struct_id" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
+              <label for="academic_struct_id" class="form-label">{{ __('adminstaticword.Account') }} </label>
               <div class="form-group">
-                <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}" required>
+                <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
                   @if(isset($academic_structure) && !empty($academic_structure))
                     @foreach($academic_structure as $strc)
