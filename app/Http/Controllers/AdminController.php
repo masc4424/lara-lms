@@ -560,6 +560,10 @@ class AdminController extends Controller
                 $this->data['certificates'] = StudentCertification::from('adm_mst_ind_student_certification as isc')
                     ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
                     ->join('courses as c', 'c.id', '=', 'cs.course_id')
+                    ->join('adm_tran_marksheet_course_student as mcs', function($join) {
+                        $join->on('mcs.mst_course_id', '=', 'c.mst_courses_id')
+                            ->on('mcs.student_id', '=', 'cs.user_id');
+                    })
                     ->where('isc.is_publish', 'y')
                     ->where('isc.client_id', Auth::user()->client_id)
                     ->where('cs.user_id', Auth::user()->id)
