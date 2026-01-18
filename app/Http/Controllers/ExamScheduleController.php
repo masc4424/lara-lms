@@ -499,6 +499,7 @@ class ExamScheduleController extends Controller
       // dd($parentChildAccount);
       // dd($this->data['university_program_list']);
       // dd(Auth::user()->client_id);
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
       $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
       return view(view_admin.'.exam_schedule.create',$this->data);
     }

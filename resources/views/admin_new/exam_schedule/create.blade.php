@@ -92,6 +92,20 @@
                 </div>
               </div>
             </div>
+
+            <div class="col-md-3">
+              <label for="academic_struct_id" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
+                  @if(isset($academic_structure) && !empty($academic_structure))
+                    @foreach($academic_structure as $strc)
+                    <option value="{{$strc->academic_struct_id}}">{{$strc->name}}</option>
+                    @endforeach
+                  @endif
+                </select>
+              </div>
+            </div>
             {{-- <div class="form-group col-md-4">
               <label for="formValidationName" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }} <span class="text-danger">*</span></label>
               <select id="exam_paper_format" name="exam_paper_format" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}">
