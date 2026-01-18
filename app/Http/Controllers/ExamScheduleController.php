@@ -905,7 +905,7 @@ class ExamScheduleController extends Controller
     {
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        // $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         // $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)
         //     ->where('is_active', 'y')
@@ -913,6 +913,23 @@ class ExamScheduleController extends Controller
         //     ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
         $schedule = ExamScheduleModel::find($examination_schedule_id);
         $term_id = $schedule->term_id;
+        //$academic_struct_id = $schedule->academic_struct_id;
+        if($schedule->academic_struct_id) {
+            $academic_struct_id = $schedule->academic_struct_id;
+        } else {
+            $academic_struct_id = Auth::User()->last_login_auth_struct;
+        }
+        $student_academic_structure_method = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first(); //as instructed by amit shee
+
+        if(isset($student_academic_structure_method->student_academic_structure_method) && $student_academic_structure_method->student_academic_structure_method == 'sos') //as instructed by Satyajit jana then Amit Shee
+        {
+        $parentChildAccount = CommonModel::childAccountStructure($academic_struct_id);
+        }
+        else
+        {
+        $parentChildAccount = CommonModel::parentChildAccountStructure($academic_struct_id);
+        }
+
         $this->data['schedule'] = $schedule;
         $this->data['term_id'] = $term_id;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
@@ -936,6 +953,17 @@ class ExamScheduleController extends Controller
                          ->where('ps.is_active', '=', 'y')
                          ->where('ps.is_delete', '=', 'n');
                 })
+                ->join('model_has_roles as mhr','mhr.model_id','u.id')
+                      
+                ->join('roles as r',function($join){
+                    $join->on('r.id','mhr.role_id')
+                    ->where('student_specific','y');
+                })
+
+                ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                $join->on('asur.user_id','u.id')
+                ->on('r.id','asur.role_id');
+                })
                 ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
                 ->join('adm_mst_university_program_course as upc', function($join) {
                     $join->on('upc.university_program_id', '=', 'up.university_program_id')
@@ -952,7 +980,19 @@ class ExamScheduleController extends Controller
                 ->where('es.term_id', $term_id)
                 ->where('ps.program_id', $program_id)
                 ->where('ps.university_program_id', $university_program_id)
-                ->select(
+                ->where('u.client_id', Auth::user()->client_id);
+                if(!empty($parentChildAccount))
+                {
+                    if(isset($student_academic_structure_method->student_academic_structure_method) && $student_academic_structure_method->student_academic_structure_method == 'sos') //as instructed by Satyajit jana then Amit Shee
+                    {
+                        $data = $data->whereIn('asur.academic_struct_id',$parentChildAccount);
+                    }
+                    else
+                    {
+                        $data = $data->whereIn('up.academic_struct_id',$parentChildAccount);
+                    }
+                }
+                $data->select(
                     'u.id',
                     'ps.program_student_id',
                     'u.full_name',
