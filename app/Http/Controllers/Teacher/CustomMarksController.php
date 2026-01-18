@@ -390,8 +390,8 @@ class CustomMarksController extends Controller
                     $join->on('t1.section_id', '=', 'cu.section_id')
                         ->on('t1.course_id', '=', 'cu.course_id')
                         ->where(function($q) {
-                            $q->on('t1.university_program_id', '=', 'cu.university_program_id')
-                            ->orWhereNull('t1.university_program_id');
+                                $q->whereNull('cu.university_program_id')
+                                ->orWhereColumn('t1.university_program_id', 'cu.university_program_id');
                         });
                 })
                 ->where('cu.client_id', Auth::user()->client_id)
@@ -563,10 +563,14 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
         ) AS t1"), function($join) {
             $join->on('t1.section_id', '=', 'cu.section_id')
                  ->on('t1.course_id', '=', 'cu.course_id')
-                 ->where(function($q) {
-                     $q->on('t1.university_program_id', '=', 'cu.university_program_id')
-                       ->orWhereNull('t1.university_program_id');
-                 });
+                //  ->where(function($q) {
+                //      $q->on('t1.university_program_id', '=', 'cu.university_program_id')
+                //        ->orWhereNull('t1.university_program_id');
+                //  });
+                ->where(function($q) {
+                        $q->whereNull('cu.university_program_id')
+                        ->orWhereColumn('t1.university_program_id', 'cu.university_program_id');
+                });
         })
         ->where('cu.client_id', Auth::user()->client_id)
         ->where('cu.course_id', $cid)
