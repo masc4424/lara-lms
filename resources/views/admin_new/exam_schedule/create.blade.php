@@ -220,7 +220,7 @@
                 </div>
               </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
                 <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" required>
@@ -232,7 +232,7 @@
               </div>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Semester') }}</label>
               <div class="form-group mb-3">
                 <select id="program_id" name="program_ids[]" class="form-select filter_data select2" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySemester')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" multiple>
@@ -268,7 +268,7 @@
               </div>
             </div> -->
         
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label for="university_program_id" class="form-label">
                 {{ __('adminstaticword.Program') }}
               </label>
@@ -282,14 +282,14 @@
               </div>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label for="final_role_of_paper_checker" class="form-label">{{ __('adminstaticword.final_role_of_paper_checker') }}</label>
               <div class="form-group mb-3">
                 <select id="final_role_of_paper_checker" name="final_role_of_paper_checker" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }}" aria-label="{{ __('adminstaticword.final_role_of_paper_checker') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
-                  <option value="1">Evaluator</option>
-                  <option value="2">Scrutinizer</option>
-                  <option value="3">Head of Examiner</option>   
+                  <option value="1">{{ __('adminstaticword.Evaluator') }}</option>
+                  <option value="2">{{ __('adminstaticword.scrutinizer') }}</option>
+                  <option value="3">{{ __("adminstaticword.hoe") }}</option>   
                 </select>
               </div>
             </div>

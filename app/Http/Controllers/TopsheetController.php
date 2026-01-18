@@ -365,6 +365,7 @@ class TopsheetController extends Controller
           ->leftJoin('users as u3', 'u3.id', 'adm_tran_top_sheet_details.head_examiner')
           ->select(
               'es.schedule_title',
+              'es.final_role_of_paper_checker',
               'c.course_name',
               'c.course_code',
               'u1.full_name as evaluator_name',
