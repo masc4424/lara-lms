@@ -961,8 +961,8 @@ class ExamScheduleController extends Controller
                 })
 
                 ->join('adm_trn_academic_structure_user_role as asur',function($join){
-                $join->on('asur.user_id','u.id')
-                ->on('r.id','asur.role_id');
+                    $join->on('asur.user_id','u.id')
+                    ->on('r.id','asur.role_id');
                 })
                 ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
                 ->join('adm_mst_university_program_course as upc', function($join) {
