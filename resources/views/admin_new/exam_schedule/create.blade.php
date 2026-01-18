@@ -267,6 +267,19 @@
                 </select>
               </div>
             </div>
+
+            <div class="col-md-4">
+              <label for="final_role_of_paper_checker" class="form-label">{{ __('adminstaticword.final_role_of_paper_checker') }}</label>
+              <div class="form-group mb-3">
+                <select id="final_role_of_paper_checker" name="final_role_of_paper_checker" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }}" aria-label="{{ __('adminstaticword.final_role_of_paper_checker') }}">
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  <option value="1">Evaluator</option>
+                  <option value="2">Scrutinizer</option>
+                  <option value="3">Head of Examiner</option>   
+                </select>
+              </div>
+            </div>
+
             <div class="col-md-12">
               <label class="form-label" for="detail">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Detail') }}</label>
               <div class="form-group mb-3">

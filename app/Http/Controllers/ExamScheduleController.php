@@ -391,6 +391,7 @@ class ExamScheduleController extends Controller
             'academic_group_id' => $academic_group_id,
             'academic_struct_id' => $academic_struct_id,
             'examination_configuration_id' => $request->examination_configuration_id,
+            'final_role_of_paper_checker' => $request->final_role_of_paper_checker,
             'client_id' => Auth::user()->client_id,
             'created_by' => Auth::user()->id
           ];
