@@ -192,7 +192,11 @@ class ExaminationModel extends Model
 
 		sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
 
-		if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+		CASE
+			WHEN SUM(eq.weightage) IS NOT NULL AND SUM(eq.weightage) > 0
+			THEN SUM(eq.weightage)
+			ELSE ecd.question_marks * ecd.max_attempt_question
+		END AS total_marks,
 		sum(if(rd.answer_status='c',1,0)) as get_correct,
 		ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
 		ecd.max_attempt_question as total_question,
@@ -233,9 +237,10 @@ class ExaminationModel extends Model
 		users.full_name,
 		users.dob,
 		users.email,
-		sch.name as school_name,
-		sect.name as section_name,
+		sch.name  as school_type,
+		sect.name as section,
 		strm.name as stream,
+
 		t1.assign_exam_student_id,
 		sum(t1.get_marks) as actual_total_get_marks,
 		sum(t1.get_marks_) as original_total_get_marks,
@@ -250,9 +255,15 @@ class ExaminationModel extends Model
 
 		JOIN users on t2.student_id = users.id and users.user_type='s'
 		JOIN adm_tran_program_student as ps on ps.user_id = users.id and ps.is_active = 'y'
-		left JOIN adm_mst_section as sch on ps.section_id = sch.section_id
-		left JOIN adm_mst_section as sect on ps.section_id_2 = sect.section_id 
-		left JOIN adm_mst_section as strm on ps.section_id_3 = strm.section_id 
+		LEFT JOIN adm_mst_section as sect 
+			ON ps.section_id = sect.section_id        
+
+		LEFT JOIN adm_mst_section as strm 
+			ON ps.section_id_2 = strm.section_id     
+
+		LEFT JOIN adm_mst_section as sch  
+			ON ps.section_id_3 = sch.section_id       
+
 
 		JOIN
 		(
@@ -265,7 +276,13 @@ class ExaminationModel extends Model
 
 		sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
 
-		if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+		-- if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+		CASE
+			WHEN SUM(eq.weightage) IS NOT NULL AND SUM(eq.weightage) > 0
+			THEN SUM(eq.weightage)
+			ELSE ecd.question_marks * ecd.max_attempt_question
+		END AS total_marks,
+
 		sum(if(rd.answer_status='c',1,0)) as get_correct,
 		ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
 		ecd.max_attempt_question as total_question,
