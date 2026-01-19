@@ -64,9 +64,10 @@
 
             
 
-            <td>{{$value1['result_samary']->school_name}}</td>
-            <td>{{$value1['result_samary']->section_name}}</td>
+            <td>{{$value1['result_samary']->school_type}}</td>
+            <td>{{$value1['result_samary']->section}}</td>
             <td>{{$value1['result_samary']->stream}}</td>
+
 
             @foreach($value1['result_details'] as $key2=>$value2)
 

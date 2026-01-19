@@ -198,6 +198,30 @@ class ReportsContoller extends Controller
 
               $this->data['exam_info'] = $exam_info[0];
 
+               $exam_stats = DB::select("
+                    SELECT 
+                        COUNT(CASE WHEN aes.start_time IS NOT NULL AND aes.end_at IS NOT NULL THEN 1 END) AS completed_count,
+                        COUNT(aes.student_id) AS total_students,
+                        COALESCE(elps.due_date, elps.end_time) AS due_date
+                    FROM adm_tran_assign_exam_student aes
+                    LEFT JOIN adm_tran_examination_lesson_plan_schedule elps 
+                        ON elps.examination_id = aes.examination_id
+                    WHERE aes.examination_id = ".$request->exam_id."
+                    LIMIT 1
+                ");
+
+                if(count($exam_stats)){
+                    $this->data['completed_count'] = $exam_stats[0]->completed_count;
+                    $this->data['total_students'] = $exam_stats[0]->total_students;
+                    $this->data['pending_count'] = $exam_stats[0]->total_students - $exam_stats[0]->completed_count;
+                    $this->data['due_date'] = $exam_stats[0]->due_date;
+                } else {
+                    $this->data['completed_count'] = 0;
+                    $this->data['total_students'] = 0;
+                    $this->data['pending_count'] = 0;
+                    $this->data['due_date'] = null;
+                }
+
             //   dd($this->data['exam_info']);
 
              /*Rank List*/
