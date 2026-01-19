@@ -63,6 +63,16 @@ class ExamEnrollmentController extends Controller
                                                 ->first()->program_id;
 
             $this->data['current_program_id'] = $current_program_id;
+            $user = Auth::user();
+            $academic_struct_id = $user->last_login_auth_struct; 
+
+            $student_academic_structure_method = ClientSettingsValueModel::where('client_id', $user->client_id)->first();
+
+            if(isset($student_academic_structure_method->student_academic_structure_method) && $student_academic_structure_method->student_academic_structure_method == 'sos') {
+                $parentChildAccount = CommonModel::childAccountStructure($academic_struct_id);
+            } else {
+                $parentChildAccount = CommonModel::parentChildAccountStructure($academic_struct_id);
+            }
             $courses = CourseStudentModel::join('courses as c', 'c.id', '=', 'adm_tran_course_student.course_id')
                 ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
                 ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
@@ -73,6 +83,38 @@ class ExamEnrollmentController extends Controller
                         $join->on('ps.user_id','=','adm_tran_course_student.user_id');
                     })
                 ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id');
+
+                if(!empty($parentChildAccount)) {
+                    if(isset($student_academic_structure_method->student_academic_structure_method) && $student_academic_structure_method->student_academic_structure_method == 'sos') {
+                        $courses = $courses->join('adm_trn_academic_structure_user_role as asur', function($join) use ($user) {
+                            $join->on('asur.user_id', '=', 'adm_tran_course_student.user_id')
+                                ->where('asur.user_id', $user->id);
+                        })
+                        ->where(function($query) use ($parentChildAccount) {
+                            $query->whereNull('es.academic_struct_id')
+                                ->orWhere(function($q) use ($parentChildAccount) {
+                                    $q->whereNotNull('es.academic_struct_id')
+                                        ->whereIn('asur.academic_struct_id', $parentChildAccount);
+                                });
+                        });
+                    } else {
+                        $courses = $courses->join('adm_mst_university_program as up', function($join) {
+                            $join->on('up.university_program_id', '=', 'ps.university_program_id');
+                        })
+                        ->where(function($query) use ($parentChildAccount) {
+                                $query->whereNull('es.academic_struct_id') 
+                                    ->orWhere(function($q) use ($parentChildAccount) {
+                                        $q->whereNotNull('es.academic_struct_id')
+                                            ->whereIn('up.academic_struct_id', $parentChildAccount);
+                                    });
+                            });
+                        }
+                    }
+                }
+                else {
+                    $courses = $courses->whereNull('es.academic_struct_id');
+                }
+
 
                 if ($exam_enrolment_student_method == 'paba') {
                     $courses = $courses->join('adm_tran_examination_schedule_application as esa', function ($join) use($current_program_id) {
