@@ -17,6 +17,8 @@ use App\Helpers\ImageHelper;
 use App\Models\MarksheetHeader;
 use App\Models\MarksheetStudent;
 use App\ClientModel;
+use App\ClientSettingsValueModel;
+use App\Models\ResultFormateMarksDivision;
 use App\Models\ActiveCourseStudentGrade;
 
 class MarksheetController extends Controller
@@ -115,28 +117,44 @@ class MarksheetController extends Controller
 
 		$this->data['segment'] = request()->segment(3);
 
+		$clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+			->value('course_certificate_publish_for');
+
+		$failMarksTo = ResultFormateMarksDivision::where('client_id', Auth::user()->client_id)
+			->whereNull('course_id')
+			->where('is_fail', 'y')
+			->value('marks_to');
+
+
 		$students = DB::table('adm_tran_course_student_grade as csg')
 			->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'csg.university_program_id')
 			->join('adm_mst_program as p', 'p.program_id', '=', 'csg.program_id')
 			->join('users as u', 'u.id', '=', 'csg.student_id')
-			->leftJoin('adm_tran_marksheet_course_student as mcs', function($join) {
-					$join->on('mcs.university_program_id', '=', 'csg.university_program_id')
-								->on('mcs.program_id', '=', 'csg.program_id')
-								->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
-								->on('mcs.student_id', '=', 'csg.student_id')
-								->where('csg.is_publish', 'y')
-								->where('csg.process_status', 'f');
+			->leftJoin('adm_tran_marksheet_course_student as mcs', function ($join) {
+				$join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+					->on('mcs.program_id', '=', 'csg.program_id')
+					->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+					->on('mcs.student_id', '=', 'csg.student_id')
+					->where('csg.is_publish', 'y')
+					->where('csg.process_status', 'f');
 			})
 			->where('csg.term_id', $term_id)
 			->where('csg.university_program_id', $university_program_id)
 			->where('csg.program_id', $program_id)
-			// ->where('mcs.marksheet_type', '!=', 'f')
+
+			->when(
+				$clientSetting === 'op' && !is_null($failMarksTo),
+				function ($query) use ($failMarksTo) {
+					$query->where('csg.actual_get_score', '>', $failMarksTo);
+				}
+			)
+
 			->select(
-					'csg.*',
-					'u.full_name',
-					'p.name AS program_name',
-					'mcs.marksheet_course_student_id',
-					'u.identification_number'
+				'csg.*',
+				'u.full_name',
+				'p.name AS program_name',
+				'mcs.marksheet_course_student_id',
+				'u.identification_number'
 			)
 			->groupBy('csg.student_id');
 

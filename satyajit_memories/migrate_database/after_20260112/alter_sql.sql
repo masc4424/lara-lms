@@ -4,3 +4,12 @@ ADD COLUMN due_date_enable_for_assignment ENUM('y','n') NOT NULL DEFAULT 'n' AFT
 
 ALTER TABLE `adm_tran_examination_lesson_plan_schedule`
 ADD COLUMN `due_date` timestamp NULL DEFAULT NULL AFTER `end_time`;
+
+ALTER TABLE adm_client_settings_value
+ADD COLUMN course_certificate_publish_for ENUM('op','a') 
+DEFAULT 'a'
+COMMENT 'op = only pass, a = all'
+AFTER student_academic_structure_method;
+ 
+ALTER TABLE adm_mst_result_formate_marks_divition
+ADD COLUMN is_fail ENUM('y','n') DEFAULT 'n' AFTER description;

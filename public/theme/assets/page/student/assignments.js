@@ -22,7 +22,7 @@ window.onload = (function () {
         {data: 'exam_name', name: 'exam_name', width: '26%'},
         {data: 'exam_scheduled_status', name: 'exam_scheduled_status', width: '10%'},
         {data: 'schedule', name: 'schedule', width: '23%'},
-        {data: 'duration', name: 'duration', width: '17%'},
+        {data: 'due_date', name: 'due_date', width: '17%'},
         {data: 'total_marks', name: 'total_marks', width: '15%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],

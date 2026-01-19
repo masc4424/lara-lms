@@ -78,12 +78,8 @@ class CertificateController extends Controller
       )
       ->get();
 
-
-
-    // dd($this->data['certificate']);
-
-    $this->data['certificate'] = StudentCertification::where(['is_publish' => 'y','client_id' => Auth::user()->client_id])->count();
-
+    // $this->data['certificate'] = StudentCertification::where(['is_publish' => 'y','client_id' => Auth::user()->client_id])->count();
+    $this->data['certificate'] = $this->data['certificates']->count();
     return view(theme_student.'.certificate.index', $this->data);
   }
 

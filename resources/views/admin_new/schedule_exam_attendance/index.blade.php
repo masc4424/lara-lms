@@ -50,6 +50,14 @@
 				</div>
 			</div>
 
+			<div class="card shadow-sm border-0 rounded-3 mb-3">
+				<div class="card-body py-3">
+					<div class="row align-items-center">
+						<div class="col-md">{{ __('adminstaticword.schedule') }} {{ __('adminstaticword.Name') }} : {{ $schedule_title}}</div>
+					</div>
+				</div>
+			</div>
+
 
 			<div class="row g-2 mb-2">
 				<!-- <div class="col-md-2 mb-2">
@@ -148,8 +156,8 @@
 					<table class="datatables-ajax-e table">
 						<thead>
 							<tr>
-								{{-- <th></th> --}}
-								<th>{{ __('adminstaticword.schedule') }} {{ __('adminstaticword.Name') }}</th>
+								{{-- <th></th>
+								<th>{{ __('adminstaticword.schedule') }} {{ __('adminstaticword.Name') }}</th> --}}
 								<th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
 								<th>{{ __('adminstaticword.Venue') }}</th>
 								<th>{{ __('adminstaticword.Foil') }} No.</th>

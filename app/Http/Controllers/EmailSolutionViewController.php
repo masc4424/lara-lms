@@ -138,7 +138,7 @@ class EmailSolutionViewController extends Controller
 
                                 if(($assign_exam_details1_array))
                                 {
-                                    
+                                  Auth::login($checkuser);
                                     //dd($assign_exam_details1_array['assign_exam_student_id']);
 
                                     return redirect()->route('emailsolutionview.paper_view', ['assign_exam_student_id' => $assign_exam_details1_array['assign_exam_student_id']]);

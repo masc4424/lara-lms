@@ -654,6 +654,46 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                             </div>
                           </div>
 
+                          <div class="accordion mt-2 mb-2" id="accordionExample">
+                            <div class="card accordion-item">
+                              <h2 class="accordion-header" id="headingTwo">
+                                <button
+                                  type="button"
+                                  class="accordion-button collapsed"
+                                  data-bs-toggle="collapse"
+                                  data-bs-target="#accordionTwo20"
+                                  aria-expanded="true"
+                                  aria-controls="accordionTwo20">
+                                  Grading Scheme                           
+                                </button>
+                              </h2>
+                              <div
+                                id="accordionTwo20"
+                                class="accordion-collapse collapse"
+                                aria-labelledby="headingTwo"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                  <div class="row justify-content-center1">
+                                    <div class="demo-inline-spacing mt-1">
+                                      <div class="demo-inline-spacing mt-1">
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="course_certificate_publish_for">Grading Scheme {{ __('adminstaticword.Value') }}</label>
+                                            <select id="course_certificate_publish_for" name="course_certificate_publish_for" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} Grading Scheme {{ __('adminstaticword.Value') }}" >
+                                              <option value="">{{ __('adminstaticword.Select') }} Grading Scheme {{ __('adminstaticword.Value') }}</option>
+                                              <option value="op" {{(isset($settings->course_certificate_publish_for) && ($settings->course_certificate_publish_for=='op')) ? 'selected="selected"' : ''}}> Only Pass</option>
+                                              <option value="a" {{(isset($settings->course_certificate_publish_for) && ($settings->course_certificate_publish_for=='a')) ? 'selected="selected"' : ''}}> All</option>
+                                            </select>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
                            <div class="accordion mt-2 mb-2" id="accordionExample">
                             <div class="card accordion-item">
                               <h2 class="accordion-header" id="headingTwo">

@@ -3455,9 +3455,57 @@ class ExamSetupController extends Controller
               ->addColumn('checkbox', function($row) {
                   return '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
               })
-              ->addColumn('action', function($row) {
-                  // Your existing action column code
-              })
+             ->addColumn('action', function ($row) {
+
+                return '
+                <div class="d-inline-block">
+                    <a href="javascript:void(0);"
+                      class="btn btn-sm btn-icon dropdown-toggle hide-arrow"
+                      data-bs-toggle="dropdown">
+                        <i class="text-primary ti ti-dots-vertical"></i>
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+
+                        <a href="javascript:void(0);"
+                          data-action="'.route('exam_setup.student_reset_exam_form', [
+                              'assign_exam_student_id' => $row->assign_exam_student_id
+                          ]).'"
+                          class="dropdown-item change-status-form-open"
+                          data-title="Reset Exam">
+                          Reset Exam
+                        </a>
+
+                        <div class="dropdown-divider"></div>
+
+                        <a href="javascript:void(0);"
+                          class="dropdown-item change_photo_verification_status '
+                          .($row->is_photo_verification_required == 'y' ? 'text-danger' : 'text-primary').'"
+                          data-id="'.$row->assign_exam_student_id.'"
+                          data-action="'.route('exam_setup.change_photo_verification_status').'"
+                          data-inverse-status="'.($row->is_photo_verification_required == 'y' ? 'n' : 'y').'">
+                          '.($row->is_photo_verification_required == 'y'
+                              ? 'Photo Verification Not Required'
+                              : 'Photo Verification Required').'
+                        </a>
+
+                        <div class="dropdown-divider"></div>
+
+                        <a href="javascript:void(0);"
+                          class="dropdown-item change_live_streaming_status '
+                          .($row->is_live_streaming_required == 'y' ? 'text-danger' : 'text-primary').'"
+                          data-id="'.$row->assign_exam_student_id.'"
+                          data-action="'.route('exam_setup.change_live_streaming_status').'"
+                          data-inverse-status="'.($row->is_live_streaming_required == 'y' ? 'n' : 'y').'">
+                          '.($row->is_live_streaming_required == 'y'
+                              ? 'Live Streaming Not Required'
+                              : 'Live Streaming Required').'
+                        </a>
+
+                    </div>
+                </div>';
+            })
+
               ->rawColumns(['action','checkbox'])
               ->make(true);
       }

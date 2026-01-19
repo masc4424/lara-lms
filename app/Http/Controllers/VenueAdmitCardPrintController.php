@@ -65,7 +65,7 @@ class VenueAdmitCardPrintController extends Controller
           ->select('es.examination_schedule_id', 'es.schedule_title', 'es.is_active',
                   DB::raw('(SELECT COUNT(*) 
                             FROM adm_tran_exam_schedule_student 
-                            WHERE examination_schedule_id = es.examination_schedule_id) as student_count'))
+                            WHERE examination_schedule_id = es.examination_schedule_id AND adm_tran_exam_schedule_student.client_id = ' . Auth::user()->client_id . ') as student_count'))
           ->where('es.client_id', Auth::user()->client_id)
           ->groupBy('es.examination_schedule_id', 'es.schedule_title', 'es.is_active')
           ->orderByDesc('es.examination_schedule_id');
@@ -368,7 +368,10 @@ class VenueAdmitCardPrintController extends Controller
             ->join('users as u', 'u.identification_number', 'atsac.registration_no')
             ->leftjoin('adm_mst_program as p', 'p.program_id', 'ess.program_id')
             ->select('ess.*', 'es.schedule_title','atsac.admit_card_number','u.full_name')
-            ->where('ess.examination_schedule_id', $id);
+            ->where('ess.examination_schedule_id', $id)
+            ->where('ess.client_id', Auth::user()->client_id)
+            ->where('atsac.client_id', Auth::user()->client_id)
+            ->where('u.client_id',Auth::user()->client_id);
 
           if($request->full_name) {
             $schedule = $schedule->where('u.full_name','like','%'.$request->full_name.'%');

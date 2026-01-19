@@ -13,6 +13,11 @@ window.onload = (function () {
       columns: [
         {data: 'examination_name', name: 'name', width: '30%'},
         {data: 'schedule_exam', width: '20%'},
+        {data: 'due_date', width: '15%'},
+        {data: 'submitted', width: '8%', className: 'text-center'},
+        {data: 'not_submitted', width: '10%', className: 'text-center'},
+        {data: 'reviewed', width: '8%', className: 'text-center'},
+        {data: 'pending_review', width: '12%', className: 'text-center'},
         {data: 'status', name: 'status', width: '10%'},
         {data: 'result_status', width: '10%'},
         {data: 'total_marks', name: 'total_marks', width: '10%'},
@@ -20,7 +25,7 @@ window.onload = (function () {
       ],
       columnDefs  : [
         {
-          targets: 2,
+          targets: 7,
           render: function (data, type, full, meta) {
             var $status_number = full['status'];
             var $status = {
