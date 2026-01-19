@@ -631,7 +631,7 @@ class AdminController extends Controller
                     }
                     if($city_id==null)
                     {
-                        $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+                        $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->first()->academic_struct_id;
                     }
                 }
 
@@ -640,11 +640,11 @@ class AdminController extends Controller
                 
                     if($state_id==null)
                     {
-                        $state_id = AcademicStructModel::where('parent_academic_struct_id',$country_id)->orderBy('name','asc')->first()->academic_struct_id;
+                        $state_id = AcademicStructModel::where('parent_academic_struct_id',$country_id)->first()->academic_struct_id;
                     }
                     if($city_id==null)
                     {
-                        $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+                        $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->first()->academic_struct_id;
                     }
                 }
 
