@@ -92,24 +92,27 @@ class ExamEnrollmentController extends Controller
                         })
                         ->where(function($query) use ($parentChildAccount) {
                             $query->whereNull('es.academic_struct_id')
-                                ->orWhere(function($q) use ($parentChildAccount) {
-                                    $q->whereNotNull('es.academic_struct_id')
-                                        ->whereIn('asur.academic_struct_id', $parentChildAccount);
-                                });
+                                ->where('es.client_id', Auth::user()->client_id)
+                                ->whereIn('asur.academic_struct_id', $parentChildAccount);
+                        })->orWhere(function($query) use ($parentChildAccount) {
+                            $query->whereNotNull('es.academic_struct_id')
+                                ->where('es.client_id', Auth::user()->client_id)
+                                ->whereIn('es.academic_struct_id', $parentChildAccount);
                         });
                     } else {
                         $courses = $courses->join('adm_mst_university_program as up', function($join) {
-                            $join->on('up.university_program_id', '=', 'ps.university_program_id');
-                        })
-                        ->where(function($query) use ($parentChildAccount) {
-                                $query->whereNull('es.academic_struct_id') 
-                                    ->orWhere(function($q) use ($parentChildAccount) {
-                                        $q->whereNotNull('es.academic_struct_id')
-                                            ->whereIn('up.academic_struct_id', $parentChildAccount);
-                                    });
+                                $join->on('up.university_program_id', '=', 'ps.university_program_id');
+                            })
+                            ->where(function($query) use ($parentChildAccount) {
+                                $query->whereNull('es.academic_struct_id')
+                                    ->where('es.client_id', Auth::user()->client_id)
+                                    ->whereIn('up.academic_struct_id', $parentChildAccount);
+                            })->orWhere(function($query) use ($parentChildAccount) {
+                                $query->whereNotNull('es.academic_struct_id')
+                                    ->where('es.client_id', Auth::user()->client_id)
+                                    ->whereIn('es.academic_struct_id', $parentChildAccount);
                             });
                         }
-                    }
                 }
                 else {
                     $courses = $courses->whereNull('es.academic_struct_id');
@@ -132,6 +135,7 @@ class ExamEnrollmentController extends Controller
 
                 $courses = $courses->leftJoin('adm_tran_exam_schedule_student as ess', 'ess.examination_schedule_application_id', 'esa.examination_schedule_application_id')
                     ->where('adm_tran_course_student.user_id', '=', Auth::user()->id)
+                    ->where('es.client_id', Auth::user()->client_id)
                     ->groupBy('es.examination_schedule_id', 'en.name', 't.term_name', 'es.start_date', 'es.end_date', 'esa.application_status')
                     ->orderBy('es.examination_schedule_id', 'DESC')
                     ->select([
