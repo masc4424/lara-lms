@@ -206,6 +206,8 @@ class TermResultProcessController extends Controller
           }
           $selectedUserResultProcess = $selectedUserResultProcess->update(['rand_number' => $rand_number]);
         }
+
+        //dd($selectedUserResultProcess);
         DB::select("CALL course_wise_result_process($rand_number)");
         return redirect()->route('terms.result_process.finalize_result_process',$preprocess_id);
       }
