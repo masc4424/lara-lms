@@ -115,14 +115,20 @@ function initConfigurationJS()
 		});
 
 		/*duration*/
-		$('input[name="is_fixed_end_time"]').on('change', function(e) {
+		 function toggleDuration() {
 			var is_fixed_end_time = $("input[name='is_fixed_end_time']:checked").val();
-			if (is_fixed_end_time == "off") {
-				$("#duration").attr("disabled", false).attr("required", true);
+
+			if (is_fixed_end_time === "on") {
+				$("#duration").prop("disabled", false).prop("required", true);
 			} else {
-				$("#duration").attr("disabled", true).removeAttr("required");
+				$("#duration").prop("disabled", true).prop("required", false);
 			}
-		});
+		}
+
+		toggleDuration();
+
+		$('input[name="is_fixed_end_time"]').on('change', toggleDuration);
+
 
 		/*Same Marks*/
 		$('.have-same-marks').find('input[type="radio"]').on("change",function(){
