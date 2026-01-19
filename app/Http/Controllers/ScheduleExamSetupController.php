@@ -265,7 +265,7 @@ class ScheduleExamSetupController extends Controller
           ->orderByDesc('examination_schedule_id')
           ->first();
         // dd($this->data['latest_schedule']);
-        $this->data['programs'] = UniversityProgramModel::get();
+        $this->data['programs'] = UniversityProgramModel::where('client_id',Auth::User()->client_id)->get();
         return view(view_admin.'.schedule_exam.index',$this->data);
       }
 		
