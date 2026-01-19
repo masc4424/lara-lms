@@ -343,11 +343,11 @@
                     @endif
                   @endforeach
                 </div>
-                <hr>
               @endif
 
               <!-- Head Examiner Details -->
               @if($showHeadExaminer)
+                <hr>
                 <div class="update-section card p-3 mb-4 shadow-sm">
                   <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
                   <input type="hidden" name="section_type" value="hoe">
