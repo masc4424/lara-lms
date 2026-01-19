@@ -51,7 +51,7 @@ class CourseContentController extends Controller
       ->first();
     // dd($course);
     $section_id = NULL;
-    if($course->contain_seperation == 'n' && DCourseStudentModel::where('course_id', $id)->where('user_id', $userId)->exists())
+    if($course->contain_seperation == 'n' && CourseStudentModel::where('course_id', $id)->where('user_id', $userId)->exists())
     {
       $section_id = CourseStudentModel::where('course_id', $id)->where('user_id', $userId)->first()->section_id;
     }
