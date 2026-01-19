@@ -7,3 +7,12 @@ ADD COLUMN `due_date` timestamp NULL DEFAULT NULL AFTER `end_time`;
 
 ALTER TABLE `adm_tran_examination_schedule`
 ADD `final_role_of_paper_checker` int NULL AFTER `is_generate_admit_card`;
+
+ALTER TABLE adm_client_settings_value
+ADD COLUMN course_certificate_publish_for ENUM('op','a') 
+DEFAULT 'a'
+COMMENT 'op = only pass, a = all'
+AFTER student_academic_structure_method;
+ 
+ALTER TABLE adm_mst_result_formate_marks_divition
+ADD COLUMN is_fail ENUM('y','n') DEFAULT 'n' AFTER description;

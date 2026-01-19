@@ -43,10 +43,10 @@
 @if($certificate == 0)
 <div class="card d-flex align-items-center justify-content-center mb-5">
   <h5 class="text-center mb-2 mt-4">
-    No Certificates Generated Yet.
+    No Certificates added yet.
   </h5>
   <div class="text-center mb-1 mt-2 mb-5">      
-    <img class="w-75" src="{{ asset('images/default/certification_template.png') }}" alt="">
+    <img class="w-75" src="{{ asset('images/default/no_certificate.png') }}" alt="">
   </div>
 </div>
 @else

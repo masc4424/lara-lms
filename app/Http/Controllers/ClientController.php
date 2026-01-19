@@ -1427,6 +1427,7 @@ class ClientController extends Controller
           'exam_enrolment_student_method' => $request->exam_enrolment_student_method,
           'over_all_result_process_method' => $request->over_all_result_process_method,
           'student_academic_structure_method' => $request->student_academic_structure_method,
+          'course_certificate_publish_for' => $request->course_certificate_publish_for,
           'admit_card_number_generate_methode' => $request->admit_card_number_generate_methode,
           'organization_code' => $request->organization_code,
           'calendar_display_type' => $request->calendar_display_type,
