@@ -356,221 +356,192 @@ class ExamScheduleController extends Controller
         'is_graded' => 'required',
       ]);
 
-        $validator->after(function ($validator) use ($request) {
-        $clientId = Auth::user()->client_id;
-        $termId = $request->term_id;
-        $examinationNameId = $request->examination_name_id;
+        // $validator->after(function ($validator) use ($request) {
+        // $clientId = Auth::user()->client_id;
+        // $termId = $request->term_id;
+        // $examinationNameId = $request->examination_name_id;
         
-        $hasAcademicStruct = $request->filled('academic_struct_id') && $request->academic_struct_id > 0;
-        $hasPrograms = $request->has('program_ids') && is_array($request->program_ids) && !empty(array_filter($request->program_ids));
-        $hasUniversityPrograms = $request->has('university_program_ids') && is_array($request->university_program_ids) && !empty($request->university_program_ids);
+        // $hasAcademicStruct = $request->filled('academic_struct_id') && $request->academic_struct_id > 0;
+        // $hasPrograms = $request->has('program_ids') && is_array($request->program_ids) && !empty(array_filter($request->program_ids));
+        // $hasUniversityPrograms = $request->has('university_program_ids') && is_array($request->university_program_ids) && !empty($request->university_program_ids);
         
-        $hasGlobalSchedule = DB::table('adm_tran_examination_schedule as es')
-            ->where('es.client_id', $clientId)
-            ->where('es.term_id', $termId)
-            ->where('es.examination_name_id', $examinationNameId)
-            ->whereNull('es.academic_struct_id')
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('adm_tran_examination_schedule_program_or_semester as esp')
-                    ->whereRaw('esp.examination_schedule_id = es.examination_schedule_id');
-            })
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('adm_tran_examination_schedule_university_program as esup')
-                    ->whereRaw('esup.examination_schedule_id = es.examination_schedule_id');
-            })
-            ->exists();
+        // $hasGlobalSchedule = DB::table('adm_tran_examination_schedule as es')
+        //     ->where('es.client_id', $clientId)
+        //     ->where('es.term_id', $termId)
+        //     ->where('es.examination_name_id', $examinationNameId)
+        //     ->whereNull('es.academic_struct_id')
+        //     ->whereNotExists(function ($query) {
+        //         $query->select(DB::raw(1))
+        //             ->from('adm_tran_examination_schedule_program_or_semester as esp')
+        //             ->whereRaw('esp.examination_schedule_id = es.examination_schedule_id');
+        //     })
+        //     ->whereNotExists(function ($query) {
+        //         $query->select(DB::raw(1))
+        //             ->from('adm_tran_examination_schedule_university_program as esup')
+        //             ->whereRaw('esup.examination_schedule_id = es.examination_schedule_id');
+        //     })
+        //     ->exists();
         
-        if ($hasGlobalSchedule) {
-            $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-            $validator->errors()->add('examination_name_id', 
-                "This examination module already exists for term {$termName}. No other schedules can be created for this term and examination module.");
-            return;
-        }
+        // if ($hasGlobalSchedule) {
+        //     $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        //     $validator->errors()->add('examination_name_id', 
+        //         "This examination module already exists for term {$termName}. No other schedules can be created for this term and examination module.");
+        //     return;
+        // }
         
-        if (!$hasAcademicStruct && !$hasPrograms && !$hasUniversityPrograms) {
-            $anyScheduleExists = DB::table('adm_tran_examination_schedule as es')
-                ->where('es.client_id', $clientId)
-                ->where('es.term_id', $termId)
-                ->where('es.examination_name_id', $examinationNameId)
-                ->exists();
+        // if (!$hasAcademicStruct && !$hasPrograms && !$hasUniversityPrograms) {
+        //     $anyScheduleExists = DB::table('adm_tran_examination_schedule as es')
+        //         ->where('es.client_id', $clientId)
+        //         ->where('es.term_id', $termId)
+        //         ->where('es.examination_name_id', $examinationNameId)
+        //         ->exists();
             
-            if ($anyScheduleExists) {
-                $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-                $validator->errors()->add('examination_name_id', 
-                    "Cannot create a schedule because schedules already exist for term {$termName} and this examination module.");
-            }
-            return;
-        }
+        //     if ($anyScheduleExists) {
+        //         $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        //         $validator->errors()->add('examination_name_id', 
+        //             "Cannot create a schedule because schedules already exist for term {$termName} and this examination module.");
+        //     }
+        //     return;
+        // }
 
-        elseif ($hasAcademicStruct && !$hasPrograms && !$hasUniversityPrograms) {
-            $anyScheduleExists = DB::table('adm_tran_examination_schedule as es')
-                ->where('es.client_id', $clientId)
-                ->where('es.term_id', $termId)
-                ->where('es.examination_name_id', $examinationNameId)
-                ->where('es.academic_struct_id', $request->academic_struct_id)
-                ->exists();
+        // elseif ($hasAcademicStruct && !$hasPrograms && !$hasUniversityPrograms) {
+        //     $anyScheduleExists = DB::table('adm_tran_examination_schedule as es')
+        //         ->where('es.client_id', $clientId)
+        //         ->where('es.term_id', $termId)
+        //         ->where('es.examination_name_id', $examinationNameId)
+        //         ->where('es.academic_struct_id', $request->academic_struct_id)
+        //         ->exists();
             
-            if ($anyScheduleExists) {
-                $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-                $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');
-                $validator->errors()->add('examination_name_id', 
-                    "Cannot create a schedule because schedules already exist for term {$termName}, account {$accountName} and this examination module.");
-            }
-            return;
-        }
+        //     if ($anyScheduleExists) {
+        //         $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        //         $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');
+        //         $validator->errors()->add('examination_name_id', 
+        //             "Cannot create a schedule because schedules already exist for term {$termName}, account {$accountName} and this examination module.");
+        //     }
+        //     return;
+        // }
 
-        elseif ($hasAcademicStruct && $hasPrograms && !$hasUniversityPrograms) {
-            foreach ($request->program_ids as $programId) {
-                if ($programId > 0) {
-                    $existing = DB::table('adm_tran_examination_schedule as es')
-                        ->join('adm_tran_examination_schedule_program_or_semester as esp', 
-                            'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
-                        ->where('es.client_id', $clientId)
-                        ->where('es.term_id', $termId)
-                        ->where('es.examination_name_id', $examinationNameId)
-                        ->where('es.academic_struct_id', $request->academic_struct_id)
-                        ->where('esp.program_id', $programId)
-                        ->exists();
+        // elseif ($hasAcademicStruct && $hasPrograms && !$hasUniversityPrograms) {
+        //     foreach ($request->program_ids as $programId) {
+        //         if ($programId > 0) {
+        //             $existing = DB::table('adm_tran_examination_schedule as es')
+        //                 ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+        //                     'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+        //                 ->where('es.client_id', $clientId)
+        //                 ->where('es.term_id', $termId)
+        //                 ->where('es.examination_name_id', $examinationNameId)
+        //                 ->where('es.academic_struct_id', $request->academic_struct_id)
+        //                 ->where('esp.program_id', $programId)
+        //                 ->exists();
                     
-                    if ($existing) {
-                        $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
-                        $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-                        $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');                        
-                        $validator->errors()->add('examination_name_id', 
-                            "This examination module already exists for term {$termName}, account {$accountName} and term category {$programName}.");
-                    }
-                }
-            }
-        }
+        //             if ($existing) {
+        //                 $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+        //                 $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        //                 $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');                        
+        //                 $validator->errors()->add('examination_name_id', 
+        //                     "This examination module already exists for term {$termName}, account {$accountName} and term category {$programName}.");
+        //             }
+        //         }
+        //     }
+        // }
 
-        elseif ($hasAcademicStruct && !$hasPrograms && $hasUniversityPrograms) {
-            foreach ($request->university_program_ids as $universityProgramId) {
-                $existing = DB::table('adm_tran_examination_schedule as es')
-                    ->join('adm_tran_examination_schedule_university_program as esup', 
-                        'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
-                    ->where('es.client_id', $clientId)
-                    ->where('es.term_id', $termId)
-                    ->where('es.examination_name_id', $examinationNameId)
-                    ->where('es.academic_struct_id', $request->academic_struct_id)
-                    ->where('esup.university_program_id', $universityProgramId)
-                    ->exists();
+        // elseif ($hasAcademicStruct && !$hasPrograms && $hasUniversityPrograms) {
+        //     foreach ($request->university_program_ids as $universityProgramId) {
+        //         $existing = DB::table('adm_tran_examination_schedule as es')
+        //             ->join('adm_tran_examination_schedule_university_program as esup', 
+        //                 'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+        //             ->where('es.client_id', $clientId)
+        //             ->where('es.term_id', $termId)
+        //             ->where('es.examination_name_id', $examinationNameId)
+        //             ->where('es.academic_struct_id', $request->academic_struct_id)
+        //             ->where('esup.university_program_id', $universityProgramId)
+        //             ->exists();
                 
-                if ($existing) {
-                    $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
-                    $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-                    $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');                        
-                    $validator->errors()->add('examination_name_id', 
-                        "This examination module already exists for term {$termName}, account {$accountName} and program {$universityProgramName}.");
-                }
-            }
-        }
+        //         if ($existing) {
+        //             $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+        //             $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        //             $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');                        
+        //             $validator->errors()->add('examination_name_id', 
+        //                 "This examination module already exists for term {$termName}, account {$accountName} and program {$universityProgramName}.");
+        //         }
+        //     }
+        // }
 
-        elseif ($hasAcademicStruct && $hasPrograms && $hasUniversityPrograms) {
-            foreach ($request->program_ids as $programId) {
-                if ($programId > 0) {
-                    foreach ($request->university_program_ids as $universityProgramId) {
-                        $existing = DB::table('adm_tran_examination_schedule as es')
-                            ->join('adm_tran_examination_schedule_program_or_semester as esp', 
-                                'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
-                            ->join('adm_tran_examination_schedule_university_program as esup', 
-                                'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
-                            ->where('es.client_id', $clientId)
-                            ->where('es.term_id', $termId)
-                            ->where('es.examination_name_id', $examinationNameId)
-                            ->where('es.academic_struct_id', $request->academic_struct_id)
-                            ->where('esp.program_id', $programId)
-                            ->where('esup.university_program_id', $universityProgramId)
-                            ->exists();
+        // elseif ($hasAcademicStruct && $hasPrograms && $hasUniversityPrograms) {
+        //     foreach ($request->program_ids as $programId) {
+        //         if ($programId > 0) {
+        //             foreach ($request->university_program_ids as $universityProgramId) {
+        //                 $existing = DB::table('adm_tran_examination_schedule as es')
+        //                     ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+        //                         'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+        //                     ->join('adm_tran_examination_schedule_university_program as esup', 
+        //                         'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+        //                     ->where('es.client_id', $clientId)
+        //                     ->where('es.term_id', $termId)
+        //                     ->where('es.examination_name_id', $examinationNameId)
+        //                     ->where('es.academic_struct_id', $request->academic_struct_id)
+        //                     ->where('esp.program_id', $programId)
+        //                     ->where('esup.university_program_id', $universityProgramId)
+        //                     ->exists();
                         
-                        if ($existing) {
-                            $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
-                            $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
-                            $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-                            $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');                        
-                            $validator->errors()->add('examination_name_id', 
-                                "This examination module already exists for term {$termName}, account {$accountName}, term category {$programName}, and program {$universityProgramName}.");
-                        }
-                    }
-                }
-            }
-        }
+        //                 if ($existing) {
+        //                     $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+        //                     $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+        //                     $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        //                     $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');                        
+        //                     $validator->errors()->add('examination_name_id', 
+        //                         "This examination module already exists for term {$termName}, account {$accountName}, term category {$programName}, and program {$universityProgramName}.");
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
 
-        elseif (!$hasAcademicStruct && $hasPrograms && !$hasUniversityPrograms) {
-            foreach ($request->program_ids as $programId) {
-                if ($programId > 0) {
-                    $existing = DB::table('adm_tran_examination_schedule as es')
-                        ->join('adm_tran_examination_schedule_program_or_semester as esp', 
-                            'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
-                        ->where('es.client_id', $clientId)
-                        ->where('es.term_id', $termId)
-                        ->where('es.examination_name_id', $examinationNameId)
-                        ->whereNull('es.academic_struct_id')
-                        ->where('esp.program_id', $programId)
-                        ->exists();
+        // elseif (!$hasAcademicStruct && $hasPrograms && !$hasUniversityPrograms) {
+        //     foreach ($request->program_ids as $programId) {
+        //         if ($programId > 0) {
+        //             $existing = DB::table('adm_tran_examination_schedule as es')
+        //                 ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+        //                     'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+        //                 ->where('es.client_id', $clientId)
+        //                 ->where('es.term_id', $termId)
+        //                 ->where('es.examination_name_id', $examinationNameId)
+        //                 ->whereNull('es.academic_struct_id')
+        //                 ->where('esp.program_id', $programId)
+        //                 ->exists();
                     
-                    if ($existing) {
-                        $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
-                        $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-                        $validator->errors()->add('examination_name_id', 
-                            "This examination module already exists for term {$termName} and term category {$programName}.");
-                    }
-                }
-            }
-        }
+        //             if ($existing) {
+        //                 $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+        //                 $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        //                 $validator->errors()->add('examination_name_id', 
+        //                     "This examination module already exists for term {$termName} and term category {$programName}.");
+        //             }
+        //         }
+        //     }
+        // }
 
-        elseif (!$hasAcademicStruct && !$hasPrograms && $hasUniversityPrograms) {
-            foreach ($request->university_program_ids as $universityProgramId) {
-                $existing = DB::table('adm_tran_examination_schedule as es')
-                    ->join('adm_tran_examination_schedule_university_program as esup', 
-                        'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
-                    ->where('es.client_id', $clientId)
-                    ->where('es.term_id', $termId)
-                    ->where('es.examination_name_id', $examinationNameId)
-                    ->whereNull('es.academic_struct_id')
-                    ->where('esup.university_program_id', $universityProgramId)
-                    ->exists();
+        // elseif (!$hasAcademicStruct && !$hasPrograms && $hasUniversityPrograms) {
+        //     foreach ($request->university_program_ids as $universityProgramId) {
+        //         $existing = DB::table('adm_tran_examination_schedule as es')
+        //             ->join('adm_tran_examination_schedule_university_program as esup', 
+        //                 'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+        //             ->where('es.client_id', $clientId)
+        //             ->where('es.term_id', $termId)
+        //             ->where('es.examination_name_id', $examinationNameId)
+        //             ->whereNull('es.academic_struct_id')
+        //             ->where('esup.university_program_id', $universityProgramId)
+        //             ->exists();
                 
-                if ($existing) {
-                    $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
-                    $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-                    $validator->errors()->add('examination_name_id', 
-                        "This examination module already exists for term {$termName} and program {$universityProgramName}.");
-                }
-            }
-        }
+        //         if ($existing) {
+        //             $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+        //             $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        //             $validator->errors()->add('examination_name_id', 
+        //                 "This examination module already exists for term {$termName} and program {$universityProgramName}.");
+        //         }
+        //     }
+        // }
 
-        elseif (!$hasAcademicStruct && $hasPrograms && $hasUniversityPrograms) {
-            foreach ($request->program_ids as $programId) {
-                if ($programId > 0) {
-                    foreach ($request->university_program_ids as $universityProgramId) {
-                        $existing = DB::table('adm_tran_examination_schedule as es')
-                            ->join('adm_tran_examination_schedule_program_or_semester as esp', 
-                                'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
-                            ->join('adm_tran_examination_schedule_university_program as esup', 
-                                'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
-                            ->where('es.client_id', $clientId)
-                            ->where('es.term_id', $termId)
-                            ->where('es.examination_name_id', $examinationNameId)
-                            ->where('esp.program_id', $programId)
-                            ->where('esup.university_program_id', $universityProgramId)
-                            ->exists();
-                        
-                        if ($existing) {
-                            $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
-                            $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
-                            $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-                            $validator->errors()->add('examination_name_id', 
-                                "This examination module already exists for term {$termName}, term category {$programName}, and program {$universityProgramName}.");
-                        }
-                    }
-                }
-            }
-        }
-
-        
-        // if ($hasPrograms && $hasUniversityPrograms) {
+        // elseif (!$hasAcademicStruct && $hasPrograms && $hasUniversityPrograms) {
         //     foreach ($request->program_ids as $programId) {
         //         if ($programId > 0) {
         //             foreach ($request->university_program_ids as $universityProgramId) {
@@ -596,49 +567,474 @@ class ExamScheduleController extends Controller
         //             }
         //         }
         //     }
-        // } elseif ($hasPrograms && !$hasUniversityPrograms) {
-        //     foreach ($request->program_ids as $programId) {
-        //         if ($programId > 0) {
-        //             $existing = DB::table('adm_tran_examination_schedule as es')
-        //                 ->join('adm_tran_examination_schedule_program_or_semester as esp', 
-        //                     'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
-        //                 ->where('es.client_id', $clientId)
-        //                 ->where('es.term_id', $termId)
-        //                 ->where('es.examination_name_id', $examinationNameId)
-        //                 ->where('esp.program_id', $programId)
-        //                 ->exists();
-                    
-        //             if ($existing) {
-        //                 $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
-        //                 $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-        //                 $validator->errors()->add('examination_name_id', 
-        //                     "This examination module already exists for term {$termName} and term category {$programName}.");
-        //             }
-        //         }
-        //     }
-        // } elseif (!$hasPrograms && $hasUniversityPrograms) {
-        //     foreach ($request->university_program_ids as $universityProgramId) {
-        //         $existing = DB::table('adm_tran_examination_schedule as es')
-        //             ->join('adm_tran_examination_schedule_university_program as esup', 
-        //                 'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
-        //             ->where('es.client_id', $clientId)
-        //             ->where('es.term_id', $termId)
-        //             ->where('es.examination_name_id', $examinationNameId)
-        //             ->where('esup.university_program_id', $universityProgramId)
-        //             ->exists();
-                
-        //         if ($existing) {
-        //             $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
-        //             $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
-        //             $validator->errors()->add('examination_name_id', 
-        //                 "This examination module already exists for term {$termName} and program {$universityProgramName}.");
-        //         }
-        //     }
         // }
+
+        
+        // // if ($hasPrograms && $hasUniversityPrograms) {
+        // //     foreach ($request->program_ids as $programId) {
+        // //         if ($programId > 0) {
+        // //             foreach ($request->university_program_ids as $universityProgramId) {
+        // //                 $existing = DB::table('adm_tran_examination_schedule as es')
+        // //                     ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+        // //                         'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+        // //                     ->join('adm_tran_examination_schedule_university_program as esup', 
+        // //                         'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+        // //                     ->where('es.client_id', $clientId)
+        // //                     ->where('es.term_id', $termId)
+        // //                     ->where('es.examination_name_id', $examinationNameId)
+        // //                     ->where('esp.program_id', $programId)
+        // //                     ->where('esup.university_program_id', $universityProgramId)
+        // //                     ->exists();
+                        
+        // //                 if ($existing) {
+        // //                     $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+        // //                     $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+        // //                     $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        // //                     $validator->errors()->add('examination_name_id', 
+        // //                         "This examination module already exists for term {$termName}, term category {$programName}, and program {$universityProgramName}.");
+        // //                 }
+        // //             }
+        // //         }
+        // //     }
+        // // } elseif ($hasPrograms && !$hasUniversityPrograms) {
+        // //     foreach ($request->program_ids as $programId) {
+        // //         if ($programId > 0) {
+        // //             $existing = DB::table('adm_tran_examination_schedule as es')
+        // //                 ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+        // //                     'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+        // //                 ->where('es.client_id', $clientId)
+        // //                 ->where('es.term_id', $termId)
+        // //                 ->where('es.examination_name_id', $examinationNameId)
+        // //                 ->where('esp.program_id', $programId)
+        // //                 ->exists();
+                    
+        // //             if ($existing) {
+        // //                 $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+        // //                 $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        // //                 $validator->errors()->add('examination_name_id', 
+        // //                     "This examination module already exists for term {$termName} and term category {$programName}.");
+        // //             }
+        // //         }
+        // //     }
+        // // } elseif (!$hasPrograms && $hasUniversityPrograms) {
+        // //     foreach ($request->university_program_ids as $universityProgramId) {
+        // //         $existing = DB::table('adm_tran_examination_schedule as es')
+        // //             ->join('adm_tran_examination_schedule_university_program as esup', 
+        // //                 'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+        // //             ->where('es.client_id', $clientId)
+        // //             ->where('es.term_id', $termId)
+        // //             ->where('es.examination_name_id', $examinationNameId)
+        // //             ->where('esup.university_program_id', $universityProgramId)
+        // //             ->exists();
+                
+        // //         if ($existing) {
+        // //             $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+        // //             $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+        // //             $validator->errors()->add('examination_name_id', 
+        // //                 "This examination module already exists for term {$termName} and program {$universityProgramName}.");
+        // //         }
+        // //     }
+        // // }
+        // });
+
+
+        $validator->after(function ($validator) use ($request) {
+            $clientId = Auth::user()->client_id;
+            $termId = $request->term_id;
+            $examinationNameId = $request->examination_name_id;
+            $hasAcademicStruct = $request->filled('academic_struct_id') && $request->academic_struct_id > 0;
+            $hasPrograms = $request->has('program_ids') && is_array($request->program_ids) && !empty(array_filter($request->program_ids));
+            $hasUniversityPrograms = $request->has('university_program_ids') && is_array($request->university_program_ids) && !empty($request->university_program_ids);
+    
+            $hasGlobalSchedule = DB::table('adm_tran_examination_schedule as es')
+                ->where('es.client_id', $clientId)
+                ->where('es.term_id', $termId)
+                ->where('es.examination_name_id', $examinationNameId)
+                ->whereNull('es.academic_struct_id')
+                ->whereNotExists(function ($query) {
+                    $query->select(DB::raw(1))
+                        ->from('adm_tran_examination_schedule_program_or_semester as esp')
+                        ->whereRaw('esp.examination_schedule_id = es.examination_schedule_id');
+                })
+                ->whereNotExists(function ($query) {
+                    $query->select(DB::raw(1))
+                        ->from('adm_tran_examination_schedule_university_program as esup')
+                        ->whereRaw('esup.examination_schedule_id = es.examination_schedule_id');
+                })
+                ->exists();
+            
+            if ($hasGlobalSchedule) {
+                $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                $validator->errors()->add('examination_name_id', 
+                    "This examination module already exists for term {$termName}. No other schedules can be created for this term and examination module.");
+                return;
+            }
+            
+            $hasNonAccountSchedules = DB::table('adm_tran_examination_schedule as es')
+                ->where('es.client_id', $clientId)
+                ->where('es.term_id', $termId)
+                ->where('es.examination_name_id', $examinationNameId)
+                ->whereNull('es.academic_struct_id')
+                ->where(function ($query) {
+                    $query->whereExists(function ($subQuery) {
+                        $subQuery->select(DB::raw(1))
+                            ->from('adm_tran_examination_schedule_program_or_semester as esp')
+                            ->whereRaw('esp.examination_schedule_id = es.examination_schedule_id');
+                    })
+                    ->orWhereExists(function ($subQuery) {
+                        $subQuery->select(DB::raw(1))
+                            ->from('adm_tran_examination_schedule_university_program as esup')
+                            ->whereRaw('esup.examination_schedule_id = es.examination_schedule_id');
+                    });
+                })
+                ->exists();
+            
+                if (!$hasAcademicStruct && !$hasPrograms && !$hasUniversityPrograms) {
+                    $anyScheduleExists = DB::table('adm_tran_examination_schedule as es')
+                    ->where('es.client_id', $clientId)
+                    ->where('es.term_id', $termId)
+                    ->where('es.examination_name_id', $examinationNameId)
+                    ->exists();
+                
+                    if ($anyScheduleExists) {
+                        $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                        $validator->errors()->add('examination_name_id', 
+                            "Cannot create a global schedule because schedules already exist for term {$termName} and this examination module.");
+                    }
+                    return;
+                }
+            
+                if ($hasAcademicStruct && !$hasPrograms && !$hasUniversityPrograms) {
+                    if ($hasNonAccountSchedules) {
+                        $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                        $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');
+                        $validator->errors()->add('examination_name_id', 
+                            "Cannot create an account-only schedule for account {$accountName} because non-account schedules with programs/university programs already exist for term {$termName} and this examination module.");
+                        return;
+                    }
+                    
+                    $existingForSameAccount = DB::table('adm_tran_examination_schedule as es')
+                        ->where('es.client_id', $clientId)
+                        ->where('es.term_id', $termId)
+                        ->where('es.examination_name_id', $examinationNameId)
+                        ->where('es.academic_struct_id', $request->academic_struct_id)
+                        ->exists();
+                    
+                    if ($existingForSameAccount) {
+                        $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                        $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');
+                        $validator->errors()->add('examination_name_id', 
+                            "This examination module already exists for term {$termName} and account {$accountName}.");
+                    }
+                    return;
+                }
+            
+                $hasAccountOnlySchedule = DB::table('adm_tran_examination_schedule as es')
+                    ->where('es.client_id', $clientId)
+                    ->where('es.term_id', $termId)
+                    ->where('es.examination_name_id', $examinationNameId)
+                    ->whereNotNull('es.academic_struct_id')
+                    ->whereNotExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('adm_tran_examination_schedule_program_or_semester as esp')
+                            ->whereRaw('esp.examination_schedule_id = es.examination_schedule_id');
+                    })
+                    ->whereNotExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('adm_tran_examination_schedule_university_program as esup')
+                            ->whereRaw('esup.examination_schedule_id = es.examination_schedule_id');
+                    })
+                    ->exists();
+            
+            if (!$hasAcademicStruct && ($hasPrograms || $hasUniversityPrograms)) {
+                if ($hasAccountOnlySchedule) {
+                    $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                    $validator->errors()->add('examination_name_id', 
+                        "Cannot create a non-account schedule because account-only schedules already exist for term {$termName} and this examination module.");
+                    return;
+                }
+    
+                if ($hasPrograms && !$hasUniversityPrograms) {
+                    foreach ($request->program_ids as $programId) {
+                        if ($programId > 0) {
+                            $existingProgramOnly = DB::table('adm_tran_examination_schedule as es')
+                                ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+                                    'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+                                ->where('es.client_id', $clientId)
+                                ->where('es.term_id', $termId)
+                                ->where('es.examination_name_id', $examinationNameId)
+                                ->whereNull('es.academic_struct_id')
+                                ->where('esp.program_id', $programId)
+                                ->whereNotExists(function ($query) {
+                                    $query->select(DB::raw(1))
+                                        ->from('adm_tran_examination_schedule_university_program as esup')
+                                        ->whereRaw('esup.examination_schedule_id = es.examination_schedule_id');
+                                })
+                                ->exists();
+                
+                            if ($existingProgramOnly) {
+                                $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+                                $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                                $validator->errors()->add('examination_name_id', 
+                                    "This examination module already exists for term {$termName} and term category {$programName} without any university programs.");
+                            }
+                    
+                            $existingAnyWithProgram = DB::table('adm_tran_examination_schedule as es')
+                                ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+                                    'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+                                ->where('es.client_id', $clientId)
+                                ->where('es.term_id', $termId)
+                                ->where('es.examination_name_id', $examinationNameId)
+                                ->whereNull('es.academic_struct_id')
+                                ->where('esp.program_id', $programId)
+                                ->exists();
+                            
+                            if ($existingAnyWithProgram) {
+                                $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+                                $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                                $validator->errors()->add('examination_name_id', 
+                                    "This examination module already exists for term {$termName} and term category {$programName}.");
+                            }
+                        }
+                    }
+                    return;
+                }
+    
+                elseif (!$hasPrograms && $hasUniversityPrograms) {
+                    foreach ($request->university_program_ids as $universityProgramId) {
+                        $existingUniversityProgramOnly = DB::table('adm_tran_examination_schedule as es')
+                            ->join('adm_tran_examination_schedule_university_program as esup', 
+                                'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+                            ->where('es.client_id', $clientId)
+                            ->where('es.term_id', $termId)
+                            ->where('es.examination_name_id', $examinationNameId)
+                            ->whereNull('es.academic_struct_id')
+                            ->where('esup.university_program_id', $universityProgramId)
+                            ->whereNotExists(function ($query) {
+                                $query->select(DB::raw(1))
+                                    ->from('adm_tran_examination_schedule_program_or_semester as esp')
+                                    ->whereRaw('esp.examination_schedule_id = es.examination_schedule_id');
+                            })
+                            ->exists();
+                        
+                        if ($existingUniversityProgramOnly) {
+                            $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+                            $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                            $validator->errors()->add('examination_name_id', 
+                                "This examination module already exists for term {$termName} and program {$universityProgramName} without any term categories.");
+                        }
+                        
+                        $existingAnyWithUniversityProgram = DB::table('adm_tran_examination_schedule as es')
+                            ->join('adm_tran_examination_schedule_university_program as esup', 
+                                'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+                            ->where('es.client_id', $clientId)
+                            ->where('es.term_id', $termId)
+                            ->where('es.examination_name_id', $examinationNameId)
+                            ->whereNull('es.academic_struct_id')
+                            ->where('esup.university_program_id', $universityProgramId)
+                            ->exists();
+                        
+                        if ($existingAnyWithUniversityProgram) {
+                            $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+                            $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                            $validator->errors()->add('examination_name_id', 
+                                "This examination module already exists for term {$termName} and program {$universityProgramName}.");
+                        }
+                    }
+                    return;
+                }
+    
+                elseif ($hasPrograms && $hasUniversityPrograms) {
+                    foreach ($request->program_ids as $programId) {
+                        if ($programId > 0) {
+                            $existingProgramOnly = DB::table('adm_tran_examination_schedule as es')
+                                ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+                                    'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+                                ->where('es.client_id', $clientId)
+                                ->where('es.term_id', $termId)
+                                ->where('es.examination_name_id', $examinationNameId)
+                                ->whereNull('es.academic_struct_id')
+                                ->where('esp.program_id', $programId)
+                                ->whereNotExists(function ($query) {
+                                    $query->select(DB::raw(1))
+                                        ->from('adm_tran_examination_schedule_university_program as esup')
+                                        ->whereRaw('esup.examination_schedule_id = es.examination_schedule_id');
+                                })
+                                ->exists();
+                            
+                            if ($existingProgramOnly) {
+                                $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+                                $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                                $validator->errors()->add('examination_name_id', 
+                                    "Cannot create a schedule with university programs because a schedule already exists for term {$termName} and term category {$programName} without university programs.");
+                                return;
+                            }
+                            
+                            foreach ($request->university_program_ids as $universityProgramId) {
+                                // Check for exact combination
+                                $existingExact = DB::table('adm_tran_examination_schedule as es')
+                                    ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+                                        'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+                                    ->join('adm_tran_examination_schedule_university_program as esup', 
+                                        'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+                                    ->where('es.client_id', $clientId)
+                                    ->where('es.term_id', $termId)
+                                    ->where('es.examination_name_id', $examinationNameId)
+                                    ->whereNull('es.academic_struct_id')
+                                    ->where('esp.program_id', $programId)
+                                    ->where('esup.university_program_id', $universityProgramId)
+                                    ->exists();
+                                
+                                if ($existingExact) {
+                                    $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+                                    $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+                                    $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                                    $validator->errors()->add('examination_name_id', 
+                                        "This examination module already exists for term {$termName}, term category {$programName}, and program {$universityProgramName}.");
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Also check for university-program-only schedules
+                    foreach ($request->university_program_ids as $universityProgramId) {
+                        $existingUniversityProgramOnly = DB::table('adm_tran_examination_schedule as es')
+                            ->join('adm_tran_examination_schedule_university_program as esup', 
+                                'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+                            ->where('es.client_id', $clientId)
+                            ->where('es.term_id', $termId)
+                            ->where('es.examination_name_id', $examinationNameId)
+                            ->whereNull('es.academic_struct_id')
+                            ->where('esup.university_program_id', $universityProgramId)
+                            ->whereNotExists(function ($query) {
+                                $query->select(DB::raw(1))
+                                    ->from('adm_tran_examination_schedule_program_or_semester as esp')
+                                    ->whereRaw('esp.examination_schedule_id = es.examination_schedule_id');
+                            })
+                            ->exists();
+                        
+                        if ($existingUniversityProgramOnly) {
+                            $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+                            $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                            $validator->errors()->add('examination_name_id', 
+                                "Cannot create a schedule with term categories because a schedule already exists for term {$termName} and program {$universityProgramName} without term categories.");
+                            return;
+                        }
+                    }
+                }
+            }
+            
+            if ($hasAcademicStruct && ($hasPrograms || $hasUniversityPrograms)) {
+                $hasAccountOnlyForSameAccount = DB::table('adm_tran_examination_schedule as es')
+                    ->where('es.client_id', $clientId)
+                    ->where('es.term_id', $termId)
+                    ->where('es.examination_name_id', $examinationNameId)
+                    ->where('es.academic_struct_id', $request->academic_struct_id)
+                    ->whereNotExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('adm_tran_examination_schedule_program_or_semester as esp')
+                            ->whereRaw('esp.examination_schedule_id = es.examination_schedule_id');
+                    })
+                    ->whereNotExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('adm_tran_examination_schedule_university_program as esup')
+                            ->whereRaw('esup.examination_schedule_id = es.examination_schedule_id');
+                    })
+                    ->exists();
+                
+                if ($hasAccountOnlyForSameAccount) {
+                    $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                    $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');
+                    $validator->errors()->add('examination_name_id', 
+                        "Cannot create this schedule because an account-only schedule already exists for term {$termName} and account {$accountName}.");
+                    return;
+                }
+                
+                // Check if there are NON-ACCOUNT schedules with programs/university_programs
+                if ($hasNonAccountSchedules) {
+                    $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                    $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');
+                    $validator->errors()->add('examination_name_id', 
+                        "Cannot create an account-specific schedule for account {$accountName} because non-account schedules with programs/university programs already exist for term {$termName} and this examination module.");
+                    return;
+                }
+                
+                // Now check for exact combinations with academic_struct_id
+                if ($hasPrograms && $hasUniversityPrograms) {
+                    foreach ($request->program_ids as $programId) {
+                        if ($programId > 0) {
+                            foreach ($request->university_program_ids as $universityProgramId) {
+                                $existing = DB::table('adm_tran_examination_schedule as es')
+                                    ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+                                        'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+                                    ->join('adm_tran_examination_schedule_university_program as esup', 
+                                        'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+                                    ->where('es.client_id', $clientId)
+                                    ->where('es.term_id', $termId)
+                                    ->where('es.examination_name_id', $examinationNameId)
+                                    ->where('es.academic_struct_id', $request->academic_struct_id)
+                                    ->where('esp.program_id', $programId)
+                                    ->where('esup.university_program_id', $universityProgramId)
+                                    ->exists();
+                                
+                                if ($existing) {
+                                    $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+                                    $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+                                    $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                                    $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');
+                                    $validator->errors()->add('examination_name_id', 
+                                        "This examination module already exists for term {$termName}, account {$accountName}, term category {$programName}, and program {$universityProgramName}.");
+                                }
+                            }
+                        }
+                    }
+                } elseif ($hasPrograms && !$hasUniversityPrograms) {
+                    foreach ($request->program_ids as $programId) {
+                        if ($programId > 0) {
+                            $existing = DB::table('adm_tran_examination_schedule as es')
+                                ->join('adm_tran_examination_schedule_program_or_semester as esp', 
+                                    'es.examination_schedule_id', '=', 'esp.examination_schedule_id')
+                                ->where('es.client_id', $clientId)
+                                ->where('es.term_id', $termId)
+                                ->where('es.examination_name_id', $examinationNameId)
+                                ->where('es.academic_struct_id', $request->academic_struct_id)
+                                ->where('esp.program_id', $programId)
+                                ->exists();
+                            
+                            if ($existing) {
+                                $programName = DB::table('adm_mst_program')->where('program_id', $programId)->value('name');
+                                $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                                $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');
+                                $validator->errors()->add('examination_name_id', 
+                                    "This examination module already exists for term {$termName}, account {$accountName}, and term category {$programName}.");
+                            }
+                        }
+                    }
+                } elseif (!$hasPrograms && $hasUniversityPrograms) {
+                    foreach ($request->university_program_ids as $universityProgramId) {
+                        $existing = DB::table('adm_tran_examination_schedule as es')
+                            ->join('adm_tran_examination_schedule_university_program as esup', 
+                                'es.examination_schedule_id', '=', 'esup.examination_schedule_id')
+                            ->where('es.client_id', $clientId)
+                            ->where('es.term_id', $termId)
+                            ->where('es.examination_name_id', $examinationNameId)
+                            ->where('es.academic_struct_id', $request->academic_struct_id)
+                            ->where('esup.university_program_id', $universityProgramId)
+                            ->exists();
+                        
+                        if ($existing) {
+                            $universityProgramName = DB::table('adm_mst_university_program')->where('university_program_id', $universityProgramId)->value('name');
+                            $termName = DB::table('adm_trn_term')->where('term_id', $termId)->value('term_name');
+                            $accountName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $request->academic_struct_id)->value('name');
+                            $validator->errors()->add('examination_name_id', 
+                                "This examination module already exists for term {$termName}, account {$accountName}, and program {$universityProgramName}.");
+                        }
+                    }
+                }
+            }
         });
-
-
-      if($validator->fails()) {
+      
+        if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       } else {
         DB::beginTransaction();
