@@ -1460,4 +1460,6 @@ return [
     'QuizResult' => 'Quiz Result',
     'AssignmentResult' => 'Assignment Result',
     'review' => 'Review',
+    'Sectional' => 'Subject Name',
+    'marks' => 'Student Marks',
 ];

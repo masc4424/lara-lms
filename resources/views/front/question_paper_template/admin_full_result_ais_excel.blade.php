@@ -24,8 +24,8 @@
 
           <th>Student ID</th>
           <th>EMAIL</th>
-          <th>Sectional</th>
-          <th>Marks</th>
+          <th>{{__('adminstaticword.Sectional')}}</th>
+          <th>{{__('adminstaticword.marks')}}</th>
           <th>Full Marks</th>
           <th>Correct</th>
           <th>Incorrect</th>
