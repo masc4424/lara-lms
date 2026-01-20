@@ -376,7 +376,7 @@ class CourseContentController extends Controller
                         ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
    
     //Add Performance Data to CourseStudentPerformance Table
-    CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
+    //CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
 
     //View Content
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
