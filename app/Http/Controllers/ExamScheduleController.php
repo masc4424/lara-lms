@@ -1564,7 +1564,8 @@ class ExamScheduleController extends Controller
                 ->where('es.term_id', $term_id)
                 ->where('ps.program_id', $program_id)
                 ->where('ps.university_program_id', $university_program_id)
-                ->where('u.client_id', Auth::user()->client_id);
+                ->where('u.client_id', Auth::user()->client_id)
+                ->where('u.is_deleted', 'n');
                 if(!empty($parentChildAccount))
                 {
                     if(isset($student_academic_structure_method->student_academic_structure_method) && $student_academic_structure_method->student_academic_structure_method == 'sos') //as instructed by Satyajit jana then Amit Shee
