@@ -72,7 +72,7 @@
           <div class="row">
             <div class="col-md-3">
               <label class="form-label" for="is_graded">Is Graded <span class="text-danger">*</span></label>
-              <div class="form-group mt-1 mb-3">
+              <div class="form-group mt-1 mb-3" id="is_graded_wrapper" data-next-url="{{ route('ajax.getExamModulesByExamType') }}">
                 <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
                   <input type="radio" class="btn-check" name="is_graded" id="is_graded_yes" value="y" {{ old('is_graded', 'y') == 'y' ? 'checked' : '' }}>
                   <label class="btn btn-outline-primary btn-sm waves-effect" for="is_graded_yes">{{ __('adminstaticword.Yes') }}</label>
@@ -81,6 +81,7 @@
                 </div>
               </div>
             </div>
+
             <div class="col-md-3">
               <label class="form-label" for="result_nature">Result Process Applicable for <span class="text-danger">*</span></label>
               <div class="form-group mt-1 mb-3">
@@ -379,8 +380,5 @@
 </div>
 @endsection
 @section('scripts')
-<script>
-  var exam_module = "{{ route('exam_schedule.get-exam-modules') }}";
-</script>
 <script src='{{asset(theme."assets/page/exam_schedule.js?v=".time())}}'></script>
 @endsection

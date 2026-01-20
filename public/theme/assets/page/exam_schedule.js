@@ -800,8 +800,10 @@ if($('#university_program_id').val()) {
 }
 
 function loadExaminationModules(isGraded) {
+  let url = $('#is_graded_wrapper').data('next-url');
+  
   $.ajax({
-    url: exam_module,
+    url: url,
     type: "GET",
     data: { is_graded: isGraded },
     success: function (response) {
