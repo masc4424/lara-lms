@@ -36,6 +36,8 @@ use App\UniversityProgramModel;
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
 use App\ExaminationScheduleApplication;
+use App\Models\MarkingScheme;
+
 class ExamScheduleController extends Controller
 {
   /**
@@ -206,6 +208,7 @@ class ExamScheduleController extends Controller
                                             '.csrf_field().'
                                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                                         </form>';
+                                $btn .= '<div class="dropdown-divider"></div>';
                             }
                             if($review_result_process){
                                 if (isset($row->is_ready_for_result) && $row->is_ready_for_result === 'n') {
@@ -773,7 +776,7 @@ class ExamScheduleController extends Controller
       //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['terms'] = Terms::getClientTerms();
       $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+    //   $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['award_list'] = AwardModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -850,44 +853,61 @@ class ExamScheduleController extends Controller
    
     }
 
-   public function delete(Request $request, $examination_schedule_id)
+    public function delete(Request $request, $examination_schedule_id)
     {
-      if ($request->ajax()) {
-          DB::beginTransaction();
-          try {
-              $schedule = ExamScheduleModel::findOrFail($examination_schedule_id);
-              $old_data = $schedule;
+        if ($request->ajax()) {
+            DB::beginTransaction();
+            try {
+                $hasPresentStudent = DB::table('adm_tran_examination_schedule as es')
+                    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_id', 'es.examination_schedule_id')
+                    ->join('adm_tran_assign_exam_student as aes', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                    ->where('es.examination_schedule_id', $examination_schedule_id)
+                    ->where('es.client_id', Auth::user()->client_id)
+                    ->where('aes.attendence_status', 'p')
+                    ->exists();
 
-              $schedule->delete();
-              ActivityLog::create_activity_log('delete', 'Exam Schedule', $examination_schedule_id);
-              DB::commit();
+                if ($hasPresentStudent) {
+                    DB::rollback();
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'Cannot delete this schedule because students already attended the examination.'
+                    ]);
+                }
 
-              return response()->json([
-                  'status' => true,
-                  'success' => trans('flash.Deleted', ['module' => 'Exam Schedule']),
-                  'redirect_url' => route('exam_schedule'),
-                  'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->schedule_title])
-              ]);
-          } catch (\Throwable $e) {
-              DB::rollback();
-              return response()->json(['success' => false, 'message' => 'Error occurred while deleting.']);
-          }
+                $schedule = ExamScheduleModel::findOrFail($examination_schedule_id);
+                $old_data = $schedule;
 
-          $course_id = $request->input('course_id') ?? optional($this->data['exam_schedule'])->course_id;
-          $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid, $course_id);
+                $schedule->delete();
+                ActivityLog::create_activity_log('delete', 'Exam Schedule', $examination_schedule_id);
+                DB::commit();
 
-          $final_result = [];
-          foreach ($schedule_details_result as $value) {
-              $final_result[$value->dept_name][$value->program_name][$value->semester][] = $value;
-          }
+                return response()->json([
+                    'status' => true,
+                    'success' => trans('flash.Deleted', ['module' => 'Exam Schedule']),
+                    'redirect_url' => route('exam_schedule'),
+                    'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->schedule_title])
+                ]);
+            } catch (\Throwable $e) {
+                // dd($e);
+                DB::rollback();
+                return response()->json(['success' => false, 'message' => 'Error occurred while deleting.']);
+            }
 
-          $this->data['final_result'] = $final_result;
-          $this->data['schedule_id'] = $sid;
-          $this->data['course_id'] = $course_id; // Ensure this is passed
+            $course_id = $request->input('course_id') ?? optional($this->data['exam_schedule'])->course_id;
+            $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid, $course_id);
 
-          return view(view_admin . '.exam_schedule.details', $this->data);
-      }
-  }
+            $final_result = [];
+            foreach ($schedule_details_result as $value) {
+                $final_result[$value->dept_name][$value->program_name][$value->semester][] = $value;
+            }
+
+            $this->data['final_result'] = $final_result;
+            $this->data['schedule_id'] = $sid;
+            $this->data['course_id'] = $course_id; // Ensure this is passed
+
+            return view(view_admin . '.exam_schedule.index', $this->data);
+        }
+    }
 
     public function finaliseStudent(Request $request, $examination_schedule_id)
     {
@@ -1590,5 +1610,23 @@ class ExamScheduleController extends Controller
       }
   }
   
+    public function getExamModules(Request $request)
+    {
+        if ($request->is_graded === 'y') {
+            return MarkingScheme::from('adm_tran_gc_marking_scheme as gms')
+                ->join('adm_mst_examination_name as en', 'en.examination_name_id', 'gms.examination_name_id')
+                ->join('adm_mst_gc_marking_scheme_header as gh', 'gh.gc_marking_scheme_header_id', 'gms.gc_marking_scheme_header_id')
+                ->join('adm_gc_marking_scheme_mst_course as gmc', 'gmc.gc_marking_scheme_header_id', 'gh.gc_marking_scheme_header_id')
+                ->where('gms.client_id', Auth::user()->client_id)
+                ->where('gmc.client_id', Auth::user()->client_id)
+                ->where('en.is_active', 'y')
+                ->where('gh.is_active', 'y')
+                ->where('gmc.is_active', 'y')
+                ->select('en.examination_name_id', 'en.name')
+                ->distinct()
+                ->get();
+        }
 
+        return ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+    }
 }

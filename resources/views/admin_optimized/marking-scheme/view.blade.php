@@ -119,11 +119,11 @@
         @endif
       </div>
 
-      <div class="d-flex gap-1 fs-tiny mt-2 mb-2">
-        <i class="tf-icons ti ti-settings fs-6"></i> Custom
-      </div>
-      <div class="d-flex flex-wrap">
-        @if(isset($mc_details['custom']) && !empty($mc_details['custom']))
+      @if(isset($mc_details['custom']) && !empty($mc_details['custom']))
+        <div class="d-flex gap-1 fs-tiny mt-2 mb-2">
+          <i class="tf-icons ti ti-settings fs-6"></i> Custom
+        </div>
+        <div class="d-flex flex-wrap">
           @foreach ($mc_details['custom'] as $val)
             <div class="card-wrapper" style="flex: 0 0 auto; margin: 0.5rem;">
               <div class="border card shadow-none">              
@@ -159,8 +159,8 @@
               </div>
             </div>
           @endforeach
-        @endif
-      </div>
+        </div>
+      @endif
     </div>
   </div>
 </div>

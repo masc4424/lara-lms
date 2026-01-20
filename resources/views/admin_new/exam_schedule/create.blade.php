@@ -135,9 +135,9 @@
                   data-allow-clear="true"
                   data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Module') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}</option>
-                  @foreach($schedule_names as $value)
+                  {{-- @foreach($schedule_names as $value)
                     <option value="{{$value->examination_name_id}}" {{ old('examination_name_id') == $value->examination_name_id ? 'selected' : '' }}>{{$value->name}}</option>
-                  @endforeach
+                  @endforeach --}}
                 </select>
               </div>
             </div>
@@ -283,9 +283,9 @@
             </div>
 
             <div class="col-md-3">
-              <label for="final_role_of_paper_checker" class="form-label">{{ __('adminstaticword.final_role_of_paper_checker') }}</label>
+              <label for="final_role_of_paper_checker" class="form-label">{{ __('adminstaticword.final_role_of_paper_checker') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
-                <select id="final_role_of_paper_checker" name="final_role_of_paper_checker" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }}" aria-label="{{ __('adminstaticword.final_role_of_paper_checker') }}">
+                <select id="final_role_of_paper_checker" name="final_role_of_paper_checker" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }}" aria-label="{{ __('adminstaticword.final_role_of_paper_checker') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   <option value="1">{{ __('adminstaticword.Evaluator') }}</option>
                   <option value="2">{{ __('adminstaticword.scrutinizer') }}</option>
@@ -379,5 +379,8 @@
 </div>
 @endsection
 @section('scripts')
+<script>
+  var exam_module = "{{ route('exam_schedule.get-exam-modules') }}";
+</script>
 <script src='{{asset(theme."assets/page/exam_schedule.js?v=".time())}}'></script>
 @endsection

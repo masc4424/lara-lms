@@ -2368,6 +2368,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/student-enrollment-regular/{examination_schedule_id}', 'ExamScheduleController@student_enrollment_regular')->name('exam_schedule.student_enrollment_regular');
                     Route::any('/student-enrollment-backlog/{examination_schedule_id}', 'ExamScheduleController@student_enrollment_backlog')->name('exam_schedule.student_enrollment_backlog');
                     Route::any('/enrollment_submit', 'ExamScheduleController@enrollment_submit')->name('exam_schedule.enrollment_submit');
+                    Route::get('exam-schedule/get-exam-modules', 'ExamScheduleController@getExamModules')->name('exam_schedule.get-exam-modules');
                 });
 
                 Route::prefix('review-exam-schedule')->group(function (){

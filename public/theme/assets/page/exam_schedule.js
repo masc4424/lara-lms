@@ -258,9 +258,10 @@ window.onload = (function () {
           data: data,
           type: 'POST',
           success: function(response) {
-            if(response.error) {
-              toastr.error(response.error);
-            } else {
+            if(response.status === false) {
+              toastr.error(response.message);
+            } 
+            else if(response.status === true) {
               loadDT(dt_ajax_table, config);
               Swal.fire({
                 title: response.success,
@@ -270,7 +271,7 @@ window.onload = (function () {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
-              }); 
+              });
             }
           },
           error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -796,4 +797,34 @@ if($('#university_program_id').val()) {
   $('#university_program_id').change()
 } else if($('#term_id').val()) {
   $('#term_id').change()
+}
+
+function loadExaminationModules(isGraded) {
+  $.ajax({
+    url: exam_module,
+    type: "GET",
+    data: { is_graded: isGraded },
+    success: function (response) {
+      let $select = $('#examination_name_id');
+      $select.empty();
+      $select.append('<option value="">Select Examination Module</option>');
+
+      $.each(response, function (key, value) {
+        $select.append(
+          `<option value="${value.examination_name_id}">${value.name}</option>`
+        );
+      });
+
+      $select.trigger('change');
+    }
+  });
+}
+
+$('input[name="is_graded"]').on('change', function () {
+  loadExaminationModules($(this).val());
+});
+
+let initial = $('input[name="is_graded"]:checked').val();
+if (initial) {
+  loadExaminationModules(initial);
 }
