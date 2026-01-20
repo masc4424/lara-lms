@@ -46,10 +46,7 @@ class CourseCompletionReportExport implements
                 IF(t8.total_students, t8.completed_students * 100 / t8.total_students, 0) AS assignment_percentage,
                 t9.total_students AS quiz_total_students,
                 t9.completed_students AS quiz_completed,
-                IF(t9.total_students, t9.completed_students * 100 / t9.total_students, 0) AS quiz_percentage,
-                t10.total_students AS exam_total_students,
-                t10.completed_students AS exam_completed,
-                IF(t10.total_students, t10.completed_students * 100 / t10.total_students, 0) AS exam_percentage
+                IF(t9.total_students, t9.completed_students * 100 / t9.total_students, 0) AS quiz_percentage
             FROM (
                 SELECT astr.academic_struct_id, cu.section_id, cu.course_id, cu.term_id,
                     astr.name AS institude_name, astr.code AS institude_code,
