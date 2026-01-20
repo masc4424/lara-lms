@@ -64,7 +64,7 @@ class CertificatesController extends Controller
     $this->data['templates'] = CertificateHeader::where(['type'=> 'c', 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get();
     
     $clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('course_certificate_publish_for');
-		$failMarksTo = ResultFormateMarksDivision::where('client_id', Auth::user()->client_id)->whereNull('course_id')->where('is_fail', 'y')->value('marks_to');
+		$failMarksTo = ResultFormateMarksDivision::where('client_id', Auth::user()->client_id)->whereNull('course_id')->where('is_fail', 'y')->value('marks_to') ?? 40;
     
     $term_id = $request->input('term_id');
     $course_id = $request->input('course_id');
@@ -281,7 +281,7 @@ class CertificatesController extends Controller
   {
     $tab = $request->get('type', 'qualified');
     $clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('course_certificate_publish_for');
-		$failMarksTo = ResultFormateMarksDivision::where('client_id', Auth::user()->client_id)->whereNull('course_id')->where('is_fail', 'y')->value('marks_to');
+		$failMarksTo = ResultFormateMarksDivision::where('client_id', Auth::user()->client_id)->whereNull('course_id')->where('is_fail', 'y')->value('marks_to') ?? 40;
     
     $query = StudentCertification::from('adm_mst_ind_student_certification as isc')
       ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
@@ -303,19 +303,15 @@ class CertificatesController extends Controller
       ->where('isc.is_publish', 'y');
 
     if ($tab === 'non-qualified') {
-      $query->when(
-        $clientSetting === 'op' && !is_null($failMarksTo),
-        function ($q) use ($failMarksTo) {
-          $q->where('acsg.actual_get_score', '<=', $failMarksTo);
-        }
-      );
+      if ($clientSetting !== 'op' && !is_null($failMarksTo)) {
+        $query->where('acsg.actual_get_score', '<=', $failMarksTo);
+      } else if ($clientSetting === 'op') {
+          $query->whereRaw('1 = 0');
+      }
     } else {
-        $query->when(
-        $clientSetting === 'op' && !is_null($failMarksTo),
-        function ($q) use ($failMarksTo) {
-          $q->where('acsg.actual_get_score', '>', $failMarksTo);
-        }
-      );
+      if (!is_null($failMarksTo)) {
+        $query->where('acsg.actual_get_score', '>', $failMarksTo);
+      }
     }
 
     $this->data['data'] = $query->select(
@@ -400,7 +396,7 @@ class CertificatesController extends Controller
   {
     $tab = $request->get('type', 'qualified');
     $clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('course_certificate_publish_for');
-		$failMarksTo = ResultFormateMarksDivision::where('client_id', Auth::user()->client_id)->whereNull('course_id')->where('is_fail', 'y')->value('marks_to');
+		$failMarksTo = ResultFormateMarksDivision::where('client_id', Auth::user()->client_id)->whereNull('course_id')->where('is_fail', 'y')->value('marks_to') ?? 40;
     
     $query = StudentCertification::from('adm_mst_ind_student_certification as isc')
       ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
@@ -422,19 +418,15 @@ class CertificatesController extends Controller
       ->where('isc.is_publish', 'n');
 
     if ($tab === 'non-qualified') {
-      $query->when(
-        $clientSetting === 'op' && !is_null($failMarksTo),
-        function ($q) use ($failMarksTo) {
-          $q->where('acsg.actual_get_score', '<=', $failMarksTo);
-        }
-      );
+      if ($clientSetting !== 'op' && !is_null($failMarksTo)) {
+        $query->where('acsg.actual_get_score', '<=', $failMarksTo);
+      } else if ($clientSetting === 'op') {
+          $query->whereRaw('1 = 0');
+      }
     } else {
-        $query->when(
-        $clientSetting === 'op' && !is_null($failMarksTo),
-        function ($q) use ($failMarksTo) {
-          $q->where('acsg.actual_get_score', '>', $failMarksTo);
-        }
-      );
+      if (!is_null($failMarksTo)) {
+        $query->where('acsg.actual_get_score', '>', $failMarksTo);
+      }
     }
 
     $this->data['data'] = $query->select(

@@ -123,7 +123,46 @@ window.onload = (function () {
                         return data;
                     }
                 },
-                { data: 'certificate_issued', name: 'certificate_issued' }
+                { data: 'certificate_issued', name: 'certificate_issued' },
+                {
+                    data: 'assignment',
+                    name: 'assignment',
+                    render: function (data, type, row, meta) {
+                        if (type === 'display') {
+                            var assignmentValue = parseFloat(data);
+                            if (isNaN(assignmentValue)) return data;
+                            var chartId = 'assignment-chart-' + meta.row;
+                            return '<div class="d-flex justify-content-center"><div id="' + chartId + '" class="chart-container" data-value="' + assignmentValue + '"></div></div>';
+                        }
+                        return data;
+                    }
+                    },
+                    {
+                    data: 'quiz',
+                    name: 'quiz',
+                    render: function (data, type, row, meta) {
+                        if (type === 'display') {
+                            var quizValue = parseFloat(data);
+                            if (isNaN(quizValue)) return data;
+                            var chartId = 'quiz-chart-' + meta.row;
+                            return '<div class="d-flex justify-content-center"><div id="' + chartId + '" class="chart-container" data-value="' + quizValue + '"></div></div>';
+                        }
+                        return data;
+                    }
+                    },
+                    {
+                    data: 'exam',
+                    name: 'exam',
+                    render: function (data, type, row, meta) {
+                        if (type === 'display') {
+                            var examValue = parseFloat(data);
+                            if (isNaN(examValue)) return data;
+                            var chartId = 'exam-chart-' + meta.row;
+                            return '<div class="d-flex justify-content-center"><div id="' + chartId + '" class="chart-container" data-value="' + examValue + '"></div></div>';
+                        }
+                        return data;
+                    }
+                    }
             ],
             order: [],
             pageLength: 10,

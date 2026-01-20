@@ -143,6 +143,9 @@
                     <th>{{__('adminstaticword.Course')}} {{__('adminstaticword.Completion')}}</th>
                     <th>{{__('adminstaticword.Attendance')}}</th>
                     <th>{{__('adminstaticword.Certificate')}} {{__('adminstaticword.Issued')}}</th>
+                    <th>{{__('adminstaticword.Assignment')}}</th>
+                    <th>{{__('adminstaticword.Quiz')}}</th>
+                    <th>{{__('adminstaticword.Exam')}}</th>
                 </tr>
             </thead>
         </table>
