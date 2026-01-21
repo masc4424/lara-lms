@@ -1731,6 +1731,7 @@ return [
     'QuizResult' => 'Quiz Result',
     'AssignmentResult' => 'Assignment Result',
     'review' => 'Review',
+    'final_role_of_paper_checker' => 'Final Role of Paper Checker',
     'Sectional' => 'Sectional',
     'marks' => 'marks',
 ];

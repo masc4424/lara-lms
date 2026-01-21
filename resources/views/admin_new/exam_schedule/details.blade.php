@@ -39,6 +39,13 @@
 @php Session::forget('success'); @endphp
 @endif
 
+@php
+  $roles = [
+      1 => 'Evaluator',
+      2 => 'Scrutinizer',
+      3 => 'Head of Examiner',
+  ];
+@endphp
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -89,6 +96,10 @@
               @else
               <span class="badge bg-label-danger">Not Published</span>
               @endif
+            </li>
+            <li class="mb-2 pt-1">
+              <span class="fw-medium me-1">{{ __('adminstaticword.final_role_of_paper_checker') }}:</span>
+              <span>{{ $roles[$exam_schedule->final_role_of_paper_checker] ?? 'N/A' }}</span>
             </li>
             <li class="mb-2 pt-1">
               <span class="fw-medium me-1">Status:</span>

@@ -72,7 +72,7 @@
           <div class="row">
             <div class="col-md-3">
               <label class="form-label" for="is_graded">Is Graded <span class="text-danger">*</span></label>
-              <div class="form-group mt-1 mb-3">
+              <div class="form-group mt-1 mb-3" id="is_graded_wrapper" data-next-url="{{ route('ajax.getExamModulesByExamType') }}">
                 <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
                   <input type="radio" class="btn-check" name="is_graded" id="is_graded_yes" value="y" {{ old('is_graded', 'y') == 'y' ? 'checked' : '' }}>
                   <label class="btn btn-outline-primary btn-sm waves-effect" for="is_graded_yes">{{ __('adminstaticword.Yes') }}</label>
@@ -81,6 +81,7 @@
                 </div>
               </div>
             </div>
+
             <div class="col-md-3">
               <label class="form-label" for="result_nature">Result Process Applicable for <span class="text-danger">*</span></label>
               <div class="form-group mt-1 mb-3">
@@ -90,6 +91,20 @@
                   <input type="radio" class="btn-check" name="result_nature" id="custom_marks_result" value="c" {{ old('result_nature') == 'c' ? 'checked' : '' }}>
                   <label class="btn btn-outline-primary btn-sm waves-effect" for="custom_marks_result">Custom Marks</label>
                 </div>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <label for="academic_struct_id" class="form-label">{{ __('adminstaticword.Account') }} </label>
+              <div class="form-group">
+                <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
+                  @if(isset($academic_structure) && !empty($academic_structure))
+                    @foreach($academic_structure as $strc)
+                    <option value="{{$strc->academic_struct_id}}">{{$strc->name}}</option>
+                    @endforeach
+                  @endif
+                </select>
               </div>
             </div>
             {{-- <div class="form-group col-md-4">
@@ -121,9 +136,9 @@
                   data-allow-clear="true"
                   data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Module') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}</option>
-                  @foreach($schedule_names as $value)
+                  {{-- @foreach($schedule_names as $value)
                     <option value="{{$value->examination_name_id}}" {{ old('examination_name_id') == $value->examination_name_id ? 'selected' : '' }}>{{$value->name}}</option>
-                  @endforeach
+                  @endforeach --}}
                 </select>
               </div>
             </div>
@@ -206,7 +221,7 @@
                 </div>
               </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
                 <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" required>
@@ -218,7 +233,7 @@
               </div>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Semester') }}</label>
               <div class="form-group mb-3">
                 <select id="program_id" name="program_ids[]" class="form-select filter_data select2" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySemester')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" multiple>
@@ -254,7 +269,7 @@
               </div>
             </div> -->
         
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label for="university_program_id" class="form-label">
                 {{ __('adminstaticword.Program') }}
               </label>
@@ -267,6 +282,19 @@
                 </select>
               </div>
             </div>
+
+            <div class="col-md-3">
+              <label for="final_role_of_paper_checker" class="form-label">{{ __('adminstaticword.final_role_of_paper_checker') }} <span class="text-danger">*</span></label>
+              <div class="form-group mb-3">
+                <select id="final_role_of_paper_checker" name="final_role_of_paper_checker" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }}" aria-label="{{ __('adminstaticword.final_role_of_paper_checker') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  <option value="1">{{ __('adminstaticword.Evaluator') }}</option>
+                  <option value="2">{{ __('adminstaticword.scrutinizer') }}</option>
+                  <option value="3">{{ __("adminstaticword.hoe") }}</option>   
+                </select>
+              </div>
+            </div>
+
             <div class="col-md-12">
               <label class="form-label" for="detail">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Detail') }}</label>
               <div class="form-group mb-3">

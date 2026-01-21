@@ -1199,65 +1199,115 @@ public function delete_courses(Request $request, $mch_id)
       }
 }
 
-public function mst_course_delete(Request $request, $mch_id)
-{
-    // Validate the incoming request
+// public function mst_course_delete(Request $request, $mch_id)
+// {
+//     // Validate the incoming request
+//     $validator = Validator::make($request->all(), [
+//         'gc_marking_scheme_mst_course_id' => 'required|array|min:1',
+//     ]);
+
+//     if ($validator->fails()) {
+//         return redirect()->back()->withErrors($validator)->withInput();
+//     }
+
+//     DB::beginTransaction();
+//     try {
+
+//         $coursesToDelete = MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) 
+//                           ->get();
+
+//         if ($coursesToDelete->isEmpty()) {
+//             Session::flash('error', 'No matching courses found to delete.');
+//             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+//         }
+//         // Perform the deletion
+//         $deleted = MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) // Handle multiple values
+//           ->delete();
+
+//         if ($deleted) {
+//           ActivityLog::create_activity_log('delete', 'Marking Scheme Master Course', '-100'); // Said by satyajit array replace with (-100)
+//             DB::commit();
+//             Session::flash('success', 'Selected courses deleted successfully.');
+//             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+//         } else {
+//             DB::rollBack();
+//             Session::flash('error', 'Failed to delete selected courses.');
+//             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+//         }
+//     } catch (\Throwable $e) {
+//      // dd($e);
+//         DB::rollBack();
+//         Session::flash('error', 'An error occurred: ' . $e->getMessage());
+//         return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+//       }
+// }
+
+  public function mst_course_delete(Request $request, $mch_id)
+  {
     $validator = Validator::make($request->all(), [
-        'gc_marking_scheme_mst_course_id' => 'required|array|min:1',
+      'gc_marking_scheme_mst_course_id' => 'required|array|min:1',
     ]);
 
     if ($validator->fails()) {
-        return redirect()->back()->withErrors($validator)->withInput();
+      return back()->withErrors($validator)->withInput();
     }
 
     DB::beginTransaction();
     try {
+      $errors = [];
 
-        $coursesToDelete = MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) 
-                          ->get();
+      $mstCourseIds = DB::table('adm_gc_marking_scheme_mst_course')->whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id)->where('client_id', Auth::user()->client_id)->pluck('mst_course_id')->toArray();
+      $hasCustomMarkingData = DB::table('adm_mst_ind_student_custom_marking_scheme_val')->whereIn('mst_courses_id', $mstCourseIds)->where('client_id', Auth::user()->client_id)->exists();
 
-        if ($coursesToDelete->isEmpty()) {
-            Session::flash('error', 'No matching courses found to delete.');
-            return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
-        }
-        // Perform the deletion
-        $deleted = MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) // Handle multiple values
-          ->delete();
-
-        if ($deleted) {
-          ActivityLog::create_activity_log('delete', 'Marking Scheme Master Course', '-100'); // Said by satyajit array replace with (-100)
-            DB::commit();
-            Session::flash('success', 'Selected courses deleted successfully.');
-            return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
-        } else {
-            DB::rollBack();
-            Session::flash('error', 'Failed to delete selected courses.');
-            return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
-        }
-    } catch (\Throwable $e) {
-     // dd($e);
-        DB::rollBack();
-        Session::flash('error', 'An error occurred: ' . $e->getMessage());
-        return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+      if ($hasCustomMarkingData) {
+        $errors[] = 'You can not delete courses because student custom marks data already exists for this course.';
       }
-}
 
+      $hasPresentStudent = DB::table('adm_gc_marking_scheme_mst_course as mc')
+        ->join('adm_mst_gc_marking_scheme_header as mh', 'mh.gc_marking_scheme_header_id', '=', 'mc.gc_marking_scheme_header_id')
+        ->join('adm_tran_gc_marking_scheme as gms', 'gms.gc_marking_scheme_header_id', '=', 'mh.gc_marking_scheme_header_id')
+        ->join('adm_tran_examination as e', 'e.examination_name_id', '=', 'gms.examination_name_id')
+        ->join('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
+        ->whereIn('mc.gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id)
+        ->where('mc.client_id', Auth::user()->client_id)
+        ->where('aes.attendence_status', 'p')
+        ->exists();
 
+      if ($hasPresentStudent) {
+        $errors[] = 'One or more students already attended this marking scheme based exam.';
+      }
 
-public function schemeDetailsInfo(Request $request, $msc_id= null){
-  try {
-    $nevigate_type = $request->nevigate_type;
-    $this->data['singleMscDetails'] = MarkingScheme::singleMscDetails($msc_id,$nevigate_type);
-    $this->data['show_percentage'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
-    //dd($this->data['singleMscDetails']);
-    $returnHTML = view(theme_admin.'.marking-scheme.msc_side_modal', $this->data)->render();
-    return response()->json(array('success' => true, 'html'=>$returnHTML) );
-  } catch (\Throwable $e) {    
-    return response()->json(['errors' => "Some error occurred!"]);
+      if (!empty($errors)) {
+        DB::rollBack();
+        Session::flash('error', implode(' ', $errors));
+        return redirect()->route('grading-certificate.marking-scheme.course_apply', [$mch_id]);
+      }
+
+      MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id)->delete();
+
+      ActivityLog::create_activity_log('delete', 'Marking Scheme Master Course', '-100');
+
+      DB::commit();
+      Session::flash('success', 'Selected courses deleted successfully.');
+      return redirect()->route('grading-certificate.marking-scheme.course_apply', [$mch_id]);
+
+    } catch (\Throwable $e) {
+        DB::rollBack();
+        Session::flash('error', $e->getMessage());
+        return back();
+    }
   }
 
-
-}
-
-
+  public function schemeDetailsInfo(Request $request, $msc_id= null){
+    try {
+      $nevigate_type = $request->nevigate_type;
+      $this->data['singleMscDetails'] = MarkingScheme::singleMscDetails($msc_id,$nevigate_type);
+      $this->data['show_percentage'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
+      //dd($this->data['singleMscDetails']);
+      $returnHTML = view(theme_admin.'.marking-scheme.msc_side_modal', $this->data)->render();
+      return response()->json(array('success' => true, 'html'=>$returnHTML) );
+    } catch (\Throwable $e) {    
+      return response()->json(['errors' => "Some error occurred!"]);
+    }
+  }
 }
