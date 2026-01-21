@@ -46,10 +46,7 @@ class CourseCompletionReportExport implements
                 IF(t8.total_students, t8.completed_students * 100 / t8.total_students, 0) AS assignment_percentage,
                 t9.total_students AS quiz_total_students,
                 t9.completed_students AS quiz_completed,
-                IF(t9.total_students, t9.completed_students * 100 / t9.total_students, 0) AS quiz_percentage,
-                t10.total_students AS exam_total_students,
-                t10.completed_students AS exam_completed,
-                IF(t10.total_students, t10.completed_students * 100 / t10.total_students, 0) AS exam_percentage
+                IF(t9.total_students, t9.completed_students * 100 / t9.total_students, 0) AS quiz_percentage
             FROM (
                 SELECT astr.academic_struct_id, cu.section_id, cu.course_id, cu.term_id,
                     astr.name AS institude_name, astr.code AS institude_code,
@@ -136,33 +133,12 @@ class CourseCompletionReportExport implements
                 GROUP BY asur.academic_struct_id, cstud.section_id
             ) AS t9 ON t9.academic_struct_id = t4.academic_struct_id 
                 AND t9.section_id = t4.section_id
-            LEFT JOIN (
-                SELECT asur.academic_struct_id,
-                    cstud.section_id,
-                    COUNT(DISTINCT cstud.user_id) AS total_students,
-                    COUNT(DISTINCT CASE WHEN aes.start_time IS NOT NULL AND aes.end_at IS NOT NULL 
-                        THEN cstud.user_id END) AS completed_students
-                FROM adm_tran_course_student AS cstud
-                INNER JOIN courses AS c ON c.id = cstud.course_id
-                JOIN adm_trn_academic_structure_user_role AS asur ON asur.user_id = cstud.user_id
-                LEFT JOIN adm_tran_course_structure AS cstr ON cstr.course_id = c.id
-                LEFT JOIN adm_tran_course_structure_content_session AS cscs ON cscs.course_structure_id = cstr.course_structure_id
-                    AND cscs.term_id = c.term_id
-                    AND (cscs.section_id = cstud.section_id OR cscs.section_id IS NULL)
-                LEFT JOIN adm_tran_course_content AS cc ON cc.course_content_id = cscs.course_content_id
-                LEFT JOIN adm_tran_examination AS e ON e.examination_id = CAST(cc.media_content AS UNSIGNED)
-                    AND e.exam_type = 'e'
-                LEFT JOIN adm_tran_assign_exam_student AS aes ON aes.examination_id = e.examination_id 
-                    AND aes.student_id = cstud.user_id
-                WHERE c.term_id = ?
-                GROUP BY asur.academic_struct_id, cstud.section_id
-            ) AS t10 ON t10.academic_struct_id = t4.academic_struct_id 
-                AND t10.section_id = t4.section_id
+            
             WHERE 1=1
         ";
                 
         
-        $params = [$term_id, $term_id, $term_id, $term_id, $term_id, $term_id, $term_id];
+        $params = [$term_id, $term_id, $term_id, $term_id, $term_id, $term_id];
         
         if ($request->input('rcity_id')) {
             $query .= " AND t4.academic_struct_id IN (
@@ -201,7 +177,7 @@ class CourseCompletionReportExport implements
             $attendance = intval($row->attendence_percentage ?? 0);
             $assignment = intval($row->assignment_percentage ?? 0);
             $quiz = intval($row->quiz_percentage ?? 0);
-            $exam = intval($row->exam_percentage ?? 0);
+            // $exam = intval($row->exam_percentage ?? 0);
 
             return [
                 'institute' => $row->institude_name ?? '0',
@@ -216,8 +192,8 @@ class CourseCompletionReportExport implements
                 ? "0"
                 : strval(intval($row->issue_certificate)),
                 'assignment' => $assignment . '%',
-                'quiz' => $quiz . '%',
-                'exam' => $exam . '%'
+                'quiz' => $quiz . '%'
+                // 'exam' => $exam . '%'
             ];
         });
 
@@ -240,7 +216,7 @@ class CourseCompletionReportExport implements
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
                 
-                $sheet->mergeCells('A1:I1');
+                $sheet->mergeCells('A1:H1');
                 $sheet->setCellValue('A1', 'Course Completion Report');
                 $sheet->getStyle('A1')->applyFromArray([
                     'font' => ['bold' => true, 'size' => 14],
@@ -258,9 +234,9 @@ class CourseCompletionReportExport implements
                 $sheet->setCellValue('F3', 'Certificate Issued');
                 $sheet->setCellValue('G3', 'Assignment');
                 $sheet->setCellValue('H3', 'Quiz');
-                $sheet->setCellValue('I3', 'Exam');
+                // $sheet->setCellValue('I3', 'Exam');
 
-                $sheet->getStyle('A3:I3')->applyFromArray([
+                $sheet->getStyle('A3:H3')->applyFromArray([
                     'font' => ['bold' => true],
                     'alignment' => [
                         'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
@@ -286,7 +262,7 @@ class CourseCompletionReportExport implements
                 $sheet->getColumnDimension('F')->setWidth(20);
                 $sheet->getColumnDimension('G')->setWidth(20);
                 $sheet->getColumnDimension('H')->setWidth(20);
-                $sheet->getColumnDimension('I')->setWidth(20);
+                // $sheet->getColumnDimension('I')->setWidth(20);
 
                 $sheet->getRowDimension(1)->setRowHeight(26);
                 $sheet->getRowDimension(3)->setRowHeight(24);

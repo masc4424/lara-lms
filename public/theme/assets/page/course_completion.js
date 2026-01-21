@@ -149,19 +149,6 @@ window.onload = (function () {
                         }
                         return data;
                     }
-                    },
-                    {
-                    data: 'exam',
-                    name: 'exam',
-                    render: function (data, type, row, meta) {
-                        if (type === 'display') {
-                            var examValue = parseFloat(data);
-                            if (isNaN(examValue)) return data;
-                            var chartId = 'exam-chart-' + meta.row;
-                            return '<div class="d-flex justify-content-center"><div id="' + chartId + '" class="chart-container" data-value="' + examValue + '"></div></div>';
-                        }
-                        return data;
-                    }
                     }
             ],
             order: [],

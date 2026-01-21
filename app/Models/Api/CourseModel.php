@@ -357,6 +357,11 @@ class CourseModel extends Model
         $course_student = DB::table('adm_tran_course_student')
                             ->where('course_id', $courseId)
                             ->where('user_id', $userId);
+
+        $media_type_id = DB::table('adm_tran_course_content')
+                            ->where('course_content_id', $contentId)
+                            ->value('media_type_id');
+
         if($course_student->count()>0) {
             $course_student_row = $course_student->first('section_id');
             $course_performance = DB::table('adm_tran_course_student_performance')
