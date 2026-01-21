@@ -68,13 +68,13 @@ class OnlineExaminationController extends Controller
     } else if(Auth::user()->user_type == 's' && $current_exam->require_attendance_in_centre=='y' && $current_exam->attendence_status_in_centre != 'p') {
       return redirect()->to($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
     }
-    // if(Auth::user()->user_type == 's' && $current_exam->course_structure_content_session_id && $exam_details->exam_type != 'a' && $exam_details->exam_type != 'q') {
-    //   $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
-    //                  ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
-    //                  ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
-    //                  ->first('cs.course_id')->course_id;
-    //   CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
-    // }
+    if(Auth::user()->user_type == 's' && $current_exam->course_structure_content_session_id && $exam_details->exam_type != 'a' && $exam_details->exam_type != 'q') {
+      $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
+                     ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
+                     ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
+                     ->first('cs.course_id')->course_id;
+      CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
+    }
     
     $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
     $duration_in_minutes = (int)($current_exam->duration_pending/60);    
