@@ -532,11 +532,17 @@ class ReportModel extends Model
                                         JOIN (
                                             SELECT c.* FROM
                                             courses as c
-                                            JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = c.id GROUP BY c.id
+                                            /*JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = c.id GROUP BY c.id*/
                                         ) as t
                                         ON t.id = r.course_id
+                                        JOIN adm_tran_routine_header AS rh
+                                        ON
+                                            rh.routine_header_id = r.routine_header_id
                                         JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = t.mst_courses_id
+                                        JOIN adm_mst_university_program_course_semester as upcs ON upcs.university_program_course_id = upc.university_program_course_id
                                         JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
+                                        JOIN adm_trn_term as term ON term.term_id = t.term_id AND term.is_active = "y"
+                                        JOIN adm_tran_course_student as cs ON cs.course_id = t.id AND cs.user_id = '.$studentId.'
                                         LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id AND sa.student_id = '.$studentId.'
                                         WHERE NOW() >= r.`date` AND t.is_active = "y" AND up.university_program_id = '.$programId.' AND t.program_id = '.$semesterId.' AND t.term_id = '.$termId.'
                                     ) as t1
@@ -556,9 +562,12 @@ class ReportModel extends Model
                                                 JOIN (
                                                     SELECT c.* FROM
                                                     courses as c
-                                                    JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = c.id GROUP BY c.id
+                                                    /*JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = c.id GROUP BY c.id*/
                                                 ) as c
                                                 ON c.id = r.course_id
+                                                JOIN adm_tran_routine_header AS rh
+                                                ON
+                                                    rh.routine_header_id = r.routine_header_id
                                                 JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = c.mst_courses_id
                                                 JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
                                                 LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id AND sa.student_id = '.$studentId.'
