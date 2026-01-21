@@ -72,6 +72,33 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
+             <div class="col-md-3 mb-3">
+                <div class="form-group">
+                  <select id="term_id" data-id="id" name="term_id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('teacher.course_by_term')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
+                    <option value="">Term</option>
+                    @foreach($terms as $term)
+                    <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+               <div class="col-md-3 mb-3">
+                <div class="form-group">
+                  <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="{{$section_id}}" data-allow-clear="true" data-placeholder="Course">
+                    <option value="">Course</option>
+                    @foreach($courses as $course)
+                    <option value="{{$course->id}}" {{($course->id==$course_id) ? 'selected' : ''}}>{{$course->title}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                <div class="form-group">
+                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Section">
+                    <option value="">Section</option>
+                  </select>
+                </div>
+              </div>
             <div class="col-md-3">
               <select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
                 <option value="">Sort By</option>

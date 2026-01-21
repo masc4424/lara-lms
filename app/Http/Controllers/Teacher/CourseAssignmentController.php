@@ -322,11 +322,16 @@ public function index(Request $request, $id)
                         </form>
                         <div class="dropdown-divider"></div>';
             
-                $btn .= '<a href="'.route('teacher.examination.student_summary', [$row->media_content, $row->course_id]).'"
-                    class="dropdown-item '.$disabledClass.'"
-                    '.$disabledAttr.' '.$tooltip.'>
-                    View Submissions
-                </a>';
+                // $btn .= '<a href="'.route('teacher.examination.student_summary', [$row->media_content, $row->course_id]).'"
+                //     class="dropdown-item '.$disabledClass.'"
+                //     '.$disabledAttr.' '.$tooltip.'>
+                //     View Submissions
+                // </a>';
+                $btn .= '<a href="'.route('teacher.checkIndividualPaper', ['a', $row->media_content]).'" 
+                               class="dropdown-item '.$disabledClass.'"
+                            '.$disabledAttr.' '.$tooltip.'>
+                            View Submissions
+                              </a>';
 
                 if (
                     $row->result_process_status != 'c' &&
