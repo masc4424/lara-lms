@@ -54,7 +54,7 @@
           <div class="col-md-12">
             <div class="form-group mb-2">
               <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-              <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($row) ? $row->title : ''}}">
+              <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($course_title) ? $course_title : ''}}">
             </div>
           </div>
         </div>

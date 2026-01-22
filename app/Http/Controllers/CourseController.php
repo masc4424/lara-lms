@@ -956,7 +956,7 @@ class CourseController extends Controller
             //dd($input);
             
             $data = Course::findOrFail($id);
-            $data->title = $data->title . ' ('.$data->course_code . ')';
+            //$data->title = $data->title . ' ('.$data->course_code . ')';
 
             // Start Preview limages//
             if($request->hasFile('preview_image')) {
@@ -992,8 +992,9 @@ class CourseController extends Controller
 
      
         $this->data['row'] = $cor;
+        $this->data['course_title'] = $this->data['row']->title;
         $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
-
+        
         //dd($this->data['row']);
 
         $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
