@@ -139,6 +139,7 @@ class AnnouncementModel extends Model
       }
 
       $results = $results->groupBy('a.announcements_id');
+      $results = $results->orderBy('a.created_at', 'DESC');
   
         //   if(!empty($parentChildAccount)){
         //     $results = $results->where(function($con) use($parentChildAccount){
