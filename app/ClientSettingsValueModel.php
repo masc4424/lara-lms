@@ -33,6 +33,7 @@ class ClientSettingsValueModel extends Model
         'is_slot_specific_schedule',
         'is_exam_schedule_date_remove',
         'enable_gps_for_attendance',
+        'is_required_exam_manual_submit',
         's3_sub_bucket',
         'is_active',
         'is_program_tagging',
