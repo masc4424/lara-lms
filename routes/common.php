@@ -614,7 +614,7 @@ use App\Course;
         Route::any('/getUniversityProgramByExamSchedule','AjaxController@getUniversityProgramByExamSchedule')->name('ajax.getUniversityProgramByExamSchedule');
         Route::any('/getScheduleExamSemesterByUniversityProgram','AjaxController@getScheduleExamSemesterByUniversityProgram')->name('ajax.getScheduleExamSemesterByUniversityProgram');
 
-        
+        Route::get('/get-exam-modules', 'AjaxController@getExamModulesByExamType')->name('ajax.getExamModulesByExamType');
 
 
 

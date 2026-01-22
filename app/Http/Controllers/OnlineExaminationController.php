@@ -68,7 +68,7 @@ class OnlineExaminationController extends Controller
     } else if(Auth::user()->user_type == 's' && $current_exam->require_attendance_in_centre=='y' && $current_exam->attendence_status_in_centre != 'p') {
       return redirect()->to($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
     }
-    if(Auth::user()->user_type == 's' && $current_exam->course_structure_content_session_id) {
+    if(Auth::user()->user_type == 's' && $current_exam->course_structure_content_session_id && $exam_details->exam_type != 'a' && $exam_details->exam_type != 'q') {
       $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
                      ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
                      ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
@@ -897,7 +897,22 @@ class OnlineExaminationController extends Controller
     if(Auth::User()->user_type == 's') {
       if($exam_screen_name == 'soe'){
         if($exam_type == 'a') {
+          $current_exam = StudentExaminationModel::get_student_examination(Auth::user()->id, ['examination_id'=>$examination_id], $exam_type)->first();
+          $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
+                        ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
+                        ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
+                        ->first('cs.course_id')->course_id;
+          CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
           $this->route_exam = route('student.assignments');
+        } 
+        elseif($exam_type == 'q'){
+          $current_exam = StudentExaminationModel::get_student_examination(Auth::user()->id, ['examination_id'=>$examination_id], $exam_type)->first();
+          $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
+                        ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
+                        ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
+                        ->first('cs.course_id')->course_id;
+          CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
+          $this->route_exam = route('myexams.simple_online_exam');
         }
         else{
           $this->route_exam = route('myexams.simple_online_exam');

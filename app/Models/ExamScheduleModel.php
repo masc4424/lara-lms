@@ -34,6 +34,7 @@ class ExamScheduleModel extends Model
         'admit_card_generate_status',
         'is_result_process',
         'is_generate_admit_card',
+        'final_role_of_paper_checker',
         'client_id',
         'erp_id',
         'is_active',

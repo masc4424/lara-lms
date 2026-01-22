@@ -3815,4 +3815,24 @@ class AjaxController extends Controller
             ], 500);
         }
     }
+
+    public function getExamModulesByExamType(Request $request)
+    {
+        if ($request->is_graded === 'y') {
+            return MarkingScheme::from('adm_tran_gc_marking_scheme as gms')
+                ->join('adm_mst_examination_name as en', 'en.examination_name_id', 'gms.examination_name_id')
+                ->join('adm_mst_gc_marking_scheme_header as gh', 'gh.gc_marking_scheme_header_id', 'gms.gc_marking_scheme_header_id')
+                ->join('adm_gc_marking_scheme_mst_course as gmc', 'gmc.gc_marking_scheme_header_id', 'gh.gc_marking_scheme_header_id')
+                ->where('gms.client_id', Auth::user()->client_id)
+                ->where('gmc.client_id', Auth::user()->client_id)
+                ->where('en.is_active', 'y')
+                ->where('gh.is_active', 'y')
+                ->where('gmc.is_active', 'y')
+                ->select('en.examination_name_id', 'en.name')
+                ->distinct()
+                ->get();
+        }
+
+        return ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+    }
 } 

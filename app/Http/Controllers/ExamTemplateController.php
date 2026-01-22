@@ -337,7 +337,7 @@ class ExamTemplateController extends Controller
         'exam_paper_format' => 'required'
       ]);
 
-      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','y')->count())
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$examination_configuration_id)->where('configuration_name', $request->name)->where('is_template','y')->count())
       {
         $validator->after(function ($validator){
           $validator->errors()->add('name', 'Name already exist');

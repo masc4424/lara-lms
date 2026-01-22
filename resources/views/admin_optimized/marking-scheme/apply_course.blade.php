@@ -162,23 +162,22 @@
 
 
           </div>
-          <div class="d-flex gap-1 fs-tiny mt-2">
-            <i class="tf-icons ti ti-settings fs-6"></i> Custom
-          </div>
-          <div class="d-flex gap-3">
-
-            @if(isset($mc_details['custom']) && !empty($mc_details['custom']))
-            {{-- @foreach ($mc_details['custom'] as $val)
-            <div class="border card mt-2 shadow-none">              
-              <div class="card-body waves-button">
-                <i class="tf-icons ti ti-settings"></i>  {{$val['custom_name']}}
-                <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
-                <a class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
-                  <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
-                </a>
-              </div>
+          @if(isset($mc_details['custom']) && !empty($mc_details['custom']))
+            <div class="d-flex gap-1 fs-tiny mt-2">
+              <i class="tf-icons ti ti-settings fs-6"></i> Custom
             </div>
-            @endforeach --}}
+            <div class="d-flex gap-3">
+              {{-- @foreach ($mc_details['custom'] as $val)
+              <div class="border card mt-2 shadow-none">              
+                <div class="card-body waves-button">
+                  <i class="tf-icons ti ti-settings"></i>  {{$val['custom_name']}}
+                  <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
+                  <a class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
+                    <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
+                  </a>
+                </div>
+              </div>
+              @endforeach --}}
               <div class="d-flex flex-wrap">
                 @foreach ($mc_details['custom'] as $val)
                   <div class="card-wrapper" style="flex: 0 0 auto; margin: 0.5rem;">
@@ -200,12 +199,8 @@
                   </div>
                 @endforeach
               </div>
-            @endif
-
-           
-
-          </div>
-
+            </div>
+          @endif
         </div>
       </div>
     </div>
