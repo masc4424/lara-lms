@@ -482,6 +482,11 @@ class CourseContainExamSetupController extends Controller
           'is_graded_exam' => $request->input('is_graded_exam', 'n')
 
     		];
+        if($request->type == 'quiz') {
+          $examConfigurationData['answer_sheet'] = 'ue'; 
+        } else{
+          $examConfigurationData['answer_sheet'] = 'onf'; 
+        }
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
         ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);
