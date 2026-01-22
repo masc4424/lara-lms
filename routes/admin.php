@@ -616,20 +616,22 @@ Route::prefix('question')->group(function (){
                 Route::any('student_program_details','UserController@student_program_details')->name('user.student_program_details');
 
                 Route::prefix('user-staff')->group(function (){
-                Route::get('/','UserController@index')->name('user.index');
-                Route::any('/create','UserController@create')->name('user.create');
-                Route::any('update/{id}','UserController@edit')->name('user.edit');
-                Route::any('profile/{id?}','UserController@profile')->name('user.profile');
-                Route::any('security/{id}','UserController@security')->name('user.security'); 
-                Route::post('delete/{id}','UserController@delete')->name('user.delete');
-                Route::post('delete-all','UserController@delete_all')->name('user.delete_all');
-                Route::post('/change-status','UserController@change_status')->name('user.change_status');
-                Route::any('/assignNewRole/{id}','UserController@assignNewRole')->name('user.assignNewRole');
-                Route::any('/assigned-role-update/{id}/{user_id?}','UserController@assignedRoleUpdate')->name('user.assignedRoleUpdate');
-                Route::any('/assignedRoleAjax/{id}','UserController@assignedRoleAjax')->name('user.assignedRoleAjax');
-                Route::post('delete-role/{id}','UserController@deleteRole')->name('user.deleteRole');
-                Route::any('/export-criteria','UserController@export_criteria')->name('user.export_criteria');
-                Route::any('/export','UserController@export')->name('user.export');
+                  Route::get('/','UserController@index')->name('user.index');
+                  Route::any('/create','UserController@create')->name('user.create');
+                  Route::any('update/{id}','UserController@edit')->name('user.edit');
+                  Route::any('profile/{id?}','UserController@profile')->name('user.profile');
+                  Route::any('security/{id}','UserController@security')->name('user.security'); 
+                  Route::post('delete/{id}','UserController@delete')->name('user.delete');
+                  Route::post('delete-all','UserController@delete_all')->name('user.delete_all');
+                  Route::post('/change-status','UserController@change_status')->name('user.change_status');
+                  Route::any('/assignNewRole/{id}','UserController@assignNewRole')->name('user.assignNewRole');
+                  Route::any('/assigned-role-update/{id}/{user_id?}','UserController@assignedRoleUpdate')->name('user.assignedRoleUpdate');
+                  Route::any('/assignedRoleAjax/{id}','UserController@assignedRoleAjax')->name('user.assignedRoleAjax');
+                  Route::post('delete-role/{id}','UserController@deleteRole')->name('user.deleteRole');
+                  Route::any('/export-criteria','UserController@export_criteria')->name('user.export_criteria');
+                  Route::any('/export','UserController@export')->name('user.export');
+                  Route::any('/blukImportShowimportdata/{type}/{id}','UserController@showimportdata')->name('user.bulkimport.showimportdata');
+                  Route::any('/bulkedit_staff/{id}', 'UserController@bulkEdit_staff')->name('user.bulkimport.bulkedit_staff');
                 });
 
                 /*Employee*/
@@ -1958,8 +1960,8 @@ Route::prefix('question')->group(function (){
                 /* Bulk import */
                 Route::prefix('bulk-import')->group(function (){
                     Route::any('/','BulkImportContoller@index')->name('bulkimport.index');
-                    Route::any('/blukImportForm/{type?}','BulkImportContoller@blukImportForm')->name('bulkimport.blukImportForm');
-                    Route::any('/blukImporStaff/{slug?}','BulkImportContoller@blukImporStaff')->name('bulkimport.blukImporStaff');
+                    Route::any('/blukImportForm/{type?}/{page?}','BulkImportContoller@blukImportForm')->name('bulkimport.blukImportForm');
+                    Route::any('/blukImporStaff/{slug?}/{page?}','BulkImportContoller@blukImporStaff')->name('bulkimport.blukImporStaff');
                     Route::any('/blukImportShowimportfiles/{type}','BulkImportContoller@showimportfiles')->name('bulkimport.showimportfiles');
                     Route::any('/blukImportShowimportdata/{type}/{id}','BulkImportContoller@showimportdata')->name('bulkimport.showimportdata');
 

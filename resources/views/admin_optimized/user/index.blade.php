@@ -56,62 +56,61 @@
             </button>
           </form>
         @endif
-
-                        <button
-                          type="button"
-                          class="btn btn-label-primary  waves-effect dropdown-toggle"
-                          data-bs-toggle="dropdown"
-                          aria-expanded="false">
-                          <i class="ti ti-copy ti-sm"></i> Bulk Action
-                        </button>
-                        <ul class="dropdown-menu mt-2">
-                          @if($bulk_import)
-                          <li>
-                            <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{route('bulkimport.index')}}">
-                              <i class="ti ti-upload ti-sm"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}
-                            </a>
-                          </li>
-                          @endif
-                          @if(permissionCheck(['view_pending_request','All Permission']))
-                          <li>
-                            <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-request', $user_type) }}">
-                              <i class="ti ti-info-circle me-1"></i> View Pending Request
-                            </a>
-                          </li>
-                          @endif
-                          @if(permissionCheck(['sync_central_domain_enable','All Permission']))
-                            @if(checkMailConfiguration('sync_central_domain_enable') == 'y')
-                            <li>
-                              <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-sync-central', $user_type) }}">
-                                <i class="ti ti-refresh me-1"></i> Sync to Central Server
-                              </a>
-                            </li>
-                            @endif
-                          @endif
-                          @if(permissionCheck(['bulk_reset_password_by_dob','All Permission']))
-                            @if((!$is_staff) && (!$is_teacher))
-                              <li>
-                                <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{ route('user.bulk_reset_password_student') }}">
-                                  <i class="ti ti-info-circle me-1"></i> 
-                                  @if($update_password_settings == 'dob')
-                                    Update Password by DOB(DDMMYYYY)
-                                  @elseif($update_password_settings == 'id')
-                                    Change password to SID
-                                  @endif
-                                </a>
-                              </li>
-                            @endif
-                          @endif
-                          @if(permissionCheck(['student_verify','All Permission']))
-                            @if((!$is_staff) && (!$is_teacher))
-                            <li>
-                              <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.bulk_reset_verification_student') }}">
-                                <i class="ti ti-shield-check text-warning me-1"></i> Student Verify
-                              </a>
-                            </li>
-                            @endif
-                          @endif 
-                        </ul>
+        <button
+          type="button"
+          class="btn btn-label-primary  waves-effect dropdown-toggle"
+          data-bs-toggle="dropdown"
+          aria-expanded="false">
+          <i class="ti ti-copy ti-sm"></i> Bulk Action
+        </button>
+        <ul class="dropdown-menu mt-2">
+          @if($bulk_import)
+          <li>
+            <button class="dropdown-item btn-label-primary pt-2 pb-2 form-import" data-action="{{route('bulkimport.blukImportForm',[$user_type,'user'])}}" data-title="Bulk Import - {{$title}}">
+              <i class="ti ti-upload ti-sm"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}
+            </button>
+          </li>
+          @endif
+          @if(permissionCheck(['view_pending_request','All Permission']))
+          <li>
+            <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-request', $user_type) }}">
+              <i class="ti ti-info-circle me-1"></i> View Pending Request
+            </a>
+          </li>
+          @endif
+          @if(permissionCheck(['sync_central_domain_enable','All Permission']))
+            @if(checkMailConfiguration('sync_central_domain_enable') == 'y')
+            <li>
+              <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-sync-central', $user_type) }}">
+                <i class="ti ti-refresh me-1"></i> Sync to Central Server
+              </a>
+            </li>
+            @endif
+          @endif
+          @if(permissionCheck(['bulk_reset_password_by_dob','All Permission']))
+            @if((!$is_staff) && (!$is_teacher))
+              <li>
+                <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{ route('user.bulk_reset_password_student') }}">
+                  <i class="ti ti-info-circle me-1"></i> 
+                  @if($update_password_settings == 'dob')
+                    Update Password by DOB(DDMMYYYY)
+                  @elseif($update_password_settings == 'id')
+                    Change password to SID
+                  @endif
+                </a>
+              </li>
+            @endif
+          @endif
+          @if(permissionCheck(['student_verify','All Permission']))
+            @if((!$is_staff) && (!$is_teacher))
+            <li>
+              <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.bulk_reset_verification_student') }}">
+                <i class="ti ti-shield-check text-warning me-1"></i> Student Verify
+              </a>
+            </li>
+            @endif
+          @endif 
+        </ul>
 
 
         @if($route_export != null)

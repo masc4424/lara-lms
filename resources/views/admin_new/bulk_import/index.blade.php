@@ -1101,7 +1101,7 @@
           <td class="text-center">
 
             @if(permissionCheck(['bulkimport_bulk_upload','All Permission']))
-            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','staff')}}" data-title="Bulk Import - Staff"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','staff')}}" data-title="Bulk Import - {{__('adminstaticword.Staff')}}"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
             @if(permissionCheck(['bulkimport_bulk_data_modify','All Permission']))
