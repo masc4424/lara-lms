@@ -157,7 +157,7 @@ class BulkImportContoller extends Controller
     return view(view_admin.'.bulk_import.index');
   }
 
-  public function blukImportForm(Request $request, $slug) 
+  public function blukImportForm(Request $request, $slug, $page=NULL) 
   {
     //dd($slug);
     if($slug == 'staff') {
@@ -197,7 +197,7 @@ class BulkImportContoller extends Controller
 
 
 			$formHtml = view(theme_admin.'.bulk_import.import-form', $this->data)->render();
-			return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
+			return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff',['staff',$page])]);
     }
     elseif($slug == 'staff_bulk_data_modify') 
     {
@@ -1468,6 +1468,7 @@ class BulkImportContoller extends Controller
 
       
       $this->data['title'] = ucfirst($slug);
+      $this->data['page'] = 'bulk_import';
       $this->data['route_list'] = route('bulkimport.showimportdata',[$slug,$id]);
       $this->data['bulk_action_url'] = route('bulkimport.index');
       $this->data['bulk_import_header_id'] = $id;
@@ -1786,6 +1787,7 @@ class BulkImportContoller extends Controller
       try {
         $rand_number = rand();
         $slug = $request->input('slug');
+        $page = $request->input('page');
         $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
         $bulk_import_header_id = $request->input('bulk_import_header_id');
 
@@ -1890,9 +1892,14 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>ucfirst($slug).' List']));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
            
-            //return back();
-            return redirect()->route('bulkimport.showimportfiles', [$import_header_data->module_name]);
-
+            if($page == 'user')
+            {
+              return redirect()->route('user.index');
+            }
+            else
+            {
+              return redirect()->route('bulkimport.showimportfiles', [$import_header_data->module_name]);
+            }
           }
           else
           {
@@ -2041,30 +2048,17 @@ class BulkImportContoller extends Controller
 
  
 
-  public function blukImporStaff(Request $request,$slug) 
+  public function blukImporStaff(Request $request,$slug, $page=NULL) 
   {
     $uploaded_file_name=$request->file('formFile')->getClientOriginalName();
-
     $collection = Excel::toCollection([], $request->file('formFile'))->first();
-    //dd($collection[1]);
-
-    /*
-    if(areAllNull($collection[1]))
-    {
-      return back();
-    }
-    else
-    {
-      //dd(123);
-    }*/
-
     $module_name=$slug;
     $status=3; //it will decide from sp;
     $created_by=Auth::User()->id;
     $updated_by=Auth::User()->id;
     $client_id=Auth::User()->client_id;
     $course_id=$request->course_id;
-
+    $page = ($page != NULL) ? $page.'.' : NULL;
     if(($slug == 'teacher'))
     {
 
@@ -2267,7 +2261,7 @@ class BulkImportContoller extends Controller
     
     if($slug == 'staff')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route($page.'bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'staff_bulk_data_modify')
     {
@@ -2644,6 +2638,7 @@ class BulkImportContoller extends Controller
         ->first();
 
         $this->data['title'] = $this->data['row']->c1;
+        $this->data['page'] = 'bulk_import';
         $this->data['parent_title'] = __('adminstaticword.Staff');
         $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'staff', 'id' => $this->data['row']->bulk_import_header_id]);        $this->data['is_student'] = false;
         //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;

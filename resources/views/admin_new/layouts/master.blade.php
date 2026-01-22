@@ -475,6 +475,25 @@
                   </form>
                 </div>
               </div>
+              <div class="modal fade" data-id="importModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <form class="modal-content" id="validation-import-form" method="post" action="" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
+                        {{ __('adminstaticword.cancel') }}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
               <div class="modal fade" data-id="exportModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                   <form class="modal-content" id="export-form" method="post" action="" enctype="multipart/form-data">
@@ -512,64 +531,63 @@
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div class="modal fade" data-id="discardModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
-              <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content">
-                  <div class="modal-header justify-content-center">
-                    <h5 class="modal-title text-center" id="discardModalTitle"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                  </div>
-                  <div class="modal-body">
-                    
-                  </div>
-                  <div class="modal-footer justify-content-center">
-                    <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
-                    <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
-                      {{ __('adminstaticword.cancel') }}
-                    </button>
-                    
+              <div class="modal fade" data-id="discardModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="discardModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
+                        {{ __('adminstaticword.cancel') }}
+                      </button>
+                      
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="modal fade" data-id="reqresModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
-              <div class="modal-dialog modal-lg modal-dialog-centered">
-                <form class="modal-content">
-                  {{ csrf_field() }}
-                  <div class="modal-header justify-content-center">
-                    <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                  </div>
-                  <div class="modal-body">
-                    
-                  </div>
-                </form>
+              <div class="modal fade" data-id="reqresModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <form class="modal-content">
+                    {{ csrf_field() }}
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                  </form>
+                </div>
               </div>
-            </div>
-            <div class="modal fade" data-id="appoveModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
-              <div class="modal-dialog modal-lg modal-dialog-centered">
-                <form class="modal-content" id="validation-form" method="post" action="" enctype="multipart/form-data">
-                  {{ csrf_field() }}
-                  <div class="modal-header justify-content-center">
-                    <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                  </div>
-                  <div class="modal-body">
-                    
-                  </div>
-                  <div class="modal-footer justify-content-center">
-                    <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
-                    <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
-                      {{ __('adminstaticword.cancel') }}
-                    </button> 
-                  </div>
-                </form>
+              <div class="modal fade" data-id="appoveModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <form class="modal-content" id="validation-form" method="post" action="" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
+                        {{ __('adminstaticword.cancel') }}
+                      </button> 
+                    </div>
+                  </form>
+                </div>
               </div>
-            </div>
-            <div class="offcanvas offcanvas-end side_modal w-50" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
-              <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
+              <div class="offcanvas offcanvas-end side_modal w-50" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+                <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
+                </div>
               </div>
             </div>
             <!-- / Content -->

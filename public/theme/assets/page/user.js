@@ -491,6 +491,91 @@ window.onload = (function () {
 
   });
 
+  $('#validation-import-form').validate({
+    rules: {
+      role: {
+        required: true,
+      },
+      formFile: {
+        required: true,
+        extension: 'xlsx'
+      },
+      academic_group_id: {
+        required: true,
+      },
+      academic_struct_id: {
+        required: true,
+      }
+    },
+    messages: {
+      role: {
+        required: "Please select role",
+      },
+      formFile: {
+        required: "Please upload file",
+        extension:"Please upload a .xlsx file format",
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    },
+    submitHandler: function(form){
+      var formData = new FormData(document.getElementById("validation-import-form"));
+      $.ajax({
+        url: $(form).attr('action'),
+        data: formData,
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        success: function(response) {
+          console.log(response);
+          $('.modal[data-id="importModal"]').modal('hide');
+          if(response.error) {
+            Swal.fire({
+              title: 'Warning',
+              text:  response.error,
+              //html:  ajaxError(response.error),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+            //loadDT(dt_ajax_table, config);
+            var newsuccessdetails = response.success_details  + '<span class="h6">Please review the log and validate the records before saving the data into the system.</span>';
+            Swal.fire({
+              title: response.success,
+              html:  newsuccessdetails,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }).then(function() {
+              if(response.success)
+              {
+                window.location = response.redirect;
+              }
+              
+            });
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong. Please check the data in your file — some entries may be missing or incorrectly formatted.");
+        }
+      });
+    }
+  });
+
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
@@ -520,6 +605,42 @@ window.onload = (function () {
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
           loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
+  $(document).on('click', '.form-import', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+        console.log(ajaxFormUrl);
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="importModal"] .modal-title').html(title);
+        $('.modal[data-id="importModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="importModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="importModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="importModal"]').modal('hide');
+        } else {
+          //$('.modal[data-id="importModal"] form').attr('id','stfFrm');
+          $('.modal[data-id="importModal"] form').attr('action',data.action);
+          $('.modal[data-id="importModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="importModal"] .modal-body').html(data.html);
+          $('.modal[data-id="importModal"]').modal('show');
         }
 
       },
