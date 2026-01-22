@@ -346,6 +346,13 @@ window.onload = (function () {
       data.evaluator_submition_date = submitInput.val();
       data.evaluator_reback_date = rebackInput.val();
       data.evaluation_status = statusSelect.val();
+
+      if (data.evaluation_status === 'rb') {
+        if (!data.evaluator_reback_date || data.evaluator_reback_date.trim() === '') {
+          toastr.error('Return date is required for evaluation return status');
+          return false;
+        }
+      }
     } 
     else if (section === 'scrutiny') {
       let scrutReceptInput = $('#scrutinizer_recept_date_' + top_sheet_details_id);
@@ -364,6 +371,13 @@ window.onload = (function () {
       data.scrutinizer_submition_date = scrutSubmitInput.val();
       data.scrutinizer_reback_date = scrutRebackInput.val();
       data.scrutinizer_status = scrutStatusSelect.val();
+
+      if (data.scrutinizer_status === 'rb') {
+        if (!data.scrutinizer_reback_date || data.scrutinizer_reback_date.trim() === '') {
+          toastr.error('Return date is required for scrutiny return status');
+          return false;
+        }
+      }
     }
     else if (section === 'head_examiner') {
       let headReceptInput = $('#head_examiner_recept_date_' + top_sheet_details_id);
@@ -382,6 +396,13 @@ window.onload = (function () {
       data.head_examiner_submition_date = headSubmitInput.val();
       data.head_examiner_reback_date = headRebackInput.val();
       data.head_examiner_status = headStatusSelect.val();
+
+      if (data.head_examiner_status === 'rb') {
+        if (!data.head_examiner_reback_date || data.head_examiner_reback_date.trim() === '') {
+          toastr.error('Return date is required for head of examiner return status');
+          return false;
+        }
+      }
     }
 
     $.ajax({
