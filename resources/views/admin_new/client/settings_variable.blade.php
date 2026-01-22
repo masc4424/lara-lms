@@ -373,6 +373,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                               </label>
                                             </div>
                                           </div>
+                                          <div class="col-md-6 mt-3">
+                                            <div class="list-group">
+                                              <label class="list-group-item">
+                                                <input class="form-check-input me-1" type="checkbox" name="is_required_exam_manual_submit" value="1" @if(isset($settings->is_required_exam_manual_submit) && ($settings->is_required_exam_manual_submit =='y')) checked @endif>
+                                                Require Manual Exam Submission
+                                              </label>
+                                            </div>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
