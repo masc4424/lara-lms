@@ -468,6 +468,11 @@ class CourseContainExamSetupController extends Controller
           'created_by'=>Auth::User()->id
     		];
         //dd($examConfigurationData);
+        if($request->type == 'quiz') {
+          $examConfigurationData['answer_sheet'] = 'ue'; 
+        } else{
+          $examConfigurationData['answer_sheet'] = 'onf'; 
+        }
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
 

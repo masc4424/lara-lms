@@ -227,7 +227,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 
 			</div>
 
-			<div class="row mt-4">
+			{{-- <div class="row mt-4">
 				<div class="col-md-6 col-xs-12 negative-marks-container">
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
@@ -247,7 +247,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					</div>
 				</div>			
 
-			</div>
+			</div> --}}
 			
 		</div>
 	</div>
