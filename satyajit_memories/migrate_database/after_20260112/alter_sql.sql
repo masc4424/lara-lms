@@ -16,3 +16,9 @@ AFTER student_academic_structure_method;
  
 ALTER TABLE adm_mst_result_formate_marks_divition
 ADD COLUMN is_fail ENUM('y','n') DEFAULT 'n' AFTER description;
+
+ALTER TABLE `adm_tran_schedule_admit_card`
+CHANGE `admit_card_number` `admit_card_number` varchar(256) NOT NULL AFTER `registration_no`;
+
+ALTER TABLE `adm_client_settings_value`
+ADD COLUMN `is_required_exam_manual_submit` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `lesson_plan_assesment_quiz_assign_student_manually`;
