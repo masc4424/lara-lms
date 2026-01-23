@@ -261,9 +261,12 @@
                       <div class="d-flex justify-content-center align-items-center" style="height: 31px;">
                         @php
                             // Get scrutinizer marks
-                            $scrutinizerMarks = isset($results_scutinizer[$student->assign_exam_teacher_student_id][$question->examination_question_id]) 
-                                ? $results_scutinizer[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage 
-                                : 0;
+                            $scrutinizerMarks = isset(
+                              $results_scutinizer[$student->assign_exam_teacher_student_id][$question->examination_question_id]
+                            )
+                            ? $results_scutinizer[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage
+                            : null;
+
                             
                             // Get evaluator marks for same student (using the $evaluatorStudent defined at row start)
                             $evaluatorMarks = 0;
@@ -271,7 +274,9 @@
                                 $evaluatorMarks = $results[$evaluatorStudent->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
                             }
                             
-                            $displayMarks = $scrutinizerMarks > 0 ? $scrutinizerMarks : $evaluatorMarks;
+                            $displayMarks = $scrutinizerMarks !== null ? $scrutinizerMarks : $evaluatorMarks;
+
+
                         @endphp
                         <span class="marks-display"
                               data-question-id="{{ $question->examination_question_id }}"
@@ -454,36 +459,31 @@
                     <td class="border text-center" style="min-width: 100px;">
                       <div class="d-flex justify-content-center align-items-center" style="height: 31px;">
                         @php
-                            // Get head examiner marks for THIS head examiner's assignment
-                            $headExaminerMarks = isset($results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id]) 
-                                ? $results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage 
-                                : 0;
-                            
-                            // Get scrutinizer marks for the SAME STUDENT (using assign_exam_student_id as the key)
-                            $scrutinizerMarks = 0;
-                            
-                            // Find the scrutinizer's assign_exam_teacher_student_id for this student
-                            $scrutinizerStudent = collect($teacher_student_scutinizer)
-                                ->firstWhere('assign_exam_student_id', $student->assign_exam_student_id);
-                            
-                            if ($scrutinizerStudent && isset($results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id][$question->examination_question_id])) {
-                                $scrutinizerMarks = $results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
-                            }
-                            
-                            // If no scrutinizer marks, fall back to evaluator marks
-                            $evaluatorMarks = 0;
-                            if ($scrutinizerMarks == 0) {
-                                $evaluatorStudent = collect($teacher_student)
-                                    ->firstWhere('assign_exam_student_id', $student->assign_exam_student_id);
-                                
-                                if ($evaluatorStudent && isset($results[$evaluatorStudent->assign_exam_teacher_student_id][$question->examination_question_id])) {
-                                    $evaluatorMarks = $results[$evaluatorStudent->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
-                                }
-                            }
-                            
-                            // Priority: Head Examiner > Scrutinizer > Evaluator
-                            $displayMarks = $headExaminerMarks > 0 ? $headExaminerMarks : ($scrutinizerMarks > 0 ? $scrutinizerMarks : $evaluatorMarks);
+                          // Head Examiner
+                          $headExaminerMarks = null;
+                          if (isset($results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id])) {
+                            $headExaminerMarks = $results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
+                          }
+
+                          //  Scrutinizer
+                          $scrutinizerMarks = null;
+                          $scrutinizerStudent = collect($teacher_student_scutinizer)->firstWhere('assign_exam_student_id', $student->assign_exam_student_id);
+
+                          if ($scrutinizerStudent && isset($results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id][$question->examination_question_id])) {
+                            $scrutinizerMarks = $results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
+                          }
+
+                          //  Evaluator
+                          $evaluatorMarks = null;
+                          $evaluatorStudent = collect($teacher_student)->firstWhere('assign_exam_student_id', $student->assign_exam_student_id);
+
+                          if ($evaluatorStudent && isset($results[$evaluatorStudent->assign_exam_teacher_student_id][$question->examination_question_id])) {
+                            $evaluatorMarks = $results[$evaluatorStudent->assign_exam_teacher_student_id][$question->examination_question_id]->weightage;
+                          }
+
+                          $displayMarks = $headExaminerMarks !== null ? $headExaminerMarks : ($scrutinizerMarks !== null ? $scrutinizerMarks : ($evaluatorMarks ?? 0));
                         @endphp
+
                         <span class="marks-display"
                               data-question-id="{{ $question->examination_question_id }}"
                               data-student-id="{{ $student->assign_exam_student_id }}"
