@@ -108,6 +108,11 @@ class CourseAssignmentController extends Controller
                         $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]).'" class="dropdown-item">View Assignment</a>
                         <div class="dropdown-divider"></div>
                         ';
+                        $btn .= '<a href="'.route('admin.checkIndividualPaper', ['a', $row->media_content]).'" 
+                               class="dropdown-item">
+                            View Submissions
+                              </a>
+                            <div class="dropdown-divider"></div>';
                     
                       $btn .= '<form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->exam_name.'" action="'.route("course.delete_content",[$row->course_id, $row->course_structure_content_session_id]).'" method="post">
                       '.csrf_field().'
@@ -117,6 +122,7 @@ class CourseAssignmentController extends Controller
 
                     </div>
                     </div>';
+                 
             $btn.= '<a href="'.route('course_contain_exam_setup.edit', [$row->examination_id,$row->course_id,$row->course_structure_id]).'" class="btn btn-sm btn-icon item-edit" ><i class="text-primary ti ti-pencil"></i></a>';
 
             return $btn;

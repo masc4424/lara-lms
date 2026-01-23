@@ -52,12 +52,12 @@
 </div>
 
 <div class="row g-2 mb-2">
-  <div class="accordion mt-2" id="accordionExample">
-    <div class="card accordion-item">
+ <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item active">
       <h2 class="accordion-header" id="headingTwo">
         <button
           type="button"
-          class="accordion-button collapsed"
+          class="accordion-button"
           data-bs-toggle="collapse"
           data-bs-target="#accordionTwo"
           aria-expanded="true"
@@ -67,7 +67,7 @@
       </h2>
       <div
         id="accordionTwo"
-        class="accordion-collapse collapse"
+        class="accordion-collapse collapse show"
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">

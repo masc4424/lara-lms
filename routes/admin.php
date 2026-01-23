@@ -2914,7 +2914,18 @@ Route::get('/student_summary_from_mytask_live/{id}','AdminLiveExamController@stu
 Route::get('/confirm-paper-checked-live/{id}','AdminLiveExamController@confirm_paper_checked')->name('examination.confirm_paper_checked.live');
 Route::post('/result-process-live/{id}/{elp_schedule_id?}','AdminLiveExamController@result_process')->name('examination.result_process.live');
 
+Route::get('admin-check-individual-paper/{exam_type}/{id}/{elps_id?}','StudentSummaryController@checkIndividualPaper')->name('admin.checkIndividualPaper');
+Route::get('admin-check-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkBulkPapers')->name('admin.checkBulkPapers');
+Route::get('admin-check-edit-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkEditBulkPapers')->name('admin.checkEditBulkPapers');
+Route::get('/admin-marks-edit/{student_id?}', 'StudentSummaryController@marksEdit')->name('admin.marks_edit');
+Route::any('/admin-save-marks-edit','StudentSummaryController@save_marks_edit')->name('admin.examination.save_marks_edit');
 
+
+Route::any('/admin-evaluation-marking/{id}','StudentSummaryController@evaluation_marking')->name('admin.examination.evaluation_marking');
+Route::any('/admin-save-evaluation','StudentSummaryController@save_evaluation')->name('admin.examination.save_evaluation');
+Route::any('/admin-upload-evaluation-annotation','StudentSummaryController@upload_annotation')->name('admin.examination.upload_annotation');
+
+Route::any('/student_summary/{id}','StudentSummaryController@studentSummary')->name('admin.assignments.student_summary');
 
 
 Route::prefix('live-exam')->group(function (){

@@ -265,12 +265,18 @@ public function index(Request $request, $id)
         return DataTables::of($query)
             ->addIndexColumn()
             ->addColumn('schedule_exam', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
-                if($row->total_student) {
-                    $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('course_contain_exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+
+                if(empty($row->start_time) || empty($row->end_at)){
+                    return '-';
                 }
-                return $btn;
-            })
+
+                return '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div>
+                        <small class="text-muted">
+                          Ends on '.((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) 
+                          ? 'same day' 
+                          : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'
+                        </small>';
+             })
             ->addColumn('due_date', function ($row) {
                 $dueDate = $row->due_date ?? $row->end_at;
 
@@ -331,7 +337,8 @@ public function index(Request $request, $id)
                                class="dropdown-item '.$disabledClass.'"
                             '.$disabledAttr.' '.$tooltip.'>
                             View Submissions
-                              </a>';
+                              </a>
+                              <div class="dropdown-divider"></div>';
 
                 if (
                     $row->result_process_status != 'c' &&
