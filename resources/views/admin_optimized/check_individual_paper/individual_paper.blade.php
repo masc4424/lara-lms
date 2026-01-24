@@ -67,7 +67,7 @@
       </div>
       
       <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
-      @if(permissionCheck(['teacher_publish_result','All Permission']))
+{{--      @if(permissionCheck(['teacher_publish_result','All Permission'])) --}}
         {{--@if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam) --}}
         @if(
             $exam_details->result_process_status != 'c' &&
@@ -75,7 +75,7 @@
             $result_details->total_student_result_publish > 0
         )
         <div>
-          <form method="post" action="{{route('teacher.assignments.publish_result')}}">
+          <form method="post" action="{{route('admin.assignments.publish_result')}}">
             {{csrf_field()}}
             <input type="hidden" name="examination_id" value="{{$exam_details->examination_id}}"/>
             <button type="submit" class="btn btn-success">Publish result</button>
@@ -85,7 +85,7 @@
         
         <div><button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button></div>
         @endif
-      @endif
+     {{-- @endif --}}
     </div>
   </div>
 </div>
@@ -160,5 +160,5 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('admin.checkIndividualPaper',[$exam_details->exam_type,$id])}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/check_individual_paper.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/admin_check_individual_paper.js?v=".time())}}'></script>
 @endsection
