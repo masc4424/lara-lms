@@ -341,7 +341,6 @@ class ExamReviewEnrollmentController extends Controller
         $current_program = ProgramStudentModel::where('user_id', Auth::user()->id)
                                             ->where('is_active', '=', 'y')
                                             ->first();
-
         $current_program_id = $current_program ? $current_program->program_id : null;
         if (!$current_program_id) {
             return redirect()->back()->with('error', 'No active program found for the student.');

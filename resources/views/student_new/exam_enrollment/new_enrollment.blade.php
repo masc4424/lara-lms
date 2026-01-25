@@ -96,7 +96,7 @@
             <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
               <div>
                 <div>
-                  <h5 id="accordionHeaderText">Current Semester</h5>
+                  <h5 id="accordionHeaderText">{{ $program_name }}</h5>
                 </div>
               </div>
             </button>
@@ -200,7 +200,7 @@
       </div>
     </div>
   </div>
-  @if ($backlog_count > 0)
+  {{-- @if ($backlog_count > 0)
     <div class="card">
       <div class="card-header">Semester Backlogs</div>
       <div class="card-body">
@@ -304,7 +304,7 @@
         </div>
       </div>
     </div>
-  @endif
+  @endif --}}
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
