@@ -29,6 +29,7 @@ use App\Models\ActivityLog;
 use App\Models\ExamScheduleReviewModel;
 use App\AwardModel;
 use App\DegreeTypeModel;
+use App\ClientSettingsValueModel;
 
 class ExamReviewEnrollmentController extends Controller
 {
