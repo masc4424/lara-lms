@@ -287,7 +287,7 @@ class ExamEnrollmentController extends Controller
                                         ->where('is_active', '=', 'y')
                                         ->first();
 
-        $current_program_id = $current_program ? $current_program->program_id : null;
+        $current_program_id = $application ? $application->program_id : null;
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
             ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
             ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')

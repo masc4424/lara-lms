@@ -58,6 +58,7 @@ class TopsheetController extends Controller
        ->leftjoin('users as u3', 'u3.id', 'adm_tran_top_sheet_details.head_examiner')
        ->select(
           'es.schedule_title',
+          'es.final_role_of_paper_checker',
           'c.course_name',
           'c.course_code',
           'esf.foil_number',
@@ -250,6 +251,7 @@ class TopsheetController extends Controller
     } 
     else 
     {
+      $this->data['final_role_of_paper_checker'] = ExamScheduleModel::where('client_id', Auth::user()->client_id)->value('final_role_of_paper_checker');
       $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
       return view(theme_admin.'.top_sheet.index',$this->data);
     }

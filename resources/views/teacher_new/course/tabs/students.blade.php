@@ -44,10 +44,12 @@
     <div class="col-md-8 col-lg-6">
       <div class="card text-center mb-3">
         <div class="card-body">
-          <h5 class="card-title">In order to enroll students, please create sections first</h5>
-          <a href="{{route('course.section',$row->id)}}" class="btn btn-primary waves-effect waves-light mt-4">
+          {{-- Teacher should not create section --}}
+          <h5 class="card-title">No section found!</h5>
+          {{-- <h5 class="card-title">In order to enroll students, please create sections first</h5> --}}
+          {{-- <a href="{{route('course.section',$row->id)}}" class="btn btn-primary waves-effect waves-light mt-4">
             <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Section") }}
-          </a>
+          </a> --}}
         </div>
       </div>
     </div>

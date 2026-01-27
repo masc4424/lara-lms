@@ -39,11 +39,11 @@
 
       @if($firstCourse)
         <div class="row">
-          <div class="col-md-3">
+          <div class="col-md-2">
             <span class="text-secondary">Exam Type</span>
             <span>{{$firstCourse->exam_type}}</span>
           </div>
-          <div class="col-md-2">
+          <div class="col-md-3">
             <span class="text-secondary">Term</span>
             <span>{{$firstCourse->term}}</span>
           </div>

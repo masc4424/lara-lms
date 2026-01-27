@@ -68,6 +68,10 @@ class CourseQuizzesController extends Controller
         'e.examination_id',
         'elps.start_time',
         'elps.end_time as end_at',
+        'elps.due_date',
+        'e.status',
+        'e.result_publish_type',
+        'e.result_process_status',
         'e.name as exam_name',
         'cs.course_id',
         'cs.course_structure_id',
@@ -77,6 +81,15 @@ class CourseQuizzesController extends Controller
         'cc.media_content',
 
         DB::raw("
+            COUNT(DISTINCT asgn_exm.student_id) AS total_student,
+            COUNT(
+                DISTINCT IF(
+                    asgn_exm.start_time IS NOT NULL 
+                    AND asgn_exm.end_at IS NOT NULL,
+                    asgn_exm.student_id,
+                    NULL
+                )
+            ) AS total_student_give_exam,
             CASE 
                 WHEN (elps.start_time IS NULL AND elps.end_time IS NULL) 
                       THEN 'not_scheduled'
@@ -102,6 +115,39 @@ class CourseQuizzesController extends Controller
       
       return DataTables::of($query)
         ->addIndexColumn()
+        ->addColumn('schedule_exam', function($row){
+            $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+            if($row->total_student) {
+                $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('course_contain_exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+            }
+            return $btn;
+        })
+        ->addColumn('due_date', function ($row) {
+            $dueDate = $row->due_date ?? $row->end_at;
+
+            if (!$dueDate) {
+                return '-';
+            }
+
+            $due = \Carbon\Carbon::parse($dueDate);
+            $today = now()->startOfDay();
+            $dueDay = $due->copy()->startOfDay();
+
+            if ($today->gt($dueDay)) {
+                $daysPast = $dueDay->diffInDays($today);
+                return '<span class="fw-medium">'
+                    . $daysPast . ' day' . ($daysPast > 1 ? 's' : '') . ' past due'
+                    . '</span>';
+            }
+
+            return $due->format('d-M-Y') . ' at ' . $due->format('h:i A');
+        })
+        ->addColumn('submitted', function ($row) {
+            return $row->total_student_give_exam ?? 0;
+        })
+        ->addColumn('not_submitted', function ($row) {
+            return max(0, ($row->total_student ?? 0) - ($row->total_student_give_exam ?? 0));
+        })
         ->addColumn('action', function($row){
             $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -129,7 +175,7 @@ class CourseQuizzesController extends Controller
             return $btn;
         })
 
-        ->rawColumns(['action'])
+        ->rawColumns(['schedule_exam', 'due_date', 'action'])
         ->make(true);
     } else {
       $this->data['row'] = Course::find($id);

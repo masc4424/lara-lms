@@ -21,6 +21,8 @@ use App\CoursePageModel;
 use App\Course;
 use App\Terms;
 use App\ExaminationModel;
+use App\SectionModel;
+use App\CommonModel;
 
 
 class CourseAssignmentController extends Controller
@@ -32,7 +34,7 @@ class CourseAssignmentController extends Controller
    * @return \Illuminate\Http\Response
   */
 
-  public function index(Request $request, $id)
+   public function index(Request $request, $id)
   {
     $user_id = Auth::id();
     if ($request->ajax()) {
@@ -53,7 +55,16 @@ class CourseAssignmentController extends Controller
             });								
         
         })
-        ->where('e.exam_type', '=', 'a')
+        ->where('e.exam_type', '=', 'a');
+
+        $section_id = $request->section_id;
+
+        if (!empty($section_id)) {
+            $query->where(function($q) use ($section_id) {
+                $q->where('cs.section_id', $section_id); 
+            });
+        }
+
       //   ->where(function ($query) use ($user_id) {
       //     // Apply the condition based on `created_by`
       //     $query->where('cscs.created_by', $user_id)
@@ -62,7 +73,7 @@ class CourseAssignmentController extends Controller
       //                     ->where('cscs.is_active', 'y');
       //           });
       // })
-        ->select(
+        $query->select(
             'e.exam_type',
             'e.examination_id',
             'elps.start_time',
@@ -108,7 +119,11 @@ class CourseAssignmentController extends Controller
                         $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]).'" class="dropdown-item">View Assignment</a>
                         <div class="dropdown-divider"></div>
                         ';
-                    
+                            $btn .= '<a href="'.route('admin.checkIndividualPaper', ['a', $row->media_content]).'" 
+                                class="dropdown-item">
+                                View Submissions
+                                </a>
+                                <div class="dropdown-divider"></div>';
                       $btn .= '<form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->exam_name.'" action="'.route("course.delete_content",[$row->course_id, $row->course_structure_content_session_id]).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -117,6 +132,7 @@ class CourseAssignmentController extends Controller
 
                     </div>
                     </div>';
+                 
             $btn.= '<a href="'.route('course_contain_exam_setup.edit', [$row->examination_id,$row->course_id,$row->course_structure_id]).'" class="btn btn-sm btn-icon item-edit" ><i class="text-primary ti ti-pencil"></i></a>';
 
             return $btn;
@@ -124,7 +140,22 @@ class CourseAssignmentController extends Controller
         ->rawColumns(['action'])
         ->make(true);
     } else {
-      $this->data['row'] = Course::find($id);
+        $course = Course::find($id);
+        $course->title = $course->title . ' (' . $course->course_code . ')';
+
+        $parentChildAccountwithnull = CommonModel::parentChildAccountStructureWithNull(Auth::User()->last_login_auth_struct);
+
+        $sections_list = SectionModel::courseSection($id, null, $parentChildAccountwithnull);
+
+        $section_id = null;
+        if(count($sections_list) > 0 && $course->contain_seperation == 'n') {
+            $section_id = $sections_list[0]->section_id;
+        }
+
+        $this->data['row'] = $course;
+        $this->data['sections_list'] = $sections_list; 
+        $this->data['section_id'] = $section_id; 
+
        $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
 
       $this->data['title'] = __('adminstaticword.Assignment');
@@ -133,6 +164,7 @@ class CourseAssignmentController extends Controller
       return view(theme_admin.'.course.form', $this->data);
     }
   }
+
   
        
 }

@@ -122,14 +122,14 @@ class ExamEnrollmentController extends Controller
                 if ($exam_enrolment_student_method == 'paba') {
                     $courses = $courses->join('adm_tran_examination_schedule_application as esa', function ($join) use($current_program_id) {
                         $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
-                            ->where('esa.student_id', '=', Auth::user()->id)
-                            ->where('esa.program_id', '=', $current_program_id);
+                            ->where('esa.student_id', '=', Auth::user()->id);
+                            // ->where('esa.program_id', '=', $current_program_id);
                     });
                 } else {
                     $courses = $courses->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use($current_program_id) {
                         $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
-                            ->where('esa.student_id', '=', Auth::user()->id)
-                            ->where('esa.program_id', '=', $current_program_id);
+                            ->where('esa.student_id', '=', Auth::user()->id);
+                            // ->where('esa.program_id', '=', $current_program_id);
                     });
                 }
 
@@ -256,85 +256,85 @@ class ExamEnrollmentController extends Controller
                     else{
                         if (strtolower($row['status']) == 'p') {
                         
-                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
-                            $btn .= '<a href="' . route('student.exam-enrollment.dabs_create', parameters: ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-warning">
-                                        Incomplete Form
-                                     </a>';
-                        }
-                        if($student_view_schedule_info) {
-                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
-                                    <i class="ti ti-info-circle"></i>
-                                 </a>';
-                        }
-                    } 
-                    elseif (strtolower($row['status']) == 'sa') {
-                        $btn .= '<a href="' . route('student.exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
-                                    <i class="ti ti-eye"></i>
-                                 </a>';   
-                        if($student_view_schedule_info) {  
-                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
-                                 <i class="ti ti-info-circle"></i>
-                              </a>'; 
-                        }      
-                    }                      
-                    elseif (strtolower($row['status']) == 'wp') {
-                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
-                            $btn .= '<a href="' . route('student.exam-enrollment.pay_now', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id]). '" class="btn btn-sm btn-success">
-                                        Pay Now
+                            if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
+                                $btn .= '<a href="' . route('student.exam-enrollment.dabs_create', parameters: ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-warning">
+                                            Incomplete Form
+                                        </a>';
+                            }
+                            if($student_view_schedule_info) {
+                            $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                        <i class="ti ti-info-circle"></i>
                                     </a>';
+                            }
+                        } 
+                        elseif (strtolower($row['status']) == 'sa') {
+                            $btn .= '<a href="' . route('student.exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                                        <i class="ti ti-eye"></i>
+                                    </a>';   
+                            if($student_view_schedule_info) {  
+                            $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                    <i class="ti ti-info-circle"></i>
+                                </a>'; 
+                            }      
+                        }                      
+                        elseif (strtolower($row['status']) == 'wp') {
+                            if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
+                                $btn .= '<a href="' . route('student.exam-enrollment.pay_now', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id]). '" class="btn btn-sm btn-success">
+                                            Pay Now
+                                        </a>';
+                            }
+                    
+                            $btn .= '<a href="' . route('student.exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                                        <i class="ti ti-eye"></i>
+                                    </a>';
+                            if($student_view_schedule_info) {
+                            $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                    <i class="ti ti-info-circle"></i>
+                                </a>';
+                            }
                         }
-                
-                        $btn .= '<a href="' . route('student.exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
-                                    <i class="ti ti-eye"></i>
-                                 </a>';
-                        if($student_view_schedule_info) {
-                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
-                                 <i class="ti ti-info-circle"></i>
-                              </a>';
-                        }
-                    }
-                
-                    elseif (strtolower($row['status']) == 'c') {
-                        $btn .= '<a href="' . route('student.exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
-                                    <i class="ti ti-eye"></i>
-                                 </a>';
-                        if($student_view_schedule_info) {
-                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
-                                 <i class="ti ti-info-circle"></i>
-                              </a>';
-                        }
-                
+                    
+                        elseif (strtolower($row['status']) == 'c') {
+                            $btn .= '<a href="' . route('student.exam-enrollment.dabs_review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                                        <i class="ti ti-eye"></i>
+                                    </a>';
+                            if($student_view_schedule_info) {
+                            $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                    <i class="ti ti-info-circle"></i>
+                                </a>';
+                            }
+                    
 
-                    }
-                    elseif (strtolower($row['status']) == 'r') {
-                        
-                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
-                            $btn .= '<a href="' . route('student.exam-enrollment.dabs_create', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-danger">
-                                        Re-fill Form
-                                     </a>';
                         }
-                        
-                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
-                                    <i class="ti ti-eye"></i>
-                                 </a>';
-                        if($student_view_schedule_info) {
-                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
-                                    <i class="ti ti-info-circle"></i>
-                                 </a>';
+                        elseif (strtolower($row['status']) == 'r') {
+                            
+                            if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
+                                $btn .= '<a href="' . route('student.exam-enrollment.dabs_create', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-danger">
+                                            Re-fill Form
+                                        </a>';
+                            }
+                            
+                            $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
+                                        <i class="ti ti-eye"></i>
+                                    </a>';
+                            if($student_view_schedule_info) {
+                            $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                        <i class="ti ti-info-circle"></i>
+                                    </a>';
+                            }
+                        } 
+                        else{                        
+                            if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
+                                $btn .= '<a href="' . route('student.exam-enrollment.dabs_create', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-primary">
+                                            Enrollment Form
+                                        </a>';
+                            }
+                            if($student_view_schedule_info) {
+                            $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                        <i class="ti ti-info-circle"></i>
+                                    </a>';  
+                            }
                         }
-                    } 
-                    else{                        
-                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
-                            $btn .= '<a href="' . route('student.exam-enrollment.dabs_create', ['examination_schedule_id' => $row['examination_schedule_id'], 'program_id' => $current_program_id, 'university_program_id' => $row['university_program_id']]) . '" class="btn btn-sm btn-primary">
-                                        Enrollment Form
-                                     </a>';
-                        }
-                        if($student_view_schedule_info) {
-                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
-                                    <i class="ti ti-info-circle"></i>
-                                 </a>';  
-                        }
-                    }
                     }
                     
                 
@@ -637,7 +637,12 @@ class ExamEnrollmentController extends Controller
                                         ->where('is_active', '=', 'y')
                                         ->first();
 
-        $current_program_id = $current_program ? $current_program->program_id : null;
+        $application = ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
+                                                    ->where('student_id', Auth::user()->id)
+                                                    ->first();
+
+        $current_program_id = $application ? $application->program_id : null;
+        
         if (!$current_program_id) {
             return redirect()->back()->with('error', 'No active program found for the student.');
         }
@@ -761,11 +766,14 @@ class ExamEnrollmentController extends Controller
             $backlog_result[$backlogcourse->program_id][]=$backlogcourse;
         }
 
-        $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
-                                                ->where('is_active','=','y')
-                                                ->first()->program_id;
+        // $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
+        //                                         ->where('is_active','=','y')
+        //                                         ->first()->program_id;
+        $program = ProgramModel::find($current_program_id);
+        $program_name = $program->name;
 
         $this->data['current_program_id'] = $current_program_id;
+        $this->data['program_name'] = $program_name;
         $this->data['count'] = $courses->count();
         $this->data['backlogcourses'] = $backlogcourses;
         $this->data['backlog_result'] = $backlog_result;

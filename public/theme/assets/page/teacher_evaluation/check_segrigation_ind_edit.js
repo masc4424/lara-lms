@@ -128,6 +128,20 @@ $(function () {
         }
     }
 
+    function areAllMarksFilled() {
+        let allFilled = true;
+
+        $('.marks-input').each(function () {
+            const val = $(this).val();
+
+            if (val === '' || val === null || val === undefined) {
+                allFilled = false;
+                $(this).addClass('is-invalid');
+            }
+        });
+        return allFilled;
+    }
+
     function validateMarksInput() {
         let isValid = true;
         let errorMessages = [];
@@ -135,6 +149,13 @@ $(function () {
 
         $('.validation-message').hide().text('');
         $('.marks-input').removeClass('is-invalid');
+
+        if (!areAllMarksFilled()) {
+            return {
+                isValid: false,
+                allSectionsComplete: false
+            };
+        }
 
         // Validate only individual marks against max marks (max-attempt validation removed)
         $('.marks-input').each(function () {
@@ -225,6 +246,12 @@ $(function () {
     }
 
     function updateSubmitButtonState() {
+        // If ANY marks input is empty → disable submit
+        if (!areAllMarksFilled()) {
+            $submitBtn.addClass('disabled');
+            return;
+        }
+
         // Check if all inputs are empty
         const allEmpty = $('.marks-input').toArray().every(input => {
             const val = $(input).val();
@@ -300,7 +327,12 @@ $(function () {
         let totalMarksValid = true;
         let totalInputValid = true;
         let expectedScoreValid = true;
-        
+
+        if (!areAllMarksFilled()) {
+            $submitBtn.addClass('disabled');
+            return false;
+        }
+
         if ($('#totalMarksInput').length) {
             const totalInput = parseFloat($('#totalMarksInput').val()) || 0;
             const expectedScore = parseFloat($('#totalMarksInput').data('expected-score')) || 0;
