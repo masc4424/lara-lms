@@ -695,6 +695,8 @@ Route::prefix('question')->group(function (){
                 Route::any('change-academic-info/{id}','StudentController@ChangeAcadmicInfo')->name('student.ChangeAcadmicInfo');
                 Route::post('update-academic-info', 'StudentController@UpdateAcadmicInfo')->name('student.UpdateAcadmicInfo');
                 Route::post('delete-academic-info', 'StudentController@DeleteAcademicInfo')->name('student.DeleteAcademicInfo');
+                Route::any('/blukImportShowimportdata/{type}/{id}','StudentController@showimportdata')->name('student.bulkimport.showimportdata');
+                Route::any('/bulkedit_student/{id}', 'StudentController@bulkedit_student')->name('student.bulkimport.bulkedit_student');
                 
 
                 });
@@ -717,6 +719,8 @@ Route::prefix('question')->group(function (){
                     Route::post('delete-role/{id}','AdminTeacherController@deleteRole')->name('adminteacher.deleteRole');
                     Route::any('/export-criteria','AdminTeacherController@export_criteria')->name('adminteacher.export_criteria');
                     Route::any('/export','AdminTeacherController@export')->name('adminteacher.export');
+                    Route::any('/blukImportShowimportdata/{type}/{id}','AdminTeacherController@showimportdata')->name('adminteacher.bulkimport.showimportdata');
+                    Route::any('/bulkedit_teacher/{id}', 'AdminTeacherController@bulkEdit_teacher')->name('adminteacher.bulkimport.bulkedit_teacher');
                 });
 
 
@@ -2916,7 +2920,22 @@ Route::get('/student_summary_from_mytask_live/{id}','AdminLiveExamController@stu
 Route::get('/confirm-paper-checked-live/{id}','AdminLiveExamController@confirm_paper_checked')->name('examination.confirm_paper_checked.live');
 Route::post('/result-process-live/{id}/{elp_schedule_id?}','AdminLiveExamController@result_process')->name('examination.result_process.live');
 
+Route::get('admin-check-individual-paper/{exam_type}/{id}/{elps_id?}','StudentSummaryController@checkIndividualPaper')->name('admin.checkIndividualPaper');
+Route::get('admin-check-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkBulkPapers')->name('admin.checkBulkPapers');
+Route::get('admin-check-edit-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkEditBulkPapers')->name('admin.checkEditBulkPapers');
+Route::get('/admin-marks-edit/{student_id?}', 'StudentSummaryController@marksEdit')->name('admin.marks_edit');
+Route::any('/admin-save-marks-edit','StudentSummaryController@save_marks_edit')->name('admin.examination.save_marks_edit');
+Route::any('save-bulk-papers/{exam_type}/{id}','StudentSummaryController@saveBulkPapers')->name('admin.saveBulkPapers');
+Route::any('/admin-publish-result','StudentSummaryController@publishResult')->name('admin.assignments.publish_result');
 
+
+Route::any('/admin-evaluation-marking/{id}','StudentSummaryController@evaluation_marking')->name('admin.examination.evaluation_marking');
+Route::any('/admin-save-evaluation','StudentSummaryController@save_evaluation')->name('admin.examination.save_evaluation');
+Route::any('/admin-upload-evaluation-annotation','StudentSummaryController@upload_annotation')->name('admin.examination.upload_annotation');
+
+Route::any('/student_summary/{id}','StudentSummaryController@studentSummary')->name('admin.assignments.student_summary');
+Route::get('admin/assessment/{id}','StudentSummaryController@assessment')->name('admin.assessment');
+Route::get('/admin_student_summary_list/{id}','StudentSummaryController@studentSummarylist')->name('admin.assignments.student_summary_list');
 
 
 Route::prefix('live-exam')->group(function (){

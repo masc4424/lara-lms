@@ -249,10 +249,21 @@ window.onload = (function () {
 
   $(document).on('change', '#sort_by', function() {
     config.data = {
-      sortby: $(this).val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
-  })
+        sortby: $(this).val(),
+        section_id: $('#section_id_quiz').val(),
+        datatable:true
+      };
+      loadDT(dt_ajax_table, config);
+  });
+  
+  $(document).on('change', '#section_id_quiz', function() {
+      config.data = {
+        sortby: $('#sort_by').val(),
+        section_id: $(this).val(),  
+        datatable: true
+      };
+      loadDT(dt_ajax_table, config);
+  });
+
 
 });

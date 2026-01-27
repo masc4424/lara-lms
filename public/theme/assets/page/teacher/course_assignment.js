@@ -12,12 +12,18 @@ if (dt_ajax_table.length>0) {
       },
       columns: [
         {data: 'exam_name', name: 'exam_name', width: '40%'},
+        {data: 'schedule_exam', name: 'schedule_exam', width: '12%', orderable: false, searchable: false},
+        {data: 'due_date', name: 'due_date', width: '10%'},
+        {data: 'submitted', name: 'submitted', width: '8%', className: 'text-center'},
+        {data: 'not_submitted', name: 'not_submitted', width: '8%', className: 'text-center'},
+        {data: 'reviewed', name: 'reviewed', width: '8%', className: 'text-center'},
+        {data: 'pending_review', name: 'pending_review', width: '8%', className: 'text-center'},
         {data: 'exam_scheduled_status', name: 'exam_scheduled_status', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
-          targets: 1,
+          targets: 7,
           render: function (data, type, full, meta) {
             var $status_number = full['exam_scheduled_status'];
             var $status = {
@@ -38,7 +44,7 @@ if (dt_ajax_table.length>0) {
           }
         },
         { 
-          targets: 2, 
+          targets: 8, 
           orderable:  false
         },
       ],

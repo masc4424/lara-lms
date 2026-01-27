@@ -66,7 +66,7 @@
         <ul class="dropdown-menu mt-2">
           @if($bulk_import)
           <li>
-            <button class="dropdown-item btn-label-primary pt-2 pb-2 form-import" data-action="{{route('bulkimport.blukImportForm',[$user_type,'user'])}}" data-title="Bulk Import - {{$title}}">
+            <button class="dropdown-item btn-label-primary pt-2 pb-2 form-import" data-action="{{route('bulkimport.blukImportForm',[$user_type,$route_group])}}" data-title="Bulk Import - {{$title}}">
               <i class="ti ti-upload ti-sm"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}
             </button>
           </li>

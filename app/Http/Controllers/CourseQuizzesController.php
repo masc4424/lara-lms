@@ -21,6 +21,8 @@ use App\CoursePageModel;
 use App\ExaminationModel;
 use App\Course;
 use App\Terms;
+use App\SectionModel;
+use App\CommonModel;
 
 
 class CourseQuizzesController extends Controller
@@ -32,7 +34,7 @@ class CourseQuizzesController extends Controller
    * @return \Illuminate\Http\Response
   */
 
-  public function index(Request $request, $id)
+    public function index(Request $request, $id)
   {$user_id = Auth::id();
     if ($request->ajax()) {
 
@@ -53,7 +55,13 @@ class CourseQuizzesController extends Controller
             });								
         
         })
-    ->where('e.exam_type', '=', 'q')
+    ->where('e.exam_type', '=', 'q');
+    $section_id = $request->section_id;
+    if (!empty($section_id)) {
+        $query->where(function($q) use ($section_id) {
+            $q->where('cs.section_id', $section_id); 
+        });
+    }
     // ->where(function ($query) use ($user_id) {
     //     // Apply the condition based on `created_by`
     //     $query->where('cscs.created_by', $user_id)
@@ -62,7 +70,7 @@ class CourseQuizzesController extends Controller
     //                     ->where('cscs.is_active', 'y');
     //           });
     // })
-    ->select(
+    $query->select(
         'e.exam_type',
         'e.examination_id',
         'elps.start_time',
@@ -125,7 +133,22 @@ class CourseQuizzesController extends Controller
         ->rawColumns(['action'])
         ->make(true);
     } else {
-      $this->data['row'] = Course::find($id);
+        $course = Course::find($id);
+        $course->title = $course->title . ' (' . $course->course_code . ')';
+
+        $parentChildAccountwithnull = CommonModel::parentChildAccountStructureWithNull(Auth::User()->last_login_auth_struct);
+
+        $sections_list = SectionModel::courseSection($id, null, $parentChildAccountwithnull);
+
+        $section_id = null;
+        if(count($sections_list) > 0 && $course->contain_seperation == 'n') {
+            $section_id = $sections_list[0]->section_id;
+        }
+
+        $this->data['row'] = $course;
+        $this->data['sections_list'] = $sections_list; 
+        $this->data['section_id'] = $section_id; 
+
      $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
 
       $this->data['id'] = $id;
@@ -135,6 +158,7 @@ class CourseQuizzesController extends Controller
       return view(theme_admin.'.course.form', $this->data);
     }
   }
+  
   
        
 }

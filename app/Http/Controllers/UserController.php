@@ -241,6 +241,7 @@ class UserController extends Controller
       }
       $this->data['title'] = __('adminstaticword.Staff');
       $this->data['user_type'] = 'staff';
+      $this->data['route_group'] = 'user';
       $this->data['route_list'] = route('user.index');
     
       if(permissionCheck(['staff_create','All Permission'])){
@@ -4103,7 +4104,6 @@ class UserController extends Controller
       ->first();
 
       $this->data['title'] = $this->data['row']->c1;
-      $this->data['page'] = 'user';
       $this->data['parent_title'] = __('adminstaticword.Staff');
       $this->data['route_list'] = route('user.bulkimport.showimportdata', ['type' => 'staff', 'id' => $this->data['row']->bulk_import_header_id]);        $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
