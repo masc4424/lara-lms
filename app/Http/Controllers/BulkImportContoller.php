@@ -229,7 +229,7 @@ class BulkImportContoller extends Controller
 
       $this->data['slug'] = 'teacher';
       $formHtml = view(theme_admin.'.bulk_import.import-form', $this->data)->render();
-      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','teacher')]);
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff',['teacher',$page])]);
     }
     elseif($slug == 'teacher_bulk_data_modify') 
     {
@@ -255,7 +255,7 @@ class BulkImportContoller extends Controller
 
 
       $formHtml = view(theme_admin.'.bulk_import.import-form-student', $this->data)->render();
-      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student')]);
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff',['student',$page])]);
     }
     elseif($slug == 'student_bulk_data_modify') 
     {
@@ -1892,9 +1892,9 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>ucfirst($slug).' List']));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
            
-            if($page == 'user')
+            if($page == 'user' || $page == 'adminteacher' || $page == 'student')
             {
-              return redirect()->route('user.index');
+              return redirect()->route($page.'.index');
             }
             else
             {
@@ -2269,7 +2269,7 @@ class BulkImportContoller extends Controller
     }
     elseif($slug == 'teacher')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route($page.'bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'teacher_bulk_data_modify')
     {
@@ -2277,7 +2277,7 @@ class BulkImportContoller extends Controller
     }
     elseif($slug == 'student')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route($page.'bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'student_bulk_data_modify')
     {
