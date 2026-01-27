@@ -119,7 +119,8 @@ class ExamReviewEnrollmentController extends Controller
                         'es.schedule_title',
                         // 'es.is_enrollment_finalise as final' 
                         'esr.application_end_date as application_end_date',
-                        'ps.university_program_id'
+                        'ps.university_program_id',
+                        'ps.program_id'
                     ]);
 
                 if(permissionCheck(['student_view_schedule_info','All Permission'])) {
@@ -194,7 +195,7 @@ class ExamReviewEnrollmentController extends Controller
                         }                      
                         elseif (strtolower($row['status']) == 'wp') {
                             if (strtolower (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())){
-                                $btn .= '<a href="' . route('student.review-exam-enrollment.pay_now', ['examination_schedule_review_id' => $row['examination_schedule_review_id'], 'program_id' => $current_program_id]). '" class="btn btn-sm btn-success">
+                                $btn .= '<a href="' . route('student.review-exam-enrollment.pay_now', ['examination_schedule_review_id' => $row['examination_schedule_review_id'], 'program_id' => $row['program_id']]). '" class="btn btn-sm btn-success">
                                             Pay Now
                                         </a>';
                             }
@@ -339,6 +340,8 @@ class ExamReviewEnrollmentController extends Controller
         $examination_schedule_review_id = $request->examination_schedule_review_id;
         $schedule = ExamScheduleReviewModel::find($examination_schedule_review_id);
         $examination_schedule_id = $schedule->examination_schedule_id;
+        $exam_schedule = ExamScheduleModel::find($examination_schedule_id);
+        $current_term_id = $exam_schedule->term_id;
         $application = ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
                                                     ->where('student_id', Auth::user()->id)
                                                     ->first();
@@ -347,10 +350,9 @@ class ExamReviewEnrollmentController extends Controller
                                                                     ->first();
         $student_id = Auth::user()->id;
         $current_program = ProgramStudentModel::where('user_id', Auth::user()->id)
-                                            ->where('is_active', '=', 'y')
+                                            ->where('term_id', '=', $current_term_id)
                                             ->first();
-        // $current_program_id = $current_program ? $current_program->program_id : null;
-        $current_program_id = $application ? $application->program_id : null;
+        $current_program_id = $current_program ? $current_program->program_id : null;
         if (!$current_program_id) {
             return redirect()->back()->with('error', 'No active program found for the student.');
         }
@@ -471,10 +473,6 @@ class ExamReviewEnrollmentController extends Controller
         ])
         ->orderBy('mst_courses_id')
         ->get();
-
-        $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
-                                                ->where('is_active','=','y')
-                                                ->first()->program_id;
 
         $this->data['current_program_id'] = $current_program_id;
         
