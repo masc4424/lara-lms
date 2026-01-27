@@ -18,6 +18,7 @@ use App\UniversityProgramModel;
 use App\CourseStudentModel;
 use App\ExaminationScheduleReviewApplication;
 use App\ExaminationScheduleReviewApplicantCourse;
+use App\ExaminationScheduleApplication;
 use App\ProgramStudentModel;
 use App\ExaminationNameModel;
 use App\Models\ExamScheduleAwardModel;
@@ -338,17 +339,22 @@ class ExamReviewEnrollmentController extends Controller
         $examination_schedule_review_id = $request->examination_schedule_review_id;
         $schedule = ExamScheduleReviewModel::find($examination_schedule_review_id);
         $examination_schedule_id = $schedule->examination_schedule_id;
-        $review_application = ExaminationScheduleReviewApplication::where('examination_schedule_review_id', $examination_schedule_review_id)->first();
+        $application = ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
+                                                    ->where('student_id', Auth::user()->id)
+                                                    ->first();
+        $review_application = ExaminationScheduleReviewApplication::where('examination_schedule_review_id', $examination_schedule_review_id)
+                                                                    ->where('student_id', Auth::user()->id)
+                                                                    ->first();
         $student_id = Auth::user()->id;
         $current_program = ProgramStudentModel::where('user_id', Auth::user()->id)
                                             ->where('is_active', '=', 'y')
                                             ->first();
-        $current_program_id = $current_program ? $current_program->program_id : null;
+        // $current_program_id = $current_program ? $current_program->program_id : null;
+        $current_program_id = $application ? $application->program_id : null;
         if (!$current_program_id) {
             return redirect()->back()->with('error', 'No active program found for the student.');
         }
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
-        //->join('adm_tran_examination_schedule_details_review as esdr', 'esdr.mst_courses_id', '=', 'c.mst_courses_id')
         ->join('adm_tran_examination_schedule_details_review as esdr', function($join) use ($examination_schedule_review_id) {
             $join->on('esdr.mst_courses_id', '=', 'c.mst_courses_id')
                 ->where('esdr.examination_schedule_review_id', '=', $examination_schedule_review_id);
