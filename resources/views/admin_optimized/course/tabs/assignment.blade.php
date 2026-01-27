@@ -9,6 +9,18 @@
           <option value="date_desc">Date (Recent to Old)</option>
         </select>
       </div>
+      <div class="d-flex right-button-groups">
+          @if($row->contain_seperation == 'n' && count($sections_list))
+          <div class="me-2 w-px-250">
+            <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="false" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}">
+              <option value="">Select Section</option>
+              @foreach($sections_list as $key=>$value)
+              <option value="{{$value->section_id}}">{{$value->name}}</option>
+              @endforeach 
+            </select>
+          </div>
+          @endif
+      </div>
     </div>
   </div>
 </div>
