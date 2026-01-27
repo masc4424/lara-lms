@@ -337,6 +337,8 @@ class ExamReviewEnrollmentController extends Controller
         }
         $examination_schedule_review_id = $request->examination_schedule_review_id;
         $schedule = ExamScheduleReviewModel::find($examination_schedule_review_id);
+        $examination_schedule_id = $schedule->examination_schedule_id;
+        $review_application = ExaminationScheduleReviewApplication::where('examination_schedule_review_id', $examination_schedule_review_id)->first();
         $student_id = Auth::user()->id;
         $current_program = ProgramStudentModel::where('user_id', Auth::user()->id)
                                             ->where('is_active', '=', 'y')
