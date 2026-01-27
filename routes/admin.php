@@ -695,6 +695,8 @@ Route::prefix('question')->group(function (){
                 Route::any('change-academic-info/{id}','StudentController@ChangeAcadmicInfo')->name('student.ChangeAcadmicInfo');
                 Route::post('update-academic-info', 'StudentController@UpdateAcadmicInfo')->name('student.UpdateAcadmicInfo');
                 Route::post('delete-academic-info', 'StudentController@DeleteAcademicInfo')->name('student.DeleteAcademicInfo');
+                Route::any('/blukImportShowimportdata/{type}/{id}','StudentController@showimportdata')->name('student.bulkimport.showimportdata');
+                Route::any('/bulkedit_student/{id}', 'StudentController@bulkedit_student')->name('student.bulkimport.bulkedit_student');
                 
 
                 });
@@ -717,6 +719,8 @@ Route::prefix('question')->group(function (){
                     Route::post('delete-role/{id}','AdminTeacherController@deleteRole')->name('adminteacher.deleteRole');
                     Route::any('/export-criteria','AdminTeacherController@export_criteria')->name('adminteacher.export_criteria');
                     Route::any('/export','AdminTeacherController@export')->name('adminteacher.export');
+                    Route::any('/blukImportShowimportdata/{type}/{id}','AdminTeacherController@showimportdata')->name('adminteacher.bulkimport.showimportdata');
+                    Route::any('/bulkedit_teacher/{id}', 'AdminTeacherController@bulkEdit_teacher')->name('adminteacher.bulkimport.bulkedit_teacher');
                 });
 
 
