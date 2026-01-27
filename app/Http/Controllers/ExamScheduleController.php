@@ -1013,19 +1013,18 @@ class ExamScheduleController extends Controller
         if ($request->ajax()) {
             DB::beginTransaction();
             try {
-                $hasPresentStudent = DB::table('adm_tran_examination_schedule as es')
-                    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_id', 'es.examination_schedule_id')
-                    ->join('adm_tran_assign_exam_student as aes', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-                    ->where('es.examination_schedule_id', $examination_schedule_id)
+                $hasPresentStudent = DB::table('adm_tran_examination_schedule_application as esp')
+                    ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'esp.examination_schedule_id')
+                    ->where('esp.examination_schedule_id', $examination_schedule_id)
                     ->where('es.client_id', Auth::user()->client_id)
-                    ->where('aes.attendence_status', 'p')
+                    ->where('esp.application_status', 'sa')
                     ->exists();
 
                 if ($hasPresentStudent) {
                     DB::rollback();
                     return response()->json([
                         'status' => false,
-                        'message' => 'Cannot delete this schedule because students already attended the examination.'
+                        'message' => 'Cannot delete this schedule because students already applied the examination.'
                     ]);
                 }
 
