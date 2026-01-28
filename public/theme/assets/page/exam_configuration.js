@@ -411,10 +411,24 @@ function initConfigurationJS()
 		});
 
 		/*duration*/
-		$('input[name="is_fixed_end_time"]').on('change', function(e) {
+		// $('input[name="is_fixed_end_time"]').on('change', function(e) {
+		// 	var is_fixed_end_time = $("input[name='is_fixed_end_time']:checked").val();
+		// 	"off"==is_fixed_end_time?$("#duration").attr("disabled",!1).attr("required",!0):$("#duration").attr("disabled",!0).val("").attr("required",!1)
+		// });
+		function toggleDuration() {
 			var is_fixed_end_time = $("input[name='is_fixed_end_time']:checked").val();
-			"off"==is_fixed_end_time?$("#duration").attr("disabled",!1).attr("required",!0):$("#duration").attr("disabled",!0).val("").attr("required",!1)
-		});
+
+			if (is_fixed_end_time === "on") {
+				$("#duration").prop("disabled", false).prop("required", true);
+			} else {
+				$("#duration").prop("disabled", true).prop("required", false);
+			}
+		}
+
+		toggleDuration();
+
+		$('input[name="is_fixed_end_time"]').on('change', toggleDuration);
+
 
 		/*endtimealert_duration*/
 		$('input[name="is_end_time_alert"]').on('change', function(e) {
