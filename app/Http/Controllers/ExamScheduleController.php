@@ -37,7 +37,7 @@ use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
 use App\ExaminationScheduleApplication;
 use App\Models\MarkingScheme;
-
+use App\ExaminationConfigurationDetailsModel;
 class ExamScheduleController extends Controller
 {
   /**
@@ -790,6 +790,23 @@ class ExamScheduleController extends Controller
                         }
                     }
                 }
+            }
+
+            $marking_scheme_exam = MarkingScheme::where('examination_name_id', $request->examination_name_id)->where('nevigate_type', 'e')->where('client_id', $clientId)->first();
+            $weightage = $marking_scheme_exam->weightage;
+
+            $template_groups = ExaminationConfigurationDetailsModel::where('examination_configuration_id', $request->examination_configuration_id)->where('client_id', $clientId)->get();
+            $template_total_marks = 0;
+
+            foreach ($template_groups as $group) {
+                $template_total_marks += $group->max_attempt_question * $group->question_marks;
+            }
+
+            if ($template_total_marks != $weightage) {
+                $validator->errors()->add(
+                    'template_id',
+                    "Template total marks ({$template_total_marks}) must be equal to marking scheme exam weightage ({$weightage})."
+                );
             }
         });
       
