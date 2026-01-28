@@ -7,13 +7,12 @@ let currentDataTable = null;
 $(function () {
   initializeDataTable();
   
-  // Handle student selection change
   $('#student_id').on('change', function () {
-    const studentId = $(this).val();
-    if (!studentId) return;
-    const { term_id, university_program_id, program_id } = window.marksheetParams;
-    const baseUrl = window.location.origin + '/grading-certificate/marksheet/student_marksheet_profile';
-    window.location.href = `${baseUrl}/${studentId}/${term_id}/${university_program_id}/${program_id}`;
+    const selectedStudentId = $(this).val();
+    if (!selectedStudentId) return;
+    const url = window.location.pathname;
+    const newPath = url.replace(/(student_marksheet_profile|finalize_student_marksheet_profile)\/\d+/,`$1/${selectedStudentId}`);
+    window.location.href = window.location.origin + newPath;
   });
 });
 
