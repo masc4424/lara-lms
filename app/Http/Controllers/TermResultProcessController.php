@@ -160,7 +160,7 @@ class TermResultProcessController extends Controller
         $term_id = $request->term_id;
         $examination_schedule_id = $request->examination_schedule_id ?? 0;
         $rand_number = rand();
-        // dd()
+        //dd($term_id, $examination_schedule_id, $rand_number);
         DB::select("CALL user_selection_result_process($term_id, 't', 'ac', $examination_schedule_id, 0, 0, $rand_number)");
         // $check = DB::select("SELECT * FROM adm_tran_selected_user_result_process WHERE step_1_randnumber = ?", [$rand_number]);
         // dd($check);
