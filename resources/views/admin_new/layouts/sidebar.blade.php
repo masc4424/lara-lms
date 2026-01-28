@@ -34,7 +34,7 @@
   </li>
   @endif
   <!-- Setup -->
-  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_course_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','master_setup_partial_mark_rules','bulk_assign_grading_scheme','All Permission']))
+  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_course_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','master_setup_partial_mark_rules','bulk_assign_grading_scheme', 'timetable_template_index', 'All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['setup','faq'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -90,6 +90,7 @@
         </a>
       </li>
       @endif
+
       @if(permissionCheck(['global.settings','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('global-settings', 2, 'active open') }}">
         <a href="{{route('global-settings.create')}}" class="menu-link">
@@ -98,6 +99,7 @@
         </a>
       </li>
       @endif
+
       @if(permissionCheck(['timetable_template_index','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('time-table-template', 2, 'active open') }}">
         <a href="{{route('time_table_template.index')}}" class="menu-link">
@@ -109,6 +111,7 @@
     </ul>
   </li>
   @endif
+
   <!-- Account Management -->
   @if(permissionCheck(['academic_structure_list','center_list','department_list','program_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['account-management'], 1, 'active open') }}">
@@ -345,7 +348,7 @@
   @endif
 
   <!-- Routine -->
-  @if(permissionCheck(['omp.index','routine_schedule','routine','holiday_list','All Permission']))
+  @if(permissionCheck(['omp.index','routine_schedule','routine','holiday_list','timetable_index','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['omp','routine','route_schedule','holiday','time-table'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
