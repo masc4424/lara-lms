@@ -197,11 +197,13 @@
       </button>
     </div>
 
+    @if(permissionCheck(['timetable_create','All Permission']))
     <div>
       <a href="{{route('timetable.create')}}" class="btn btn-primary"> 
         <i class="ti ti-plus me-1"></i> Add New TimeTable 
       </a>
     </div>
+    @endif
   </div>
 </div>
 
