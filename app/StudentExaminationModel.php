@@ -40,6 +40,7 @@ class StudentExaminationModel extends Model
 	public Static function get_student_examination($student_id,$search_param=array(),$exam_type=NULL, $custom_param = null)
 	{
 		// Code updated by satyajit for lesson plan //
+		
 		// $current_datetime = date('Y-m-d H:i:s');
     $timezone = new \DateTimeZone('Asia/Kolkata');
     $current_datetime_obj = new \DateTime('now', $timezone);
