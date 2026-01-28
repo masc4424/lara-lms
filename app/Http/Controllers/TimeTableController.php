@@ -31,6 +31,7 @@ use App\RoutineMappingModel;
 use App\AcademicStructModel;
 use App\CourseUser;
 use App\AcademicStructureUserRoleModel;
+use App\ClientSettingsValueModel;
 
 class TimeTableController extends Controller
 {
@@ -564,6 +565,7 @@ class TimeTableController extends Controller
         $this->data['route_list'] = route('timetable.index');
         $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
         $this->data['weekdays'] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+        $this->data['back_log_routine_enabled_data'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
         $firstTerm = $this->data['terms']->first();
         $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
         $this->data['templates'] = RoutineTemplateHeaderModel::join('adm_tran_routine_tamplate_details as td', 'td.routine_tamplate_header_id', '=', 'adm_tran_routine_tamplate_header.routine_tamplate_header_id')
