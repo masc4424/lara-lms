@@ -441,7 +441,7 @@ class ExamTemplateController extends Controller
 
             'total_number_question'=>!empty($request->input('total_number_question')[$i])?$request->input('total_number_question')[$i]:NULL,
             'note'=>!empty($request->input('note')[$i])?$request->input('note')[$i]:NULL,
-            'client_id'=>1,
+            'client_id'=> Auth::User()->client_id,
             'created_by'=>Auth::User()->id
           ];
 

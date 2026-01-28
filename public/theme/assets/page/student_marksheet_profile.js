@@ -8,14 +8,13 @@ $(function () {
   initializeDataTable();
   
   // Handle student selection change
-  $('#student_id').on('change', function() {
-    const selectedStudentId = $(this).val();
-    if (selectedStudentId) {
-      const baseUrl = window.location.origin + window.location.pathname.replace(/\/\d*$/, '');
-      window.location.href = `${baseUrl}/${selectedStudentId}`;
-    }
+  $('#student_id').on('change', function () {
+    const studentId = $(this).val();
+    if (!studentId) return;
+    const { term_id, university_program_id, program_id } = window.marksheetParams;
+    const baseUrl = window.location.origin + '/grading-certificate/marksheet/student_marksheet_profile';
+    window.location.href = `${baseUrl}/${studentId}/${term_id}/${university_program_id}/${program_id}`;
   });
-
 });
 
 function initializeDataTable() {

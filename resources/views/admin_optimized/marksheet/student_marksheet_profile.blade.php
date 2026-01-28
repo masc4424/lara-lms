@@ -56,7 +56,7 @@
         </select>
       </div>
       @if($marksheets->isNotEmpty() && $marksheets->first()->marksheet_type == 'f')
-        <a href="{{ route('student_marksheet_print.marksheet_print', $student_id) }}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>{{ __('adminstaticword.Print') }}</a>
+        <a href="{{ route('student_marksheet_print.marksheet_print', ['student_id' => $student_id, 'term_id' => $term_id, 'university_program_id' => $university_program_id, 'program_id' => $program_id]) }}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>{{ __('adminstaticword.Print') }}</a>
       @endif
     </div>
   </div>
@@ -146,7 +146,7 @@
   </div>
   <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
     <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="{{ route('grading-certificate.marksheet.student_marksheet_profile', ['student_id' => $student_id]) }}" data-page="{{__('adminstaticword.Marksheet')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{ route('grading-certificate.marksheet.student_marksheet_profile', ['student_id' => $student_id, 'term_id' => $term_id, 'university_program_id' => $university_program_id, 'program_id' => $program_id]) }}" data-page="{{__('adminstaticword.Marksheet')}}">
         <table class="datatables-ajax table">
           <thead>
             <tr>
@@ -171,5 +171,12 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
+  <script>
+    window.marksheetParams = {
+      term_id: {{ $term_id }},
+      university_program_id: {{ $university_program_id }},
+      program_id: {{ $program_id }}
+    };
+  </script>
   <script src='{{asset(theme."assets/page/student_marksheet_profile.js?v=".time())}}'></script>
 @endsection

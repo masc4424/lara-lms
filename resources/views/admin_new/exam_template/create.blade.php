@@ -375,6 +375,9 @@
 	$('#exam_template_type').select2( {
 		
 	} );
+	$('#exam_paper_format').select2( {
+		
+	} );
 </script>
 
 @endsection
