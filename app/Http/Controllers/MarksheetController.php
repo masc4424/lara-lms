@@ -141,6 +141,7 @@ class MarksheetController extends Controller
 			->where('csg.term_id', $term_id)
 			->where('csg.university_program_id', $university_program_id)
 			->where('csg.program_id', $program_id)
+			->where('csg.process_status', 'f')
 
 			->when(
 				$clientSetting === 'op' && !is_null($failMarksTo),
@@ -209,7 +210,12 @@ class MarksheetController extends Controller
 				if (!empty($row->marksheet_course_student_id)) {
 					$btn .= '
 					<div class="d-flex justify-content-start gap-2">
-							<a href="' . route('grading-certificate.marksheet.student_marksheet_profile', ['student_id' => $row->student_id]) . '" 
+							<a href="' . route('grading-certificate.marksheet.student_marksheet_profile', [
+													'student_id' => $row->student_id,
+													'term_id' => $row->term_id,
+													'university_program_id' => $row->university_program_id,
+													'program_id' => $row->program_id
+							]) . '" 
 								class="btn ' . $btn_class . ' btn-sm waves-effect" 
 								data-action="" data-title="View">
 									<i class="ti ti-eye me-1"></i>View
