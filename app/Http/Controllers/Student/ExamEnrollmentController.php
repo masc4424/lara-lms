@@ -362,6 +362,21 @@ class ExamEnrollmentController extends Controller
     {
         $examination_schedule_id = $request->examination_schedule_id;
         $schedule = ExamScheduleModel::find($examination_schedule_id);
+        $current_term_id = $schedule->term_id;
+        $current_program = ProgramStudentModel::where('user_id', Auth::user()->id)
+                                        ->where('term_id',$current_term_id)
+                                        ->first();
+
+        $current_program_id = $current_program ? $current_program->program_id : null;                 
+
+        $exam_application= ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
+                                                        ->where('student_id', Auth::user()->id)
+                                                        ->where('program_id', $current_program_id)->first();
+        if (!$exam_application) {
+            return redirect()->back()->with('error', 'Student is not allowed to enroll');
+        }
+        $exam_application_id = $exam_application->examination_schedule_application_id;
+        
         $user = Auth::user();
         $this->data['is_enrollment_finalise'] = $schedule->is_enrollment_finalise;
         return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
@@ -641,15 +656,22 @@ class ExamEnrollmentController extends Controller
                                         ->where('term_id',$current_term_id)
                                         ->first();
 
-        $application = ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
-                                                    ->where('student_id', Auth::user()->id)
-                                                    ->first();
-
         $current_program_id = $current_program ? $current_program->program_id : null;
         
         if (!$current_program_id) {
             return redirect()->back()->with('error', 'No active term category found for the student.');
+        }           
+
+        $exam_application= ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
+                                                        ->where('student_id', Auth::user()->id)
+                                                        ->where('program_id', $current_program_id)->first();
+
+        if (!$exam_application) {
+            return redirect()->back()->with('error', 'Student is not allowed to enroll');
         }
+
+        $exam_application_id = $exam_application->examination_schedule_application_id;
+
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id') 
         ->join('adm_tran_examination_schedule_details as esd', function($join) use ($examination_schedule_id) {
                 $join->on('esd.mst_courses_id', '=', 'c.mst_courses_id')
@@ -1274,6 +1296,7 @@ class ExamEnrollmentController extends Controller
         
         $application = ExaminationScheduleApplication::where('student_id', $student_id)
             ->where('examination_schedule_id', $examination_schedule_id)
+            ->where('program_id', $program_id)
             ->first();
         
         if (!$application) {
