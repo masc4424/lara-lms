@@ -141,6 +141,7 @@ class MarksheetController extends Controller
 			->where('csg.term_id', $term_id)
 			->where('csg.university_program_id', $university_program_id)
 			->where('csg.program_id', $program_id)
+			->where('csg.is_publish', 'y')
 			->where('csg.process_status', 'f')
 
 			->when(
