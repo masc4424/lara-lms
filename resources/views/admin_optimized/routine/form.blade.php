@@ -124,7 +124,10 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-identifier="class" data-next-id="faculty" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" 
+                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-identifier="class" 
+                data-next-id="faculty" 
+                data-next-url="{{route('ajax.get_teacher_bysections')}}" 
+                data-next-value="{{old('instructor_id')}}" 
                 
                 data-success-next-id="group_id" data-success-next-url="{{route('ajax.get_group_bysections')}}" 
                 
@@ -143,7 +146,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Group') }} </label>
-                <select id="group_id" name="group_id[]" class="form-select select2" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Group') }}" multiple >                
+                <select id="group_id" name="group_id[]" class="form-select select2 group_id" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Group') }}" multiple >                
                   <option value="">{{ __('adminstaticword.Group') }}</option>
                 </select>
               </div>
