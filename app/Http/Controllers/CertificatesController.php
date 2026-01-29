@@ -83,6 +83,13 @@ class CertificatesController extends Controller
             $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
                 ->on('acsg.student_id', '=', 'ats.user_id');
         })
+        ->join('adm_tran_marksheet_course_student as amcs', function ($join) {
+            $join->on('amcs.student_id', '=', 'ats.user_id')
+                ->on('amcs.mst_course_id', '=', 'c.mst_courses_id')
+                ->where('amcs.marksheet_type', '=', 'f')
+                ->where('amcs.is_deleted', '=', 'n')
+                ->where('amcs.is_active', '=', 'y');
+        })
         ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_student_id')
         ->where('ats.course_id', $course_id)
         ->where('ats.section_id', $section_id)

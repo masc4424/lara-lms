@@ -47,13 +47,13 @@ $client_info = App\ClientModel::getPerInfo();
           <td><b>{{ __('adminstaticword.Semester') }}:</b> {{ $semester->name ?? 'N/A' }}</td>
         </tr>
         <tr>
-          <td><b>Name:</b> {{ $marksheet->user_name ?? 'N/A' }}</td>
-          <td><b>Roll No:</b> {{ $marksheet->roll_no ?? 'N/A' }}</td>
+          <td><b>Name:</b> {{ $student_info->user_name ?? 'N/A' }}</td>
+          <td><b>Roll No:</b> {{ $student_info->roll_no ?? 'N/A' }}</td>
           {{-- <td><b>Enrollment ID:</b> {{ $marksheet->enroll_no ?? 'N/A' }}</td> --}}
         </tr>
         <tr>
-          <td><b>Exam Held In:</b> {{ $marksheet->exam_held_in ?? 'N/A' }}</td>
-          <td><b>Session:</b> {{ $marksheet->name ?? 'N/A' }}</td>
+          <td><b>Exam Held In:</b> {{ $student_info->exam_held_in ?? 'N/A' }}</td>
+          <td><b>Session:</b> {{ $student_info->term_name ?? 'N/A' }}</td>
           {{-- <td><b>Roll No:</b> {{ $marksheet->roll_no ?? 'N/A' }}</td> --}}
         </tr>
       </tbody>

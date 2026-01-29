@@ -76,13 +76,23 @@ class CourseContentController extends Controller
     $courseStudent = CourseStudentModel::where('course_id', $id)->where('user_id', $userId)->first();
     $this->data['certificate'] = null;
 
-    if ($courseStudent) {
-      $certificate = StudentCertification::where('course_student_id', $courseStudent->course_student_id)->where('is_publish', 'y')->first();
-      if ($certificate) {
-        $this->data['certificate'] = $certificate;
-      }
+    $certificate = StudentCertification::from('adm_mst_ind_student_certification as isc')
+      ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
+      ->join('courses as c', 'c.id', '=', 'cs.course_id')
+      ->join('adm_tran_marksheet_course_student as mcs', function($join) {
+          $join->on('mcs.mst_course_id', '=', 'c.mst_courses_id')
+              ->on('mcs.student_id', '=', 'cs.user_id');
+      })
+      ->where('mcs.marksheet_type', 'f')
+      ->where('isc.is_publish', 'y')
+      ->where('mcs.client_id', Auth::user()->client_id)
+      ->where('mcs.student_id', Auth::user()->id)
+      ->first();
+      
+    if ($certificate) {
+      $this->data['certificate'] = $certificate;
     }
-
+    
     $this->data['row'] = $course;
     $this->data['title'] = __('adminstaticword.Contents');
 
