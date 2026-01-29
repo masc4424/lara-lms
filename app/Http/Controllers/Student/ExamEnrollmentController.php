@@ -706,6 +706,7 @@ class ExamEnrollmentController extends Controller
         //     })       
             //->where('acsg.student_id', $student_id) 
             ->where('adm_tran_course_student.user_id', $student_id) 
+            ->where('adm_tran_course_student.term_id', $current_term_id)
             ->where('es.examination_schedule_id', $examination_schedule_id) 
             //->where('ps.is_active','y')
             //->where('ps.is_delete','n')
