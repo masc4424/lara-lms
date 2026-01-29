@@ -86,6 +86,18 @@
             </div>
 
             <div class="col-md-4 mb-3">
+              <label for="academic_struct_id" class="form-label">{{ __('adminstaticword.Account') }} </label>
+              <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
+                @if(isset($academic_structure) && !empty($academic_structure))
+                  @foreach($academic_structure as $strc)
+                  <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                  @endforeach
+                @endif
+              </select>
+            </div>
+
+            <div class="col-md-4 mb-3">
               <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }}</label>
               <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} a {{__('adminstaticword.Section')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Section')}}</option>

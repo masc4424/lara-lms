@@ -91,6 +91,19 @@
         </div>
         <div class="col-md-4">
           <div class="form-group mb-3">
+            <label for="formValidationName" class="form-label">{{ __('adminstaticword.Account') }} </label>
+            <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
+              <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
+              @if(isset($academic_structure) && !empty($academic_structure))
+                @foreach($academic_structure as $strc)
+                <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                @endforeach
+              @endif
+            </select>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
             {{-- <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2" data-next-id="program_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-next-value="{{old('section_id[]')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Program') }}"> --}}
             <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
@@ -101,6 +114,8 @@
             </select>
           </div>
         </div>
+      </div>
+      <div class="row mt-3 mb-2">
         <div class="col-md-4">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
@@ -112,8 +127,6 @@
             </select>
           </div>
         </div>
-      </div>
-      <div class="row mt-3 mb-2">
         <div class="col-md-4">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Scheduled') }} {{ __('adminstaticword.Exams') }} </label>

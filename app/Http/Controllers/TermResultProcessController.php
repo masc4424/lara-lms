@@ -18,7 +18,7 @@ use App\ProgramModel;
 use App\Models\ExamScheduleModel;
 use App\Models\SelectedUserResultProcess;
 use App\Models\ActiveCourseStudentGrade;
-
+use App\AcademicStructModel;
 class TermResultProcessController extends Controller
 {
   public function result_process(Request $request, $term_id)
@@ -172,6 +172,7 @@ class TermResultProcessController extends Controller
       $this->data['programs'] = UniversityProgramModel::getClientProgram();
       $this->data['semesters'] = ProgramModel::getClientProgram();
       $this->data['scheduled_exams'] = ExamScheduleModel::getScheduleList();
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
       return view(theme_admin.'.terms.result.result_process_index_new', $this->data);
     }
   }
