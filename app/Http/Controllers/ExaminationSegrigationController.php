@@ -292,26 +292,28 @@ class ExaminationSegrigationController extends Controller
 
     public function checkBulkPapers(Request $request, $exam_type, $id, $topsheetId)
     {
-
         // Get top sheet details
         $top_sheet_details = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
-        ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
-        ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
-        ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-        ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
-        ->leftJoin('users as u_e','u_e.id','tsd.evaluator')
-        ->leftJoin('users as u_sq','u_sq.id','tsd.scrutinizer')
-        ->leftJoin('users as u_he','u_he.id','tsd.head_examiner')
-        ->leftJoin('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'esd.mst_courses_id')
-        ->where('tsd.top_sheet_details_id', $topsheetId)
-        ->select(['tsd.*',
-        'ec.total_marks',  
-        'e.examination_id',
-        'e.exam_configuration_id',
-        'amc.course_name',
-        'amc.course_code',
-        'e.pdf_question_paper'])
-        ->first();
+            ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+            ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+            ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+            ->leftJoin('users as u_e','u_e.id','tsd.evaluator')
+            ->leftJoin('users as u_sq','u_sq.id','tsd.scrutinizer')
+            ->leftJoin('users as u_he','u_he.id','tsd.head_examiner')
+            ->leftJoin('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'esd.mst_courses_id')
+            ->where('tsd.top_sheet_details_id', $topsheetId)
+            ->select(['tsd.*',
+                'ec.total_marks',  
+                'e.examination_id',
+                'e.exam_configuration_id',
+                'amc.course_name',
+                'amc.course_code',
+                'e.pdf_question_paper',
+                'es.final_role_of_paper_checker' 
+            ])
+            ->first();
 
         $questions = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
         ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
@@ -413,22 +415,29 @@ class ExaminationSegrigationController extends Controller
         }
 
         $evaluator_max_weightage = [];
-        foreach($evaluator_result as $studentId => $studentQuestions) {
-            $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
-                // Find the examination_configuration_details_id for this question
-                $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
-                return $question ? $question->examination_configuration_details_id : null;
-            });
-            
-            $evaluator_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
-                return $sectionResults->max('weightage') ?? 0;
-            })->sum();
+        foreach($results as $key=>$value){
+            $evaluator_result[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
+            if (!isset($evaluator_max_weightage[$value->assign_exam_teacher_student_id])) {
+                $evaluator_max_weightage[$value->assign_exam_teacher_student_id] = 0;
+            }
+            $evaluator_max_weightage[$value->assign_exam_teacher_student_id] += ($value->weightage ?? 0);
         }
+        // foreach($evaluator_result as $studentId => $studentQuestions) {
+        //     $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
+        //         // Find the examination_configuration_details_id for this question
+        //         $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
+        //         return $question ? $question->examination_configuration_details_id : null;
+        //     });
+            
+        //     $evaluator_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
+        //         return $sectionResults->max('weightage') ?? 0;
+        //     })->sum();
+        // }
 
 
-    /*End evelutor*/
+        /*End evelutor*/
 
-    /*teacher_student_scutinizer*/
+        /*teacher_student_scutinizer*/
 
         $teacher_student_scutinizer = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
         ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
@@ -514,12 +523,12 @@ class ExaminationSegrigationController extends Controller
         }
 
 
-    /*End Scutinizer*/
+        /*End Scutinizer*/
 
 
-    /*Head Examiner*/
+     /*Head Examiner*/
 
-    $teacher_student_head_examiner = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+        $teacher_student_head_examiner = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
         ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
         ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
         ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
@@ -600,7 +609,7 @@ class ExaminationSegrigationController extends Controller
             })->sum();
         }
 
-    /*End Head Examiner*/
+     /*End Head Examiner*/
 
 
 
@@ -628,6 +637,12 @@ class ExaminationSegrigationController extends Controller
             $questionWeightage = $groupQuestions->first()->weightage ?? 0;
             $calculated_total_marks += ($maxAttempt * $questionWeightage);
         }
+        
+        $finalRole = $top_sheet_details->final_role_of_paper_checker;
+
+        $this->data['showEvaluator']   = $finalRole >= 1;
+        $this->data['showScrutinizer'] = $finalRole >= 2;
+        $this->data['showHead']        = $finalRole >= 3;
 
         $this->data['calculated_total_marks'] = $calculated_total_marks;
         $this->data['questions']        = $questions;
@@ -635,21 +650,13 @@ class ExaminationSegrigationController extends Controller
         $this->data['results']          = $evaluator_result;
         $this->data['view_question_paper_link'] = $view_question_paper_link;
         $this->data['top_sheet_details']=$top_sheet_details;
-
-
         $this->data['teacher_student_scutinizer']  = $teacher_student_scutinizer;
-
         $this->data['results_scutinizer']          = $scutinizer_result;
-
-
         $this->data['teacher_student_head_examiner']  = $teacher_student_head_examiner;
-
         $this->data['results_head_examiner']          = $scutinizer_head_examiner;
         $this->data['evaluator_max_weightage'] = $evaluator_max_weightage;
         $this->data['scutinizer_max_weightage'] = $scutinizer_max_weightage;
         $this->data['head_examiner_max_weightage'] = $head_examiner_max_weightage;
-
-
         return view(view_admin.'.evalution_segrigation.segrigation', $this->data);
     }
 
