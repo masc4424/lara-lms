@@ -181,7 +181,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Group') }} </label>
-                <select id="group_id" name="group_id[]" class="form-select select2" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Group') }}" multiple >                
+                <select id="group_id" name="group_id[]" class="form-select select2 group_id" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Group') }}" multiple >                
                   <option value="">{{ __('adminstaticword.Group') }}</option>
                 </select>
               </div>

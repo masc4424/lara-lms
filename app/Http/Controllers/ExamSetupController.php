@@ -1691,6 +1691,7 @@ class ExamSetupController extends Controller
 
         $slots = ExamSlotModel::whereDate('exam_start_at', $parsedDate)
             ->where('is_active', 'y')
+            ->where('client_id', Auth::user()->client_id)
             ->select('exam_slot_id as id', 'exam_start_at', 'exam_end_at', 'name')
             ->orderBy('exam_start_at')
             ->get();
