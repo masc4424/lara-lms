@@ -3432,9 +3432,18 @@ ON
 
     public function onlineAttendanceAjax(Request $request)
     {
+        $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $costom_condition = '';
+        $up_condition = '';
     
         if($request->ajax()) {
+            if (!empty($parentChildAccount)) {
+                $parentChildAccountStr = implode(',', $parentChildAccount);
+                $costom_condition .= ' AND s.academic_struct_id IN (' . $parentChildAccountStr . ')';
+                $up_condition = ' AND up.academic_struct_id IN (' . $parentChildAccountStr . ')'; 
+            }
+
             if($request->input('program_id'))
             {
                 $costom_condition .= ' AND c.program_id='.$request->input('program_id');
@@ -3453,7 +3462,8 @@ ON
             if ($request->input('date')) {
                 $date = \Carbon\Carbon::createFromFormat('d-m-Y', $request->date)->format('Y-m-d');
                 $costom_condition .= " AND r.date = '" . $date . "'";
-            } else {
+            } 
+            else {
                 $costom_condition .= " AND r.date = CURDATE()";
             }
     
@@ -3487,12 +3497,15 @@ ON
                 JOIN courses AS c 
                 ON 
                     c.id = r.course_id  
-                LEFT JOIN adm_tran_routine_header_section AS rhs
+                JOIN adm_tran_routine_header_section AS rhs
                 ON
                     rhs.routine_header_id = rh.routine_header_id
-                LEFT JOIN adm_mst_section AS s
+                JOIN adm_mst_section AS s
                 ON
-                    s.section_id = rhs.section_id
+                    s.section_id = rhs.section_id" . (!empty($parentChildAccount) ? " AND s.academic_struct_id IN (" . implode(',', $parentChildAccount) . ")" : "") . "
+                LEFT JOIN adm_mst_university_program AS up
+                ON
+                    up.university_program_id = rhs.university_program_id" . $up_condition . "
                 LEFT JOIN adm_tran_routine_header_group AS rhg
                 ON
                     rhg.routine_header_id = rh.routine_header_id
@@ -3579,12 +3592,22 @@ ON
     
     public function offlineAttendanceAjax(Request $request)
     {
+        $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $costom_condition = '';
+        $up_condition = '';
     
         if($request->ajax()) {
+
+            if (!empty($parentChildAccount)) {
+                $parentChildAccountStr = implode(',', $parentChildAccount);
+                $costom_condition .= ' AND s.academic_struct_id IN (' . $parentChildAccountStr . ')';
+                $up_condition = ' AND up.academic_struct_id IN (' . $parentChildAccountStr . ')'; 
+            }
+
             if($request->input('program_id'))
             {
-                $costom_condition .= ' AND c.program_id='.$request->input('program_id');
+                $costom_condition .= ' AND rh.program_id='.$request->input('program_id');
             }
     
             if($request->input('course_id'))
@@ -3594,7 +3617,7 @@ ON
     
             if($request->input('term_id'))
             {
-                $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
+                $costom_condition .= ' AND rh.term_id = '.$request->input('term_id');
             }
 
             if ($request->input('date')) {
@@ -3639,12 +3662,15 @@ ON
                 JOIN adm_tran_venue AS v 
                 ON 
                     v.venue_id = rh.location  
-                LEFT JOIN adm_tran_routine_header_section AS rhs
+                JOIN adm_tran_routine_header_section AS rhs
                 ON
                     rhs.routine_header_id = rh.routine_header_id
-                LEFT JOIN adm_mst_section AS s
+                JOIN adm_mst_section AS s
                 ON
-                    s.section_id = rhs.section_id
+                    s.section_id = rhs.section_id" . (!empty($parentChildAccount) ? " AND s.academic_struct_id IN (" . implode(',', $parentChildAccount) . ")" : "") . "
+                LEFT JOIN adm_mst_university_program AS up
+                ON
+                    up.university_program_id = rhs.university_program_id" . $up_condition . "
                 LEFT JOIN adm_tran_routine_header_group AS rhg
                 ON
                     rhg.routine_header_id = rh.routine_header_id
