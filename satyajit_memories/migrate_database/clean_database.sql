@@ -128,6 +128,33 @@ TRUNCATE `proc_tran_api_response`;
 TRUNCATE `proc_tran_lms_response_process_value`;
 TRUNCATE `shedule_paper_allot_hod`;
 TRUNCATE `temp_adm_tran_term_up_program_semester`;
+TRUNCATE `adm_tran_api_import_header`;
+TRUNCATE `adm_tran_api_import_details`;
+TRUNCATE TABLE `adm_mst_semester_type`;
+TRUNCATE TABLE `adm_mst_university_program_semester_elective_group`;
+TRUNCATE TABLE `adm_mst_university_program_semester_elective_group_course`;
+TRUNCATE TABLE `adm_sync_student_profile_data`;
+TRUNCATE TABLE `adm_tran_academic_struct_old`;
+TRUNCATE TABLE `adm_tran_course_criteria`;
+TRUNCATE TABLE `adm_tran_external_api_calllog`;
+TRUNCATE TABLE `adm_tran_forum_head`;
+TRUNCATE TABLE `adm_tran_ind_grade_book`;
+TRUNCATE TABLE `adm_tran_mentor_change_application`;
+TRUNCATE TABLE `adm_tran_mentor_diractory`;
+TRUNCATE TABLE `adm_tran_mentor_diractory_medical_details`;
+TRUNCATE TABLE `adm_tran_mentor_diractory_rating`;
+TRUNCATE TABLE `adm_tran_routine_header_section`;
+TRUNCATE TABLE `adm_tran_student_examination_ai_respone`;
+TRUNCATE TABLE `adm_tran_student_examination_final`;
+TRUNCATE TABLE `adm_tran_student_examination_option_final`;
+TRUNCATE TABLE `adm_tran_temp_ai_face_attendances`;
+TRUNCATE TABLE `adm_trn_announcements_users`;
+TRUNCATE TABLE `adm_trn_client_role`;
+TRUNCATE TABLE `adm_trn_course_section_unprogram`;
+TRUNCATE TABLE `adm_trn_course_user_back20250810`;
+TRUNCATE TABLE `adm_trn_notification_users`;
+TRUNCATE TABLE `oauth_access_tokens`;
+TRUNCATE TABLE `oauth_refresh_tokens`;
 
 
 
@@ -136,18 +163,22 @@ TRUNCATE `temp_adm_tran_term_up_program_semester`;
 
 
 
-delete FROM `adm_mst_award` where `client_id` !=1 
-DELETE FROM `adm_mst_client` where `client_id` != 1
 
-DELETE FROM `adm_mst_examination_name` WHERE client_id != 1
-delete FROM `adm_mst_gender` where client_id != 1
-DELETE FROM `adm_mst_holy_day_type` where client_id != 1
-delete FROM `adm_mst_question_categories` where client_id != 1
-DELETE FROM `adm_mst_question_difficulty` where client_id != 1
-DELETE FROM `adm_mst_question_type_label` where client_id != 1
-delete FROM `adm_mst_section` where client_id != 1;	
-DELETE FROM `model_has_roles` where `model_id` != 1
+DELETE FROM `adm_mst_award` where `client_id` !=1; 
+DELETE FROM `adm_mst_client` where `client_id` != 1;
+
+DELETE FROM `adm_mst_examination_name` WHERE client_id != 1;
+DELETE FROM `adm_mst_gender` where client_id != 1;
+DELETE FROM `adm_mst_holy_day_type` where client_id != 1;
+DELETE FROM `adm_mst_question_categories` where client_id != 1;
+DELETE FROM `adm_mst_question_difficulty` where client_id != 1;
+DELETE FROM `adm_mst_question_type_label` where client_id != 1;
+DELETE FROM `adm_mst_section` where client_id != 1;	
+DELETE FROM `model_has_roles` where `model_id` != 1;
+
 -- DELETE  FROM `roles` WHERE client_id != 1
-DELETE FROM `users` where id != 1	
+DELETE FROM `users` where id != 1;
+
+DELETE FROM `roles` WHERE client_id != 1;
 
 
