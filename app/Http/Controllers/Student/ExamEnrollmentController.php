@@ -58,11 +58,12 @@ class ExamEnrollmentController extends Controller
         $this->data['current_program_id'] = $current_program_id;
 
         if ($request->ajax()) {
-            $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
-                                                ->where('is_active','=','y')
-                                                ->first()->program_id;
+            // $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
+            //                                     ->where('is_active','=','y')
+            //                                     ->first()->program_id;
 
-            $this->data['current_program_id'] = $current_program_id;
+            // $this->data['current_program_id'] = $current_program_id;
+            
             $user = Auth::user();
             $academic_struct_id = $user->last_login_auth_struct; 
 
@@ -79,8 +80,11 @@ class ExamEnrollmentController extends Controller
                 ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
                 ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id') 
                 ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
-                ->join('adm_tran_program_student as ps', function($join) {
-                        $join->on('ps.user_id','=','adm_tran_course_student.user_id');
+                ->join('adm_tran_program_student as ps', function($join) use($user) {
+                        $join->on('ps.user_id','=','adm_tran_course_student.user_id')
+                            ->on('ps.term_id', '=', 'es.term_id')
+                            ->where('ps.user_id', $user->id)
+                            ->where('ps.is_active', 'y');
                     })
                 ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id');
 
