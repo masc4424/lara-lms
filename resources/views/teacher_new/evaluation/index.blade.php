@@ -92,7 +92,7 @@
         <tr>
           <th>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Type') }}</th>
-          <th>{{ __('adminstaticword.Schedule') }}</th>
+          <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.Course') }}</th>
           {{-- <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>

@@ -96,7 +96,7 @@ class ExaminationEvaluationController extends Controller
           DB::raw('CONCAT(c.title, " (", c.course_code, ")") as course_name'),
           'adm_tran_exam_schedule_foil.foil_no',
           DB::raw('CONCAT(en.name," (",es.schedule_title,")") as name'),
-          'es.start_date as schedule',
+          DB::raw("DATE_FORMAT(es.start_date, '%d-%m-%Y') as schedule"),
           // DB::raw('"n" as is_active'),
           DB::raw('"" as marks'),
           DB::raw('"" as duration'),

@@ -106,9 +106,9 @@
                       </div>
                     </div>
                     
-                      @if($top_sheet_details->evaluator_recept_date && Auth::id() == $top_sheet_details->evaluator && $top_sheet_details->evaluation_status !== 's' &&
-                        (($top_sheet_details->evaluator_expected_submition_date && now()->lte($top_sheet_details->evaluator_expected_submition_date)) ||
-                        (!$top_sheet_details->evaluator_expected_submition_date)))
+                    @if($top_sheet_details->evaluator_recept_date && Auth::id() == $top_sheet_details->evaluator && $top_sheet_details->evaluation_status !== 's' && $top_sheet_details->evaluation_status !== 'rb' &&
+                      (($top_sheet_details->evaluator_expected_submition_date && now()->lte($top_sheet_details->evaluator_expected_submition_date)) ||
+                      (!$top_sheet_details->evaluator_expected_submition_date)))
                       <a href="javascript:void(0);" class="form-open" 
                         data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
                         data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
