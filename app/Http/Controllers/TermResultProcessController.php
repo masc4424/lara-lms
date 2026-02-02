@@ -18,7 +18,7 @@ use App\ProgramModel;
 use App\Models\ExamScheduleModel;
 use App\Models\SelectedUserResultProcess;
 use App\Models\ActiveCourseStudentGrade;
-
+use App\AcademicStructModel;
 class TermResultProcessController extends Controller
 {
   public function result_process(Request $request, $term_id)
@@ -159,9 +159,10 @@ class TermResultProcessController extends Controller
       } else {
         $term_id = $request->term_id;
         $examination_schedule_id = $request->examination_schedule_id ?? 0;
+        $academic_struct_id = $request->academic_struct_id ?? 0;
         $rand_number = rand();
-        // dd()
-        DB::select("CALL user_selection_result_process($term_id, 't', 'ac', $examination_schedule_id, 0, 0, $rand_number)");
+        //dd($term_id, $examination_schedule_id, $rand_number);
+        DB::select("CALL user_selection_result_process($term_id, 't', 'ac', $examination_schedule_id, 0, 0, $rand_number, $academic_struct_id)");
         // $check = DB::select("SELECT * FROM adm_tran_selected_user_result_process WHERE step_1_randnumber = ?", [$rand_number]);
         // dd($check);
         return redirect()->route('terms.result_process.provisitional_result_process',$rand_number);
@@ -172,6 +173,7 @@ class TermResultProcessController extends Controller
       $this->data['programs'] = UniversityProgramModel::getClientProgram();
       $this->data['semesters'] = ProgramModel::getClientProgram();
       $this->data['scheduled_exams'] = ExamScheduleModel::getScheduleList();
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
       return view(theme_admin.'.terms.result.result_process_index_new', $this->data);
     }
   }

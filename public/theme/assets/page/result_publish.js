@@ -43,6 +43,7 @@ window.onload = (function () {
       university_program_id: $('#university_program_id').val(),
       program_id: $('#program_id').val(),
       section_id: $('#section_id').val(),
+      academic_struct_id: $('#academic_struct_id').val(),
       datatable: true
     };
 
@@ -65,7 +66,7 @@ window.onload = (function () {
   });
 
   // Disable Publish if any dropdown changes
-  $(document).on('change', '#term_id, #university_program_id, #program_id, #section_id', function () {
+  $(document).on('change', '#term_id, #university_program_id, #program_id, #section_id, #academic_struct_id', function () {
     $(".form-publish-all").addClass("d-none");
     $(".btn-publish").prop("disabled", true);
   });
@@ -116,7 +117,8 @@ window.onload = (function () {
             term_id: $('#term_id').val(),
             university_program_id: $('#university_program_id').val(),
             program_id: $('#program_id').val(),
-            section_id: $('#section_id').val()
+            section_id: $('#section_id').val(),
+            academic_struct_id: $('#academic_struct_id').val()
           },
           success: function (response) {
             if (response.error) {

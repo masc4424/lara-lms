@@ -23,6 +23,7 @@ use App\SectionModel;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
 use App\Models\ActiveCourseStudentGrade;
+use App\AcademicStructModel;
 
 class ResultPublishController extends Controller
 {
@@ -90,6 +91,11 @@ class ResultPublishController extends Controller
           $data =$data->where('adm_tran_course_student_grade.program_id',$request->program_id);
         }
 
+        if($request->academic_struct_id)
+        {
+          $data =$data->where('u.academic_struct_id',$request->academic_struct_id);
+        }
+
         if($request->section_id)
         {
           $data =$data->where('cs.section_id',$request->section_id);
@@ -114,6 +120,7 @@ class ResultPublishController extends Controller
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
       $this->data['sections'] = SectionModel::where('client_id', Auth::user()->client_id)->get();
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
       return view(theme_admin.'.result_process.index',$this->data);
     }
   }
@@ -125,6 +132,7 @@ class ResultPublishController extends Controller
       $university_program_id = $request->input('university_program_id');
       $program_id = $request->input('program_id');
       $section_id = $request->input('section_id');
+      $academic_struct_id = $request->input('academic_struct_id');
 
       if (!$term_id || !$university_program_id || !$program_id) {
           return response()->json(['error' => 'Please select Term, University Program, and Program.']);
@@ -139,6 +147,11 @@ class ResultPublishController extends Controller
                 $join->on('courses.id', '=', 'cs.course_id')
                   ->on('courses.mst_courses_id', '=', 'csg.mst_course_id');
             })
+            ->join('users as u', 'u.id', '=', 'csg.student_id')
+            ->join('adm_tran_academic_struct as ats', function ($join) {
+                $join->on('ats.academic_struct_id', '=', 'u.academic_struct_id')
+                    ->where('ats.is_active', 'y');
+            })
             ->where('csg.client_id', Auth::user()->client_id)
             ->where('csg.term_id', $term_id)
             ->where('csg.university_program_id', $university_program_id)
@@ -147,6 +160,10 @@ class ResultPublishController extends Controller
 
       if (!empty($section_id)) {
         $query->where('cs.section_id', $section_id);
+      }
+
+      if (!empty($academic_struct_id)) {
+        $query->where('u.academic_struct_id', $academic_struct_id);
       }
 
       $ids = $query->pluck('csg.course_student_grade_id');
@@ -163,5 +180,4 @@ class ResultPublishController extends Controller
         ]);
     }
   }
-
 }
