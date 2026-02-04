@@ -1,0 +1,1 @@
+ALTER TABLE `adm_mst_examination_name` ADD `is_custom` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `description`;
