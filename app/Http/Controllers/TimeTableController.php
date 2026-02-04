@@ -305,12 +305,15 @@ class TimeTableController extends Controller
  
         $query = DB::table('adm_tran_routine_mapping as rmap') 
                 ->select( 
-                    'r.date', 
+                    'r.date',
+                    'r.routine_id', 
+                    'r.start_time as routine_start_time',  
+                    'r.end_time as routine_end_time',
                     'rd.day_name', 
                     'rtd.routine_tamplate_details_id', 
                     'rtd.period_name', 
-                    'rtd.start_time', 
-                    'rtd.end_time', 
+                    'rtd.start_time as period_start_time',  
+                    'rtd.end_time as period_end_time',
                     'c.title', 
                     'c.course_code', 
                     'rhs.section_id', 
@@ -333,16 +336,27 @@ class TimeTableController extends Controller
                 ->join('adm_tran_routine_header as rh', function ($join) { 
                     $join->on('rh.term_id', '=', 'rmap.term_id') 
                         ->on('rh.program_id', '=', 'rmap.program_id') 
-                        ->on('rh.course_id', '=', 'c.id'); 
+                        ->on('rh.course_id', '=', 'c.id')
+                        ->where('rh.is_deleted', '=', 'n'); 
                 }) 
                 ->join('adm_tran_routine_header_section as rhs', 'rhs.routine_header_id', '=', 'rh.routine_header_id') 
                 ->join('adm_mst_section as s', 's.section_id', '=', 'rhs.section_id') 
                 ->join('adm_tran_routine as r', 'r.routine_header_id', '=', 'rh.routine_header_id') 
-                ->join('adm_tran_routine_day as rd', function ($join) { 
-                    $join->on('rd.routine_header_id', '=', 'rh.routine_header_id') 
-                        ->whereRaw("rd.day_name = DATE_FORMAT(r.date, '%a')") 
-                        ->whereRaw('rd.start_time BETWEEN rtd.start_time AND rtd.end_time'); 
-                }) 
+                // ->join('adm_tran_routine_day as rd', function ($join) { 
+                //     $join->on('rd.routine_header_id', '=', 'rh.routine_header_id') 
+                //         ->whereRaw("rd.day_name = DATE_FORMAT(r.date, '%a')") 
+                //         ->whereRaw('rd.start_time BETWEEN rtd.start_time AND rtd.end_time'); 
+                // }) 
+                ->join('adm_tran_routine_day as rd', function ($join) {
+                    $join->on('rd.routine_header_id', '=', 'rh.routine_header_id')
+                        ->whereRaw("rd.day_name = DATE_FORMAT(r.date, '%a')")
+                        // Add a more precise time matching
+                        ->whereRaw('(
+                            (r.start_time >= rd.start_time AND r.start_time < rd.end_time) OR
+                            (r.end_time > rd.start_time AND r.end_time <= rd.end_time) OR
+                            (rd.start_time >= r.start_time AND rd.start_time < r.end_time)
+                        )');
+                })
                 ->where('rmap.client_id', Auth::User()->client_id); 
  
         if (!empty($parentChildAccount)) {
@@ -391,34 +405,72 @@ class TimeTableController extends Controller
             $query->where('rtd.routine_tamplate_details_id', $request->period_id); 
         } 
  
-        $result = $query->groupBy('r.date', 'rd.day_name', 'rtd.period_name', 'rtd.start_time', 'rtd.end_time', 'rhs.section_id') 
+        $result = $query->groupBy('r.date', 'rd.day_name', 'rtd.period_name', 'r.start_time', 'r.end_time', 'rhs.section_id') 
                         ->orderBy('r.date') 
                         ->orderBy('rtd.start_time') 
                         ->get(); 
  
+        // $final = $result->groupBy('day_name')->map(function ($items, $dayName) { 
+        //     return [ 
+        //         'day'  => $dayName, 
+        //         'date' => $items->first()->date, 
+        //         'periods' => $items->groupBy('routine_tamplate_details_id')->map(function ($periodRows, $periodId) { 
+        //             return [ 
+        //                 'period_id'   => $periodId, 
+        //                 'period_name' => $periodRows->first()->period_name, 
+        //                 'start_time'  => $periodRows->first()->start_time,  
+        //                 'end_time'    => $periodRows->first()->end_time, 
+        //                 'courses' => $periodRows->map(function ($row) { 
+        //                     return [ 
+        //                         'routine_id'   => $row->routine_id,
+        //                         'course_name' => $row->title, 
+        //                         'course_code' => $row->course_code, 
+        //                         'section_id'  => $row->section_id, 
+        //                         'section_name' => $row->section_name 
+        //                     ]; 
+        //                 })->values() 
+        //             ]; 
+        //         })->values() 
+        //     ]; 
+        // })->values(); 
+ 
+        
         $final = $result->groupBy('day_name')->map(function ($items, $dayName) { 
             return [ 
                 'day'  => $dayName, 
                 'date' => $items->first()->date, 
                 'periods' => $items->groupBy('routine_tamplate_details_id')->map(function ($periodRows, $periodId) { 
+                    // Filter to only include routines that actually belong to this period
+                    $filteredRows = $periodRows->filter(function ($row) use ($periodId) {
+                        // Check if the routine's start time falls within this period
+                        $routineStart = strtotime($row->routine_start_time);
+                        $periodStart = strtotime($row->period_start_time);
+                        $periodEnd = strtotime($row->period_end_time);
+                        
+                        return ($routineStart >= $periodStart && $routineStart < $periodEnd);
+                    });
+                    
                     return [ 
                         'period_id'   => $periodId, 
-                        'period_name' => $periodRows->first()->period_name, 
-                        'start_time'  => $periodRows->first()->start_time,  
-                        'end_time'    => $periodRows->first()->end_time, 
-                        'courses' => $periodRows->map(function ($row) { 
+                        'period_name' => $periodRows->first()->period_name,
+                        'start_time'  => $periodRows->first()->period_start_time,  
+                        'end_time'    => $periodRows->first()->period_end_time, 
+                        'courses' => $filteredRows->map(function ($row) { 
                             return [ 
-                                'course_name' => $row->title, 
-                                'course_code' => $row->course_code, 
-                                'section_id'  => $row->section_id, 
+                                'routine_id'   => $row->routine_id, 
+                                'routine_start_time' => $row->routine_start_time,  // For debugging
+                                'routine_end_time' => $row->routine_end_time,      // For debugging
+                                'course_name'  => $row->title, 
+                                'course_code'  => $row->course_code, 
+                                'section_id'   => $row->section_id, 
                                 'section_name' => $row->section_name 
                             ]; 
                         })->values() 
                     ]; 
                 })->values() 
             ]; 
-        })->values(); 
- 
+        })->values();
+
         return [ 
             'data' => $final, 
             'period_schedule' => $periodSchedule 
