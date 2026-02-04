@@ -349,7 +349,7 @@ join(
             ->join('adm_mst_program as p', 'p.program_id', '=', 'rh.program_id')
             ->join('courses as c', 'c.id', '=', 'rh.course_id')
             ->join('users as u', 'u.id', '=', 'rh.user_id')
-            ->join('adm_tran_routine_day as rd','rd.routine_header_id','rh.routine_header_id') 
+            ->leftJoin('adm_tran_routine_day as rd','rd.routine_header_id','rh.routine_header_id') 
             ->leftjoin('adm_tran_routine_header_section as rhs', 'rhs.routine_header_id', '=', 'rh.routine_header_id')
             ->leftjoin('adm_mst_section as s', 's.section_id', '=', 'rhs.section_id')
             ->leftJoin('adm_tran_routine_header_group as rhg', 'rhg.routine_header_id', '=', 'rh.routine_header_id')
