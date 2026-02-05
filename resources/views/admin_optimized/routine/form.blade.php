@@ -226,7 +226,7 @@
               </div>
             </div>
             <div class="col-md-4 mb-md-0 non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}} form-group">
-              <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
+              <label for="begin_at" class="form-label">Start Time (24 Hour Format)<span class="text-danger">*</span></label>
               <input type="text" id="begin_at" name="begin_at" class="form-control timepicker-24" placeholder="00:00 hrs" value="{{ old('begin_at') }}">              
             </div>
             <div class="col-md-4 mb-md-0 form-group">
@@ -265,7 +265,7 @@
             <div class="card-body">
               <div class="row mb-2">
                 <div class="col-md-12">
-                  <label for="" class="form-label">Start Time <span class="text-danger">*</span></label>
+                  <label for="" class="form-label">Start Time (24 Hour Format)<span class="text-danger">*</span></label>
                   <div class="form-group mb-2">
                     <input type="text" 
                           name="repetition_start_time[]" 
