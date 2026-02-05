@@ -654,6 +654,17 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             </select>
                                           </div>
                                         </div>
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="is_custom_marks_schedule_exam">Custom Marks for Schedule Exam</label>
+                                            <div class="list-group">
+                                              <label class="list-group-item"> 
+                                                <input class="form-check-input me-1" type="checkbox" name="is_custom_marks_schedule_exam" value="1" @if(isset($settings->is_custom_marks_schedule_exam) && ($settings->is_custom_marks_schedule_exam =='y')) checked @endif>
+                                                Enable Custom Marks for Schedule Exam
+                                              </label>
+                                            </div>
+                                          </div>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>

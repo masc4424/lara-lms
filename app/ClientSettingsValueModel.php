@@ -23,6 +23,7 @@ class ClientSettingsValueModel extends Model
         'enable_s3_configuration',
         'activity_log_enable',
         'sync_central_domain_enable',
+        'is_custom_marks_schedule_exam',
         'max_sync_users_onetime',
         'examination_max_time',
         'remainder_notification_max_user',
