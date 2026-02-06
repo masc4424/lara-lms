@@ -306,7 +306,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                           <div class="col-md-6">
                                             <label for="examination_max_time">Exam Maximum Time</label>
                                             <div class="list-group">
-                                              <input name="examination_max_time" type="number" class="form-control" value="{{ old('examination_max_time', $settings->examination_max_time ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Exam Maximum Time"/>
+                                              <input name="examination_max_time" type="number" class="form-control" value="{{ old('examination_max_time', $settings->examination_max_time ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Exam Maximum Time" min="0"/>
                                             </div>
                                           </div>
                                         </div>    
