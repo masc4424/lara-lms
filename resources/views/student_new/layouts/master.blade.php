@@ -8,11 +8,12 @@ $met = App\Setting::first();
 $client_info = App\ClientModel::getPerInfo();
 $customLinkList = App\CustomLinkModel::where('is_student','y')->where('is_active','y')->get();
 $lastRoleName = getUserRolll(Auth::user()->last_login_role);
+$clientSettings = App\ClientSettingsValueModel::where('client_id', $client_info->client_id)->first();
+$studentLayout = $clientSettings->student_layout ?? 'vertical';
 use Carbon\Carbon;
 @endphp
 
-<html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
-  <head>
+<html lang="en" class="light-style @if($studentLayout === 'horizontal') layout-navbar-full layout-horizontal layout-without-menu @else layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed @endif" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="@if($studentLayout === 'horizontal') horizontal-menu-template-no-customizer @else vertical-menu-template-no-customizer @endif">  <head>
     <meta name="csrf-token" content="{{csrf_token()}}">
     <meta charset="utf-8" />
     <meta
@@ -141,6 +142,58 @@ use Carbon\Carbon;
               width: 300px; 
           }
     </style>
+    @if($studentLayout === 'horizontal')
+      <style>
+        .layout-menu-horizontal-wrapper .menu-inner {
+          flex-direction: row !important;
+          flex-wrap: nowrap;
+          margin: 0;
+          padding: 0;
+        }
+        .layout-menu-horizontal-wrapper .menu-inner > .menu-item {
+          position: relative;
+        }
+        /* Hide submenus by default */
+        .layout-menu-horizontal-wrapper .menu-sub {
+          display: none;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          z-index: 9999;
+          min-width: 220px;
+          background: #fff;
+          box-shadow: 0 4px 24px 0 rgba(34,41,47,.12);
+          border-radius: 6px;
+          flex-direction: column;
+          padding: 4px 0;
+        }
+        /* Show submenu when parent li has open class */
+        .layout-menu-horizontal-wrapper .menu-item.open > .menu-sub {
+          display: flex !important;
+          flex-direction: column !important;
+        }
+        /* Active parent item */
+        .layout-menu-horizontal-wrapper .menu-inner > .menu-item.active > .menu-link {
+          background-color: #7367f0 !important;
+          color: #fff !important;
+          border-radius: 6px;
+        }
+        .layout-menu-horizontal-wrapper .menu-inner > .menu-item.active > .menu-link i,
+        .layout-menu-horizontal-wrapper .menu-inner > .menu-item.active > .menu-link div {
+          color: #fff !important;
+        }
+        /* Active sub item */
+        .layout-menu-horizontal-wrapper .menu-sub .menu-item.active > .menu-link {
+          color: #7367f0 !important;
+          background-color: rgba(115,103,240,.08) !important;
+        }
+        /* Hover */
+        .layout-menu-horizontal-wrapper .menu-inner > .menu-item:hover > .menu-link {
+          background-color: rgba(115,103,240,.08);
+          border-radius: 6px;
+        }
+      </style>
+    @endif
   </head>
 
   <body>
@@ -150,6 +203,9 @@ use Carbon\Carbon;
         <div class="sk-swing-dot"></div>
       </div>
     </div>
+    @if($studentLayout === 'horizontal')
+      @include(view_student.'.layouts.master_horizontal')
+    @else
     <!-- Layout wrapper -->
     <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
       <div class="layout-container">
@@ -590,6 +646,7 @@ use Carbon\Carbon;
 
 
     </div>
+    @endif
     <!-- / Layout wrapper -->
 
     <!-- Core JS -->
@@ -636,6 +693,53 @@ use Carbon\Carbon;
     <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>
+    @if($studentLayout === 'horizontal')
+      <script>
+      // Wait for ALL scripts including menu.js to finish
+      window.addEventListener('load', function () {
+
+        var menuToggles = document.querySelectorAll('.layout-menu-horizontal-wrapper .menu-link.menu-toggle');
+        
+        menuToggles.forEach(function(toggle) {
+          // Clone the element to remove ALL existing event listeners (including menu.js ones)
+          var newToggle = toggle.cloneNode(true);
+          toggle.parentNode.replaceChild(newToggle, toggle);
+          
+          // Now add our fresh click handler
+          newToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            
+            var parentLi = this.closest('li.menu-item');
+            if (!parentLi) return;
+            
+            var isOpen = parentLi.classList.contains('open');
+            
+            // Close all open dropdowns
+            document.querySelectorAll('.layout-menu-horizontal-wrapper li.menu-item.open').forEach(function(el) {
+              el.classList.remove('open');
+            });
+            
+            // Open this one if it was closed
+            if (!isOpen) {
+              parentLi.classList.add('open');
+            }
+          });
+        });
+
+        // Close when clicking outside
+        document.addEventListener('click', function(e) {
+          if (!e.target.closest('.layout-menu-horizontal-wrapper')) {
+            document.querySelectorAll('.layout-menu-horizontal-wrapper li.menu-item.open').forEach(function(el) {
+              el.classList.remove('open');
+            });
+          }
+        });
+
+      });
+      </script>
+    @endif
     @yield('scripts')
   </body>
 </html>
