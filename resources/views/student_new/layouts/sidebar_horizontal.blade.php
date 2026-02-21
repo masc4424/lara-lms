@@ -1,26 +1,7 @@
-@php
-  $currentUrl = request()->url();
-  $currentRoute = Route::currentRouteName();
-  
-  // Helper function to check if route is active
-  $isActiveRoute = function($routes) use ($currentRoute) {
-    $routes = is_array($routes) ? $routes : [$routes];
-    return in_array($currentRoute, $routes) ? 'active' : '';
-  };
-  
-  $isActiveSegment = function($segments) use ($currentUrl) {
-    $segments = is_array($segments) ? $segments : [$segments];
-    foreach($segments as $segment) {
-      if(str_contains($currentUrl, '/'.$segment)) return 'active';
-    }
-    return '';
-  };
-@endphp
-
-<ul class="menu-inner py-1">
+<ul class="menu-inner">
 
   {{-- Dashboard --}}
-  <li class="menu-item {{ $isActiveRoute('admin.index') }}">
+  <li class="menu-item {{ Nav::isRoute('admin.index') }}">
     <a href="{{route('admin.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-dashboard"></i>
       <div>{{ __('adminstaticword.Dashboard') }}</div>
@@ -29,7 +10,7 @@
 
   {{-- Course --}}
   @if(permissionCheck(['student_course_list','All Permission']))
-  <li class="menu-item {{ $isActiveSegment('course') }}">
+  <li class="menu-item {{ Nav::hasSegment('course', 2, 'active') }}">
     <a href="{{route('student.course.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-book" aria-hidden="true"></i>
       <div>{{ __('adminstaticword.Course') }}</div>
@@ -39,7 +20,7 @@
 
   {{-- Certificate --}}
   @if(permissionCheck(['student_certificate_list','All Permission']))
-  <li class="menu-item {{ $isActiveSegment('certificate') }}">
+  <li class="menu-item {{ Nav::hasSegment('certificate', 2, 'active') }}">
     <a href="{{route('student.certificate.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-certificate" aria-hidden="true"></i>
       <div>{{ __('adminstaticword.Certificate') }}</div>
@@ -49,7 +30,7 @@
 
   {{-- Apply for Course --}}
   @if(permissionCheck(['apply_course_list','All Permission']))
-  <li class="menu-item {{ $isActiveSegment('apply_course') }}">
+ <li class="menu-item {{ Nav::hasSegment('apply_course', 2, 'active') }}">
     <a href="{{route('student.apply_course.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-hand-finger" aria-hidden="true"></i>
       <div>{{ __('adminstaticword.ApplyForCourse') }}</div>
@@ -59,7 +40,7 @@
 
   {{-- Examination --}}
   @if(permissionCheck(['student_exam_list','All Permission']))
-  <li class="menu-item {{ $isActiveRoute('myexams.show') }}">
+ <li class="menu-item {{ Nav::isRoute('myexams.show') }}">
     <a href="{{route('myexams.show')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
       <div>{{ __('adminstaticword.Examination') }}</div>
@@ -69,7 +50,7 @@
 
   {{-- Online Exam --}}
   @if(permissionCheck(['simple_online_exam','All Permission']))
-  <li class="menu-item {{ $isActiveRoute('myexams.simple_online_exam') }}">
+  <li class="menu-item {{ Nav::isRoute('myexams.simple_online_exam') }}">
     <a href="{{route('myexams.simple_online_exam')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
       <div>Online {{ __('adminstaticword.Exam') }}</div>
@@ -79,7 +60,7 @@
 
   {{-- Assignments --}}
   @if(permissionCheck(['student_assignment_list','All Permission']))
-  <li class="menu-item {{ $isActiveSegment('assignments') }}">
+  <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active') }}">
     <a href="{{route('student.assignments')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
       <div>{{__('adminstaticword.Assignments') }}</div>
@@ -89,7 +70,7 @@
 
   {{-- Marksheet --}}
   @if(permissionCheck(['marksheet_list','All Permission']))
-  <li class="menu-item {{ $isActiveSegment('marksheet') }}">
+  <li class="menu-item {{ Nav::hasSegment('marksheet', 2, 'active') }}">
     <a href="{{route('student.marksheet')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-notes" aria-hidden="true"></i>
       <div>{{__('adminstaticword.SemesterGradeCard') }}</div>
@@ -99,38 +80,35 @@
 
   {{-- Enrollment (dropdown) --}}
   @if(permissionCheck(['student_exam_enrollment','student_semester_subject_application_list','student_backlog_exam_enrollment','student_review_exam_enrollment','All Permission']))
-  @php
-    $enrollmentActive = $isActiveSegment(['exam-enrollment','semester_subject_application','backlog-exam-enrollment','review-exam-enrollment']);
-  @endphp
-  <li class="menu-item {{ $enrollmentActive }} {{ $enrollmentActive ? 'open' : '' }}">
+  <li class="menu-item {{ Nav::hasSegment(['exam-enrollment','semester_subject_application','backlog-exam-enrollment','review-exam-enrollment'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div>{{ __('adminstaticword.Enrollment') }}</div>
     </a>
     <ul class="menu-sub">
       @if(permissionCheck(['student_semester_subject_application_list','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.semester_subject_application.form') }}">
+      <li class="menu-item {{ Nav::isRoute('student.semester_subject_application.form') }}">
         <a href="{{route('student.semester_subject_application.form')}}" class="menu-link">
           <div>{{ __('adminstaticword.elective') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Selection') }}</div>
         </a>
       </li>
       @endif
       @if(permissionCheck(['student_exam_enrollment','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.exam-enrollment.index') }}">
+      <li class="menu-item {{ Nav::isRoute('student.exam-enrollment.index') }}">
         <a href="{{route('student.exam-enrollment.index')}}" class="menu-link">
           <div>{{ __('adminstaticword.Examination_Enrollment') }}</div>
         </a>
       </li>
       @endif
       @if(permissionCheck(['student_backlog_exam_enrollment','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.backlog-exam-enrollment.index') }}">
+      <li class="menu-item {{ Nav::isRoute('student.backlog-exam-enrollment.index') }}">
         <a href="{{route('student.backlog-exam-enrollment.index')}}" class="menu-link">
           <div>Backlog {{ __('adminstaticword.Examination_Enrollment') }}</div>
         </a>
       </li>
       @endif
       @if(permissionCheck(['student_review_exam_enrollment','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.review-exam-enrollment.index') }}">
+      <li class="menu-item {{ Nav::isRoute('student.review-exam-enrollment.index') }}">
         <a href="{{route('student.review-exam-enrollment.index')}}" class="menu-link">
           <div>Review {{ __('adminstaticword.Examination_Enrollment') }}</div>
         </a>
@@ -142,7 +120,7 @@
 
   {{-- Exam Routine --}}
   @if(permissionCheck(['student_examination_routine','All Permission']))
-  <li class="menu-item {{ $isActiveRoute('student.exam_routine.index') }}">
+  <li class="menu-item {{ Nav::isRoute('student.exam_routine.index') }}">
     <a href="{{route('student.exam_routine.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clock" aria-hidden="true"></i>
       <div>{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Routine') }}</div>
@@ -152,7 +130,7 @@
 
   {{-- Timetable --}}
   @if(permissionCheck(['student_timetable','All Permission']))
-  <li class="menu-item {{ $isActiveRoute('student.timetable.index') }}">
+  <li class="menu-item {{ Nav::isRoute('student.timetable.index') }}">
     <a href="{{route('student.timetable.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>
       <div>{{ __('adminstaticword.TimeTable') }}</div>
@@ -162,24 +140,21 @@
 
   {{-- Routine (dropdown) --}}
   @if(permissionCheck(['student_routine_list','student_my_classes_list','All Permission']))
-  @php
-    $routineActive = $isActiveSegment(['routine','myclass']);
-  @endphp
-  <li class="menu-item {{ $routineActive }} {{ $routineActive ? 'open' : '' }}">
+  <li class="menu-item {{ Nav::hasSegment(['routine','myclass'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
       <div>{{ __('adminstaticword.Routine') }}</div>
     </a>
     <ul class="menu-sub">
       @if(permissionCheck(['student_routine_list','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.routine.index') }}">
+      <li class="menu-item {{ Nav::isRoute('student.routine.index') }}">
         <a href="{{route('student.routine.index')}}" class="menu-link">
           <div>{{ __('adminstaticword.Calendar') }}</div>
         </a>
       </li>
       @endif
       @if(permissionCheck(['student_my_classes_list','All Permission']))
-      <li class="menu-item {{ $isActiveRoute(['student.myclass.scheduled.index','student.myclass.completed.index','student.routine.completed_lesson_plan','student.routine.view_leaderboard','student.routine.pre_lesson_plan','student.routine.live_lesson_plan']) }}">
+      <li class="menu-item {{ Nav::isRoute(['student.myclass.scheduled.index','student.myclass.completed.index','student.routine.completed_lesson_plan','student.routine.view_leaderboard','student.routine.pre_lesson_plan','student.routine.live_lesson_plan']) }}">
         <a href="{{route('student.myclass.scheduled.index')}}" class="menu-link">
           <div>{{ __('adminstaticword.myclass') }}</div>
         </a>
@@ -191,7 +166,7 @@
 
   {{-- Holiday --}}
   @if(permissionCheck(['student_holiday_list','All Permission']))
-  <li class="menu-item {{ $isActiveRoute('student.holiday.index') }}">
+  <li class="menu-item {{ Nav::isRoute('student.holiday.index') }}">
     <a href="{{route('student.holiday.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar" aria-hidden="true"></i>
       <div>{{ __('adminstaticword.Holiday') }}</div>
@@ -201,7 +176,7 @@
 
   {{-- Announcement --}}
   @if(permissionCheck(['student_announcement_list','All Permission']))
-  <li class="menu-item {{ $isActiveRoute('student.announcement.index') }}">
+  <li class="menu-item {{ Nav::isRoute('student.announcement.index') }}">
     <a href="{{route('student.announcement.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-speakerphone" aria-hidden="true"></i>
       <div>{{ __('adminstaticword.Announcement') }}</div>
@@ -211,45 +186,42 @@
 
   {{-- Reports (dropdown) --}}
   @if(permissionCheck(['student_exam_report_list','student_course_report_list','student_leaderboard_report_list','student_term_report_list','student_attendance_report_list','All Permission']))
-  @php
-    $reportsActive = $isActiveSegment('reports');
-  @endphp
-  <li class="menu-item {{ $reportsActive }} {{ $reportsActive ? 'open' : '' }}">
+  <li class="menu-item {{ Nav::hasSegment(['reports'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
       <div>{{ __('adminstaticword.ReportsAndAnalytics') }}</div>
     </a>
     <ul class="menu-sub">
       @if(permissionCheck(['student_exam_report_list','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.reports.exam') }}">
+      <li class="menu-item {{ Nav::isRoute('student.reports.exam') }}">
         <a href="{{route('student.reports.exam')}}" class="menu-link">
           <div>Exam Performance</div>
         </a>
       </li>
       @endif
       @if(permissionCheck(['student_course_report_list','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.reports.course') }}">
+      <li class="menu-item {{ Nav::isRoute('student.reports.course') }}">
         <a href="{{route('student.reports.course')}}" class="menu-link">
           <div>{{ __('adminstaticword.CoursePerformance') }}</div>
         </a>
       </li>
       @endif
       @if(permissionCheck(['student_leaderboard_report_list','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.reports.exam_leaderboard') }}">
+      <li class="menu-item {{ Nav::isRoute('student.reports.exam_leaderboard') }}">
         <a href="{{route('student.reports.exam_leaderboard')}}" class="menu-link">
           <div>{{ __('adminstaticword.ExamLeaderboard') }}</div>
         </a>
       </li>
       @endif
       @if(permissionCheck(['student_term_report_list','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.reports.term') }}">
+      <li class="menu-item {{ Nav::isRoute('student.reports.term') }}">
         <a href="{{route('student.reports.term')}}" class="menu-link">
           <div>{{ __('adminstaticword.Term') }}</div>
         </a>
       </li>
       @endif
       @if(permissionCheck(['student_attendance_report_list','All Permission']))
-      <li class="menu-item {{ $isActiveRoute('student.reports.attendance') }}">
+      <li class="menu-item {{ Nav::isRoute('student.reports.attendance') }}">
         <a href="{{route('student.reports.attendance')}}" class="menu-link">
           <div>{{ __('adminstaticword.Attendance') }}</div>
         </a>
@@ -261,7 +233,7 @@
 
   {{-- Mentorship --}}
   @if(permissionCheck(['student_mentorship_logs','All Permission']))
-  <li class="menu-item {{ $isActiveRoute('student.mentorship.index') }}">
+  <li class="menu-item {{ Nav::isRoute('student.mentorship.index') }}">
     <a href="{{route('student.mentorship.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-vocabulary" aria-hidden="true"></i>
       <div>{{ __('adminstaticword.MentorshipLogs') }}</div>
@@ -271,17 +243,14 @@
 
   {{-- Notification (dropdown) --}}
   @if(permissionCheck(['student_notification_inbox_list','All Permission']))
-  @php
-    $notifActive = $isActiveSegment('notification');
-  @endphp
-  <li class="menu-item {{ $notifActive }} {{ $notifActive ? 'open' : '' }}">
+  <li class="menu-item {{ Nav::hasSegment(['notification'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
       <i class="ti ti-mail-opened fs-4"></i>
       <div>{{ __('adminstaticword.Notification') }}</div>
     </a>
     <ul class="menu-sub">
       @if(permissionCheck(['student_notification_inbox_list','All Permission']))
-      <li class="menu-item {{ $isActiveSegment('inbox') }}">
+      <li class="menu-item {{ Nav::hasSegment(['inbox'], 3) }}">
         <a href="{{route('student.notification.inbox')}}" class="menu-link">
           <div>{{ __('adminstaticword.Inbox') }}</div>
         </a>
@@ -293,7 +262,7 @@
 
   {{-- Program Admission --}}
   @if(permissionCheck(['student_program_admission_list','All Permission']))
-  <li class="menu-item {{ $isActiveRoute(['student.programadmission.index','student.programadmission.create','student.programadmission.edit']) }}">
+  <li class="menu-item {{ Nav::isRoute('student.programadmission.index') || Nav::isRoute('student.programadmission.create') || Nav::isRoute('student.programadmission.edit') ? 'active' : '' }}">
     <a href="{{route('student.programadmission.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
       <div>Admission for Program</div>
@@ -303,7 +272,7 @@
 
   {{-- Discussion Forum --}}
   @if(permissionCheck(['discussion_list','All Permission']))
-  <li class="menu-item {{ $isActiveSegment('forum') }}">
+  <li class="menu-item {{ Nav::hasSegment('forum', 2, 'active') }}">
     <a href="{{route('student.discussion_forum.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-messages" aria-hidden="true"></i>
       <div>Discussion Forum</div>

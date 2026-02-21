@@ -144,53 +144,56 @@ use Carbon\Carbon;
     </style>
     @if($studentLayout === 'horizontal')
       <style>
-        .layout-menu-horizontal-wrapper .menu-inner {
-          flex-direction: row !important;
-          flex-wrap: nowrap;
-          margin: 0;
-          padding: 0;
-        }
-        .layout-menu-horizontal-wrapper .menu-inner > .menu-item {
-          position: relative;
-        }
-        /* Hide submenus by default */
-        .layout-menu-horizontal-wrapper .menu-sub {
-          display: none;
-          position: absolute;
-          top: 100%;
-          left: 0;
-          z-index: 9999;
-          min-width: 220px;
-          background: #fff;
-          box-shadow: 0 4px 24px 0 rgba(34,41,47,.12);
-          border-radius: 6px;
-          flex-direction: column;
-          padding: 4px 0;
-        }
-        /* Show submenu when parent li has open class */
-        .layout-menu-horizontal-wrapper .menu-item.open > .menu-sub {
-          display: flex !important;
-          flex-direction: column !important;
-        }
-        /* Active parent item */
-        .layout-menu-horizontal-wrapper .menu-inner > .menu-item.active > .menu-link {
+        /* Active top-level item */
+        #layout-menu .menu-inner > .menu-item.active > .menu-link {
           background-color: #7367f0 !important;
           color: #fff !important;
           border-radius: 6px;
         }
-        .layout-menu-horizontal-wrapper .menu-inner > .menu-item.active > .menu-link i,
-        .layout-menu-horizontal-wrapper .menu-inner > .menu-item.active > .menu-link div {
+        #layout-menu .menu-inner > .menu-item.active > .menu-link i,
+        #layout-menu .menu-inner > .menu-item.active > .menu-link div,
+        #layout-menu .menu-inner > .menu-item.active > .menu-link .menu-icon {
           color: #fff !important;
         }
+
         /* Active sub item */
-        .layout-menu-horizontal-wrapper .menu-sub .menu-item.active > .menu-link {
+        #layout-menu .menu-sub .menu-item.active > .menu-link {
           color: #7367f0 !important;
           background-color: rgba(115,103,240,.08) !important;
+          border-radius: 4px;
         }
+        #layout-menu .menu-sub .menu-item.active > .menu-link div {
+          color: #7367f0 !important;
+        }
+
+        /* Open parent */
+        #layout-menu .menu-inner > .menu-item.open > .menu-link {
+          color: #7367f0 !important;
+        }
+        #layout-menu .menu-inner > .menu-item.open > .menu-link i,
+        #layout-menu .menu-inner > .menu-item.open > .menu-link div {
+          color: #7367f0 !important;
+        }
+
         /* Hover */
-        .layout-menu-horizontal-wrapper .menu-inner > .menu-item:hover > .menu-link {
-          background-color: rgba(115,103,240,.08);
+        #layout-menu .menu-inner > .menu-item:not(.active):hover > .menu-link {
+          background-color: rgba(115,103,240,.08) !important;
           border-radius: 6px;
+        }
+
+        /* Dropdown background & shadow */
+        #layout-menu .menu-sub {
+          background-color: #fff !important;
+          box-shadow: 0 0.25rem 1rem rgba(161,172,184,0.45) !important;
+          border-radius: 0.375rem !important;
+          padding: 0.25rem 0 !important;
+          min-width: 180px !important;
+        }
+
+        /* Dark theme */
+        [data-bs-theme="dark"] #layout-menu .menu-sub {
+          background-color: #2b2c40 !important;
+          box-shadow: 0 0.25rem 1rem rgba(0,0,0,0.45) !important;
         }
       </style>
     @endif
@@ -693,53 +696,6 @@ use Carbon\Carbon;
     <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>
-    @if($studentLayout === 'horizontal')
-      <script>
-      // Wait for ALL scripts including menu.js to finish
-      window.addEventListener('load', function () {
-
-        var menuToggles = document.querySelectorAll('.layout-menu-horizontal-wrapper .menu-link.menu-toggle');
-        
-        menuToggles.forEach(function(toggle) {
-          // Clone the element to remove ALL existing event listeners (including menu.js ones)
-          var newToggle = toggle.cloneNode(true);
-          toggle.parentNode.replaceChild(newToggle, toggle);
-          
-          // Now add our fresh click handler
-          newToggle.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            
-            var parentLi = this.closest('li.menu-item');
-            if (!parentLi) return;
-            
-            var isOpen = parentLi.classList.contains('open');
-            
-            // Close all open dropdowns
-            document.querySelectorAll('.layout-menu-horizontal-wrapper li.menu-item.open').forEach(function(el) {
-              el.classList.remove('open');
-            });
-            
-            // Open this one if it was closed
-            if (!isOpen) {
-              parentLi.classList.add('open');
-            }
-          });
-        });
-
-        // Close when clicking outside
-        document.addEventListener('click', function(e) {
-          if (!e.target.closest('.layout-menu-horizontal-wrapper')) {
-            document.querySelectorAll('.layout-menu-horizontal-wrapper li.menu-item.open').forEach(function(el) {
-              el.classList.remove('open');
-            });
-          }
-        });
-
-      });
-      </script>
-    @endif
     @yield('scripts')
   </body>
 </html>

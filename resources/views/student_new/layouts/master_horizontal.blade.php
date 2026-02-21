@@ -29,10 +29,10 @@
         </div>
 
         <!-- HORIZONTAL MENU INLINE IN NAVBAR -->
-        <div class="layout-menu-horizontal-wrapper flex-grow-1 d-none d-xl-flex">
-          <ul id="layout-menu" class="menu-horizontal menu navbar-nav flex-row align-items-center" data-menu="menu-horizontal">
-            @include(view_student.'.layouts.sidebar_horizontal', ['customLinkList' => $customLinkList])
-          </ul>
+        <div id="layout-menu" class="layout-menu-horizontal menu-horizontal menu flex-grow-1 d-none d-xl-flex">
+            <div class="container-xxl d-flex h-100">
+                @include(view_student.'.layouts.sidebar_horizontal', ['customLinkList' => $customLinkList])
+            </div>
         </div>
         <!-- /HORIZONTAL MENU -->
 
