@@ -995,6 +995,61 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                               </div>
                             </div>
                           </div>
+                          <div class="accordion mt-2 mb-2" id="accordionLayoutExample">
+                              <div class="card accordion-item">
+                                <h2 class="accordion-header" id="headingLayout">
+                                  <button
+                                    type="button"
+                                    class="accordion-button collapsed"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#accordionLayout"
+                                    aria-expanded="false"
+                                    aria-controls="accordionLayout">
+                                    Layout
+                                  </button>
+                                </h2>
+                                <div
+                                  id="accordionLayout"
+                                  class="accordion-collapse collapse"
+                                  aria-labelledby="headingLayout"
+                                  data-bs-parent="#accordionLayoutExample">
+                                  <div class="accordion-body">
+                                    <div class="row justify-content-center1">
+                                      <div class="col-md-4">
+                                        <label for="admin_layout">Admin Layout</label>
+                                        <div class="list-group">
+                                          <select id="admin_layout" name="admin_layout" class="form-select select2" data-allow-clear="true" data-placeholder="Select Admin Layout">
+                                            <option value="">Select Admin Layout</option>
+                                            <option value="vertical" {{(isset($settings->admin_layout) && ($settings->admin_layout=='vertical')) ? 'selected="selected"' : ''}}>Vertical</option>
+                                            <option value="horizontal" {{(isset($settings->admin_layout) && ($settings->admin_layout=='horizontal')) ? 'selected="selected"' : ''}}>Horizontal</option>
+                                          </select>
+                                        </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                        <label for="teacher_layout">Teacher Layout</label>
+                                        <div class="list-group">
+                                          <select id="teacher_layout" name="teacher_layout" class="form-select select2" data-allow-clear="true" data-placeholder="Select Teacher Layout">
+                                            <option value="">Select Teacher Layout</option>
+                                            <option value="vertical" {{(isset($settings->teacher_layout) && ($settings->teacher_layout=='vertical')) ? 'selected="selected"' : ''}}>Vertical</option>
+                                            <option value="horizontal" {{(isset($settings->teacher_layout) && ($settings->teacher_layout=='horizontal')) ? 'selected="selected"' : ''}}>Horizontal</option>
+                                          </select>
+                                        </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                        <label for="student_layout">Student Layout</label>
+                                        <div class="list-group">
+                                          <select id="student_layout" name="student_layout" class="form-select select2" data-allow-clear="true" data-placeholder="Select Student Layout">
+                                            <option value="">Select Student Layout</option>
+                                            <option value="vertical" {{(isset($settings->student_layout) && ($settings->student_layout=='vertical')) ? 'selected="selected"' : ''}}>Vertical</option>
+                                            <option value="horizontal" {{(isset($settings->student_layout) && ($settings->student_layout=='horizontal')) ? 'selected="selected"' : ''}}>Horizontal</option>
+                                          </select>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
                         </div>
                       </div>
 

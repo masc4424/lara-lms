@@ -1440,7 +1440,10 @@ class ClientController extends Controller
           'routine_end_time' => $request->filled('routine_end_time') 
               ? date("H:i:s", strtotime($request->input('routine_end_time')))
               : null,
-          'is_active'=>'y'
+          'is_active'=>'y',
+          'admin_layout'   => $request->admin_layout,
+          'teacher_layout' => $request->teacher_layout,
+          'student_layout' => $request->student_layout,
         ];
         if($filename1!=''){
           $saveData['course_default_image']=$filename1;
