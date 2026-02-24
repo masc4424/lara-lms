@@ -41,7 +41,7 @@ class CourseCertificateController extends Controller
                     }
 
                     $imageUrl = ImageHelper::file_get_path(
-                        'uploads/certificates/' . $header->file,
+                        'certificate_template/' . $header->image,
                         Auth::user()->client_id
                     );
 
@@ -85,17 +85,23 @@ class CourseCertificateController extends Controller
 
                 if ($details) {
 
+                    $user = Auth::user();
+
+                    // Build full name from fname, mname, lname
+                    $studentName = trim(
+                        $user->fname . 
+                        (!empty($user->mname) ? ' ' . $user->mname : '') . 
+                        ' ' . $user->lname
+                    );
+
                     $html = $details->sty_1;
 
                     $html = str_replace(
-                        'STUDENT-NAME',
-                        Auth::user()->name,
-                        $html
-                    );
-
-                    $html = str_replace(
-                        'ISSUE-DATE',
-                        date('d M Y', strtotime($courseCertificate->publish_date)),
+                        ['STUDENT-NAME', 'ISSUE-DATE'],
+                        [
+                            $studentName,
+                            date('d M Y', strtotime($courseCertificate->publish_date))
+                        ],
                         $html
                     );
                 }
@@ -120,10 +126,6 @@ class CourseCertificateController extends Controller
             $this->data['row']       = Course::find($id);
             $this->data['title']     = 'Course Certificate';
             $this->data['custom_js'] = 'course_certificate.js';
-            // dd([
-            //     'image' => $header->image,
-            //     'certificate_template' => scandir(public_path('lms_media/certificate_template')),
-            // ]);
 
             $this->data['tab_content'] = view(
                 view_student.'.course.tabs.course_certificate',
