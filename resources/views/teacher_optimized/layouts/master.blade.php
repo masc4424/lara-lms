@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 @php
+  $language = Session::get('changed_language'); //or 'english' //set the system language
+  $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
   $met = App\Setting::first();
   $client_info = App\ClientModel::getPerInfo();
   $customLinkList = App\CustomLinkModel::where('is_teacher','y')->where('is_active','y')->get();
   $lastRoleName = getUserRolll(Auth::user()->last_login_role);
+  $clientSettings = App\ClientSettingsValueModel::where('client_id', $client_info->client_id)->first();
+  $teacherLayout = $clientSettings->teacher_layout ?? 'vertical';
 
 use Carbon\Carbon;
 @endphp
-<html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
+<html lang="en" class="light-style @if($teacherLayout === 'horizontal') layout-navbar-full layout-horizontal layout-without-menu @else layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed @endif" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="@if($teacherLayout === 'horizontal') horizontal-menu-template-no-customizer @else vertical-menu-template-no-customizer @endif">  <head>
 <head>
     <meta name="csrf-token" content="{{csrf_token()}}">
     <meta charset="utf-8" />
@@ -49,6 +53,61 @@ use Carbon\Carbon;
         z-index: 9999;
       }
     </style>
+     @if($teacherLayout === 'horizontal')
+        <style>
+          /* Active top-level item */
+          #layout-menu .menu-inner > .menu-item.active > .menu-link {
+            background-color: #7367f0 !important;
+            color: #fff !important;
+            border-radius: 6px;
+          }
+          #layout-menu .menu-inner > .menu-item.active > .menu-link i,
+          #layout-menu .menu-inner > .menu-item.active > .menu-link div,
+          #layout-menu .menu-inner > .menu-item.active > .menu-link .menu-icon {
+            color: #fff !important;
+          }
+
+          /* Active sub item */
+          #layout-menu .menu-sub .menu-item.active > .menu-link {
+            color: #7367f0 !important;
+            background-color: rgba(115,103,240,.08) !important;
+            border-radius: 4px;
+          }
+          #layout-menu .menu-sub .menu-item.active > .menu-link div {
+            color: #7367f0 !important;
+          }
+
+          /* Open parent */
+          #layout-menu .menu-inner > .menu-item.open > .menu-link {
+            color: #7367f0 !important;
+          }
+          #layout-menu .menu-inner > .menu-item.open > .menu-link i,
+          #layout-menu .menu-inner > .menu-item.open > .menu-link div {
+            color: #7367f0 !important;
+          }
+
+          /* Hover */
+          #layout-menu .menu-inner > .menu-item:not(.active):hover > .menu-link {
+            background-color: rgba(115,103,240,.08) !important;
+            border-radius: 6px;
+          }
+
+          /* Dropdown background & shadow */
+          #layout-menu .menu-sub {
+            background-color: #fff !important;
+            box-shadow: 0 0.25rem 1rem rgba(161,172,184,0.45) !important;
+            border-radius: 0.375rem !important;
+            padding: 0.25rem 0 !important;
+            min-width: 180px !important;
+          }
+
+          /* Dark theme */
+          [data-bs-theme="dark"] #layout-menu .menu-sub {
+            background-color: #2b2c40 !important;
+            box-shadow: 0 0.25rem 1rem rgba(0,0,0,0.45) !important;
+          }
+        </style>
+      @endif
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.min.js")}}'></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
@@ -62,6 +121,10 @@ use Carbon\Carbon;
         <div class="sk-swing-dot"></div>
       </div>
     </div>
+    @if($teacherLayout === 'horizontal')
+    
+      @include(view_teacher.'.layouts.master_horizontal')
+    @else
     <!-- Layout wrapper -->
     <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
       <div class="layout-container">
@@ -477,6 +540,7 @@ use Carbon\Carbon;
       <!-- Drag Target Area To SlideIn Menu On Small Screens -->
       <div class="drag-target"></div>
     </div>
+    @endif
     <!-- / Layout wrapper -->
     <!-- Core JS -->
     <script src='{{asset(theme."assets/vendor/libs/jquery/jquery.min.js")}}'></script>
