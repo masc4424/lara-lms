@@ -79,30 +79,30 @@ class CertificatesController extends Controller
       $students = CourseStudentModel::from('adm_tran_course_student as ats')
         ->join('users as u', 'ats.user_id', '=', 'u.id')
         ->join('courses as c', 'c.id', '=', 'ats.course_id')
-        ->join('adm_tran_course_student_grade as acsg', function ($join) {
-            $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
-                ->on('acsg.student_id', '=', 'ats.user_id');
-        })
-        ->join('adm_tran_marksheet_course_student as amcs', function ($join) {
-            $join->on('amcs.student_id', '=', 'ats.user_id')
-                ->on('amcs.mst_course_id', '=', 'c.mst_courses_id')
-                ->where('amcs.marksheet_type', '=', 'f')
-                ->where('amcs.is_deleted', '=', 'n')
-                ->where('amcs.is_active', '=', 'y');
-        })
+        // ->join('adm_tran_course_student_grade as acsg', function ($join) {
+        //     $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
+        //         ->on('acsg.student_id', '=', 'ats.user_id');
+        // })
+        // ->join('adm_tran_marksheet_course_student as amcs', function ($join) {
+        //     $join->on('amcs.student_id', '=', 'ats.user_id')
+        //         ->on('amcs.mst_course_id', '=', 'c.mst_courses_id')
+        //         ->where('amcs.marksheet_type', '=', 'f')
+        //         ->where('amcs.is_deleted', '=', 'n')
+        //         ->where('amcs.is_active', '=', 'y');
+        // })
         ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_student_id')
         ->where('ats.course_id', $course_id)
         ->where('ats.section_id', $section_id)
         // ->where('ats.university_program_id', $university_program_id)
-        ->whereNull('ams.course_student_id')
-        ->whereIn('acsg.course_student_grade_id', function ($query) {
-            $query->select(DB::raw('MIN(course_student_grade_id)'))
-                  ->from('adm_tran_course_student_grade')
-                  ->groupBy('student_id', 'mst_course_id');
-        })
-        ->when($clientSetting === 'op' && !is_null($failMarksTo), function ($query) use ($failMarksTo) {
-          $query->where('acsg.actual_get_score', '>', $failMarksTo);
-        });
+        ->whereNull('ams.course_student_id');
+        // ->whereIn('acsg.course_student_grade_id', function ($query) {
+        //     $query->select(DB::raw('MIN(course_student_grade_id)'))
+        //           ->from('adm_tran_course_student_grade')
+        //           ->groupBy('student_id', 'mst_course_id');
+        // })
+        // ->when($clientSetting === 'op' && !is_null($failMarksTo), function ($query) use ($failMarksTo) {
+        //   $query->where('acsg.actual_get_score', '>', $failMarksTo);
+        // });
 
         if (!empty($university_program_id)) {
           $students->where('ats.university_program_id', $university_program_id);
@@ -116,9 +116,9 @@ class CertificatesController extends Controller
             'u.full_name',
             'ams.ind_student_certification_id',
             'u.identification_number',
-            'u.user_img',
-            'acsg.actual_get_score',
-            'acsg.name'
+            'u.user_img'
+            // 'acsg.actual_get_score',
+            // 'acsg.name'
         )
         ->get();
 
@@ -295,31 +295,31 @@ class CertificatesController extends Controller
       ->join('users as u', 'cs.user_id', '=', 'u.id')
       ->join('courses as c', 'cs.course_id', '=', 'c.id')
       ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
-      ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
+      //->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
       ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
-      ->join('adm_tran_course_student_grade as acsg', function($join) {
-          $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
-         ->on('cs.user_id', '=', 'acsg.student_id');
-        })
-        ->whereIn('acsg.course_student_grade_id', function ($query) {
-            $query->select(DB::raw('MIN(course_student_grade_id)'))
-                  ->from('adm_tran_course_student_grade')
-                  ->groupBy('student_id', 'mst_course_id');
-        })
+      // ->join('adm_tran_course_student_grade as acsg', function($join) {
+      //     $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
+      //    ->on('cs.user_id', '=', 'acsg.student_id');
+      //   })
+      //   ->whereIn('acsg.course_student_grade_id', function ($query) {
+      //       $query->select(DB::raw('MIN(course_student_grade_id)'))
+      //             ->from('adm_tran_course_student_grade')
+      //             ->groupBy('student_id', 'mst_course_id');
+      //   })
       ->where('cs.course_id', $course_id)
       ->where('isc.is_publish', 'y');
 
-    if ($tab === 'non-qualified') {
-      if ($clientSetting !== 'op' && !is_null($failMarksTo)) {
-        $query->where('acsg.actual_get_score', '<=', $failMarksTo);
-      } else if ($clientSetting === 'op') {
-          $query->whereRaw('1 = 0');
-      }
-    } else {
-      if (!is_null($failMarksTo)) {
-        $query->where('acsg.actual_get_score', '>', $failMarksTo);
-      }
-    }
+    // if ($tab === 'non-qualified') {
+    //   if ($clientSetting !== 'op' && !is_null($failMarksTo)) {
+    //     $query->where('acsg.actual_get_score', '<=', $failMarksTo);
+    //   } else if ($clientSetting === 'op') {
+    //       $query->whereRaw('1 = 0');
+    //   }
+    // } else {
+    //   if (!is_null($failMarksTo)) {
+    //     $query->where('acsg.actual_get_score', '>', $failMarksTo);
+    //   }
+    // }
 
     $this->data['data'] = $query->select(
       'isc.*',
@@ -329,11 +329,11 @@ class CertificatesController extends Controller
       'cs.user_id',
       'isc.certificate_header_id',
       'c.title as course_title',
-      't.term_name',
-      'acsg.actual_get_score',
-      'acsg.name',
-      'rfh.name as result_formate_name',
-      'rfh.result_formate_header_id'
+      't.term_name'
+      // 'acsg.actual_get_score',
+      // 'acsg.name',
+      // 'rfh.name as result_formate_name',
+      // 'rfh.result_formate_header_id'
     )->get();
 
     if ($request->ajax()) {
@@ -384,14 +384,14 @@ class CertificatesController extends Controller
           ->select('t.term_name')
           ->first();
 
-        $resultFormateHeader = MstCourse::join('courses as c', 'c.mst_courses_id', '=', 'adm_mst_courses.mst_courses_id')
-            ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'adm_mst_courses.result_formate_header_id')
-            ->where('c.id', $course_id)
-            ->select('rfh.result_formate_header_id', 'rfh.name')
-            ->first();
+        // $resultFormateHeader = MstCourse::join('courses as c', 'c.mst_courses_id', '=', 'adm_mst_courses.mst_courses_id')
+        //     ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'adm_mst_courses.result_formate_header_id')
+        //     ->where('c.id', $course_id)
+        //     ->select('rfh.result_formate_header_id', 'rfh.name')
+        //     ->first();
 
-        $this->data['result_formate_header_id'] = $resultFormateHeader->result_formate_header_id ?? null;
-        $this->data['result_formate_name'] = $resultFormateHeader->name ?? 'N/A';
+        // $this->data['result_formate_header_id'] = $resultFormateHeader->result_formate_header_id ?? null;
+        // $this->data['result_formate_name'] = $resultFormateHeader->name ?? 'N/A';
         $this->data['course_id'] = $course_id;
         $this->data['tab'] = $tab;
     }
@@ -410,31 +410,31 @@ class CertificatesController extends Controller
       ->join('users as u', 'cs.user_id', '=', 'u.id')
       ->join('courses as c', 'cs.course_id', '=', 'c.id')
       ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
-      ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
+      //->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
       ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
-      ->join('adm_tran_course_student_grade as acsg', function($join) {
-          $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
-         ->on('cs.user_id', '=', 'acsg.student_id');
-        })
-        ->whereIn('acsg.course_student_grade_id', function ($query) {
-            $query->select(DB::raw('MIN(course_student_grade_id)'))
-                  ->from('adm_tran_course_student_grade')
-                  ->groupBy('student_id', 'mst_course_id');
-        })
+      // ->join('adm_tran_course_student_grade as acsg', function($join) {
+      //     $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
+      //    ->on('cs.user_id', '=', 'acsg.student_id');
+      //   })
+      //   ->whereIn('acsg.course_student_grade_id', function ($query) {
+      //       $query->select(DB::raw('MIN(course_student_grade_id)'))
+      //             ->from('adm_tran_course_student_grade')
+      //             ->groupBy('student_id', 'mst_course_id');
+      //   })
       ->where('cs.course_id', $course_id)
       ->where('isc.is_publish', 'n');
 
-    if ($tab === 'non-qualified') {
-      if ($clientSetting !== 'op' && !is_null($failMarksTo)) {
-        $query->where('acsg.actual_get_score', '<=', $failMarksTo);
-      } else if ($clientSetting === 'op') {
-          $query->whereRaw('1 = 0');
-      }
-    } else {
-      if (!is_null($failMarksTo)) {
-        $query->where('acsg.actual_get_score', '>', $failMarksTo);
-      }
-    }
+    // if ($tab === 'non-qualified') {
+    //   if ($clientSetting !== 'op' && !is_null($failMarksTo)) {
+    //     $query->where('acsg.actual_get_score', '<=', $failMarksTo);
+    //   } else if ($clientSetting === 'op') {
+    //       $query->whereRaw('1 = 0');
+    //   }
+    // } else {
+    //   if (!is_null($failMarksTo)) {
+    //     $query->where('acsg.actual_get_score', '>', $failMarksTo);
+    //   }
+    // }
 
     $this->data['data'] = $query->select(
       'isc.*',
@@ -444,11 +444,11 @@ class CertificatesController extends Controller
       'cs.user_id',
       'isc.certificate_header_id',
       'c.title as course_title',
-      't.term_name',
-      'acsg.actual_get_score',
-      'acsg.name',
-      'rfh.name as result_formate_name',
-      'rfh.result_formate_header_id'
+      't.term_name'
+      // 'acsg.actual_get_score',
+      // 'acsg.name',
+      // 'rfh.name as result_formate_name',
+      // 'rfh.result_formate_header_id'
     )->get();
 
     if ($request->ajax()) {
@@ -492,14 +492,14 @@ class CertificatesController extends Controller
           ->select('t.term_name')
           ->first();
 
-        $resultFormateHeader = MstCourse::join('courses as c', 'c.mst_courses_id', '=', 'adm_mst_courses.mst_courses_id')
-            ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'adm_mst_courses.result_formate_header_id')
-            ->where('c.id', $course_id)
-            ->select('rfh.result_formate_header_id', 'rfh.name')
-            ->first();
+        // $resultFormateHeader = MstCourse::join('courses as c', 'c.mst_courses_id', '=', 'adm_mst_courses.mst_courses_id')
+        //     ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'adm_mst_courses.result_formate_header_id')
+        //     ->where('c.id', $course_id)
+        //     ->select('rfh.result_formate_header_id', 'rfh.name')
+        //     ->first();
 
-        $this->data['result_formate_header_id'] = $resultFormateHeader->result_formate_header_id ?? null;
-        $this->data['result_formate_name'] = $resultFormateHeader->name ?? 'N/A';
+        // $this->data['result_formate_header_id'] = $resultFormateHeader->result_formate_header_id ?? null;
+        // $this->data['result_formate_name'] = $resultFormateHeader->name ?? 'N/A';
         $this->data['course_id'] = $course_id;
         $this->data['tab'] = $tab;
     }

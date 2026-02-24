@@ -48,10 +48,7 @@
     </div>
     <div class="d-flex my-xl-n2 gap-1 mx-4">
       <h6>{{ $term->term_name }}</h6>&bull;
-      <button class="btn btn-label-success btn-xs h-100 mt-xl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info', ['result_formate_header_id' => $result_formate_header_id, 'course_id' => $course_id]) }}">
-        {{ $result_formate_name }}
-        <i class="ti ti-chevron-right"></i>
-      </button>
+      
     </div>
   </div>
 </div>
