@@ -174,6 +174,22 @@
             </ul>
           </div>
         </div>
+        <div class="row mb-2">
+          <div class="col mb-0">
+            <label for="certificate_header_id" class="form-label">Certificate</label>
+            <div class="form-group mb-2">
+              <select id="certificate_header_id" name="certificate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a certificate">
+                <option value="">Select a Certificate</option>
+                @foreach($certificates as $certificate)
+                  <option value="{{$certificate->certificate_header_id}}" 
+                    {{(isset($certificateMap) && $certificateMap->certificate_header_id == $certificate->certificate_header_id) ? 'selected="selected"' : ''}}>
+                    {{$certificate->name}}
+                  </option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+        </div>
         <hr>
         <div class="row">
           <div class="col col-md-6 mb-3">

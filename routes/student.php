@@ -118,6 +118,9 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::prefix('assignment')->group(function (){
         Route::any('/{id}','CourseAssignmentController@index')->name('student.course.assignment');  
       });
+      Route::prefix('course_certificate')->group(function (){
+          Route::any('/{id}','CourseCertificateController@index')->name('student.course_certificate.certificate');
+      });
 
       Route::prefix('projects')->group(function (){
 				Route::any('/{id}','CourseProjectController@index')->name('student.course.projects')->where('id', '[0-9]+');

@@ -80,6 +80,7 @@ use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\CourseReportExport;
 use App\GroupModel;
+use App\Models\CertificateHeader;
 
 class CourseController extends Controller
 {
@@ -974,6 +975,38 @@ class CourseController extends Controller
             $data->update($input);
             ActivityLog::create_activity_log('update', 'Active Course', $id);
 
+            // ✅ Certificate mapping update/insert
+            if ($request->filled('certificate_header_id')) {
+
+                $existingMap = DB::table('adm_mst_certificate_course_map')
+                    ->where('course_id', $id)
+                    ->where('client_id', Auth::user()->client_id)
+                    ->first();
+
+                if ($existingMap) {
+
+                    DB::table('adm_mst_certificate_course_map')
+                        ->where('course_id', $id)
+                        ->where('client_id', Auth::user()->client_id)
+                        ->update([
+                            'certificate_header_id' => $request->certificate_header_id,
+                            'updated_by'            => Auth::user()->id,
+                            'updated_at'            => now(),
+                        ]);
+
+                } else {
+
+                    DB::table('adm_mst_certificate_course_map')->insert([
+                        'certificate_header_id' => $request->certificate_header_id,
+                        'course_id'             => $id,
+                        'client_id'             => Auth::user()->client_id,
+                        'created_by'            => Auth::user()->id,
+                        'created_at'            => now(),
+                        'is_active'             => 'y',
+                    ]);
+                }
+            }
+
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Settings')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title]));
@@ -1004,6 +1037,15 @@ class CourseController extends Controller
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         // $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
+        $this->data['certificates'] = CertificateHeader::where('client_id', Auth::User()->client_id)
+                                ->where('is_active', 'y')
+                                ->where('type', 'c')
+                                ->get();
+
+        $this->data['certificateMap'] = DB::table('adm_mst_certificate_course_map')
+                                        ->where('course_id', $id)
+                                        ->where('client_id', Auth::User()->client_id)
+                                        ->first();
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         $this->data['title'] = __('adminstaticword.Settings');
         $this->data['custom_js'] = 'course_settings.js';

@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Http\Controllers\Student;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Auth;
+use DB;
+use App\Course;
+use App\CourseStudentModel;
+use App\Models\StudentCertification;
+use App\Models\CourseStudentCertification;
+use App\Models\CertificateHeader;
+use App\Helpers\ImageHelper;
+use DataTables;
+
+class CourseCertificateController extends Controller
+{
+    public function index(Request $request, $id)
+    {
+        $studentId = Auth::user()->id;
+
+        if ($request->ajax()) {
+
+            $query = CourseStudentCertification::where('course_id', $id)
+                        ->where('student_id', $studentId)
+                        ->where('is_publish', 'y')
+                        ->get();
+
+            return DataTables::of($query)
+                ->addIndexColumn()
+                ->addColumn('action', function($row){
+
+                    $header = CertificateHeader::where(
+                        'certificate_header_id',
+                        $row->certificate_header_id
+                    )->first();
+
+                    if(!$header){
+                        return '';
+                    }
+
+                    $imageUrl = ImageHelper::file_get_path(
+                        'uploads/certificates/' . $header->file,
+                        Auth::user()->client_id
+                    );
+
+                    return '<a href="'.$imageUrl.'" 
+                                target="_blank" 
+                                class="btn btn-sm btn-primary">
+                                View Certificate
+                            </a>';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+
+        } else {
+
+            $courseCertificate = CourseStudentCertification::where('course_id', $id)
+                        ->where('student_id', $studentId)
+                        ->where('is_publish', 'y')
+                        ->first();
+
+            $header              = null;
+            $details             = null;
+            $html                = null;
+            $certificateImageUrl = null;
+
+            if ($courseCertificate) {
+
+                $header = DB::table('adm_mst_certificate_header')
+                            ->where('certificate_header_id', $courseCertificate->certificate_header_id)
+                            ->first();
+
+                $details = DB::table('adm_mst_certificate_details')
+                            ->where('certificate_header_id', $courseCertificate->certificate_header_id)
+                            ->first();
+
+                if ($header) {
+                    $certificateImageUrl = ImageHelper::file_get_path(
+                        'certificate_template/' . $header->image,
+                        Auth::user()->client_id
+                    );
+                }
+
+                if ($details) {
+
+                    $html = $details->sty_1;
+
+                    $html = str_replace(
+                        'STUDENT-NAME',
+                        Auth::user()->name,
+                        $html
+                    );
+
+                    $html = str_replace(
+                        'ISSUE-DATE',
+                        date('d M Y', strtotime($courseCertificate->publish_date)),
+                        $html
+                    );
+                }
+            }
+
+            // For form.blade.php banner block (uses StudentCertification with ind_student_certification_id)
+            $courseStudent = CourseStudentModel::where('course_id', $id)->where('user_id', Auth::user()->id)->first();
+            $this->data['certificate'] = null;
+
+            if ($courseStudent) {
+                $studentCertificate = StudentCertification::where('course_student_id', $courseStudent->course_student_id)->where('is_publish', 'y')->first();
+                if ($studentCertificate) {
+                    $this->data['certificate'] = $studentCertificate;
+                }
+            }
+
+            $this->data['course_certificate']    = $courseCertificate;
+            $this->data['header']                = $header;
+            $this->data['html']                  = $html;
+            $this->data['certificate_image_url'] = $certificateImageUrl;
+
+            $this->data['row']       = Course::find($id);
+            $this->data['title']     = 'Course Certificate';
+            $this->data['custom_js'] = 'course_certificate.js';
+            // dd([
+            //     'image' => $header->image,
+            //     'certificate_template' => scandir(public_path('lms_media/certificate_template')),
+            // ]);
+
+            $this->data['tab_content'] = view(
+                view_student.'.course.tabs.course_certificate',
+                $this->data
+            )->render();
+
+            return view(view_student.'.course.form', $this->data);
+        }
+    }
+}

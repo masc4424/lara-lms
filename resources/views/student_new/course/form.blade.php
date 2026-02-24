@@ -140,7 +140,16 @@
           {{__('adminstaticword.Assignment')}}
         </a>
       </li>
-      
+
+      {{-- @if(permissionCheck(['course_certificate_view','All Permission'])) --}}
+        <li class="nav-item">
+            <a href="{{route('student.course_certificate.certificate',$row->id)}}"
+              class="nav-link {{ Nav::isResource('student/course_certificate/certificate') }}"
+              role="tab">
+              Course Certificate
+            </a>
+        </li>
+      {{-- @endif --}}
     </ul>
   </div>
 </div>
