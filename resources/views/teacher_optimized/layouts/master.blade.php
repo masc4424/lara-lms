@@ -122,6 +122,7 @@ use Carbon\Carbon;
       </div>
     </div>
     @if($teacherLayout === 'horizontal')
+    
       @include(view_teacher.'.layouts.master_horizontal')
     @else
     <!-- Layout wrapper -->
