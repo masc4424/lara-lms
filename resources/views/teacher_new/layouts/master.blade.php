@@ -75,60 +75,60 @@ use Carbon\Carbon;
       }
     </style>
      @if($teacherLayout === 'horizontal')
-      <style>
-        /* Active top-level item */
-        #layout-menu .menu-inner > .menu-item.active > .menu-link {
-          background-color: #7367f0 !important;
-          color: #fff !important;
-          border-radius: 6px;
-        }
-        #layout-menu .menu-inner > .menu-item.active > .menu-link i,
-        #layout-menu .menu-inner > .menu-item.active > .menu-link div,
-        #layout-menu .menu-inner > .menu-item.active > .menu-link .menu-icon {
-          color: #fff !important;
-        }
+        <style>
+          /* Active top-level item */
+          #layout-menu .menu-inner > .menu-item.active > .menu-link {
+            background-color: #7367f0 !important;
+            color: #fff !important;
+            border-radius: 6px;
+          }
+          #layout-menu .menu-inner > .menu-item.active > .menu-link i,
+          #layout-menu .menu-inner > .menu-item.active > .menu-link div,
+          #layout-menu .menu-inner > .menu-item.active > .menu-link .menu-icon {
+            color: #fff !important;
+          }
 
-        /* Active sub item */
-        #layout-menu .menu-sub .menu-item.active > .menu-link {
-          color: #7367f0 !important;
-          background-color: rgba(115,103,240,.08) !important;
-          border-radius: 4px;
-        }
-        #layout-menu .menu-sub .menu-item.active > .menu-link div {
-          color: #7367f0 !important;
-        }
+          /* Active sub item */
+          #layout-menu .menu-sub .menu-item.active > .menu-link {
+            color: #7367f0 !important;
+            background-color: rgba(115,103,240,.08) !important;
+            border-radius: 4px;
+          }
+          #layout-menu .menu-sub .menu-item.active > .menu-link div {
+            color: #7367f0 !important;
+          }
 
-        /* Open parent */
-        #layout-menu .menu-inner > .menu-item.open > .menu-link {
-          color: #7367f0 !important;
-        }
-        #layout-menu .menu-inner > .menu-item.open > .menu-link i,
-        #layout-menu .menu-inner > .menu-item.open > .menu-link div {
-          color: #7367f0 !important;
-        }
+          /* Open parent */
+          #layout-menu .menu-inner > .menu-item.open > .menu-link {
+            color: #7367f0 !important;
+          }
+          #layout-menu .menu-inner > .menu-item.open > .menu-link i,
+          #layout-menu .menu-inner > .menu-item.open > .menu-link div {
+            color: #7367f0 !important;
+          }
 
-        /* Hover */
-        #layout-menu .menu-inner > .menu-item:not(.active):hover > .menu-link {
-          background-color: rgba(115,103,240,.08) !important;
-          border-radius: 6px;
-        }
+          /* Hover */
+          #layout-menu .menu-inner > .menu-item:not(.active):hover > .menu-link {
+            background-color: rgba(115,103,240,.08) !important;
+            border-radius: 6px;
+          }
 
-        /* Dropdown background & shadow */
-        #layout-menu .menu-sub {
-          background-color: #fff !important;
-          box-shadow: 0 0.25rem 1rem rgba(161,172,184,0.45) !important;
-          border-radius: 0.375rem !important;
-          padding: 0.25rem 0 !important;
-          min-width: 180px !important;
-        }
+          /* Dropdown background & shadow */
+          #layout-menu .menu-sub {
+            background-color: #fff !important;
+            box-shadow: 0 0.25rem 1rem rgba(161,172,184,0.45) !important;
+            border-radius: 0.375rem !important;
+            padding: 0.25rem 0 !important;
+            min-width: 180px !important;
+          }
 
-        /* Dark theme */
-        [data-bs-theme="dark"] #layout-menu .menu-sub {
-          background-color: #2b2c40 !important;
-          box-shadow: 0 0.25rem 1rem rgba(0,0,0,0.45) !important;
-        }
-      </style>
-    @endif
+          /* Dark theme */
+          [data-bs-theme="dark"] #layout-menu .menu-sub {
+            background-color: #2b2c40 !important;
+            box-shadow: 0 0.25rem 1rem rgba(0,0,0,0.45) !important;
+          }
+        </style>
+      @endif
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.min.js")}}'></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
