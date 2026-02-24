@@ -386,7 +386,37 @@ class CourseContentController extends Controller
                         ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
    
     //Add Performance Data to CourseStudentPerformance Table
-    //CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
+    CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
+
+    $performance = DB::select(
+        'call test_student_course_performance_course_id('.$id.','.Auth::user()->id.')'
+    );
+
+    $percentage = round($performance[0]->total_red_performance_percentage ?? 0);
+
+    if ($percentage >= 100) {
+
+        $certificateHeaderId = DB::table('adm_mst_certificate_course_map')
+        ->where('course_id', $id)
+        ->value('certificate_header_id');
+
+        $alreadyCertified = DB::table('adm_mst_ind_course_student_certification')
+            ->where('course_id', $id)
+            ->where('student_id', Auth::user()->id)
+            ->exists();
+
+        if (!$alreadyCertified) {
+
+            DB::table('adm_mst_ind_course_student_certification')->insert([
+                'certificate_header_id' => $certificateHeaderId,
+                'course_id'   => $id,
+                'student_id' => Auth::user()->id,
+                'client_id' => Auth::user()->client_id,
+                'created_by' => Auth::user()->id,
+                'created_at' => now()
+            ]);
+        }
+    }
 
     //View Content
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
