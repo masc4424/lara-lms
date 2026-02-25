@@ -94,6 +94,9 @@ class CourseCertificateController extends Controller
                         ' ' . $user->lname
                     );
 
+                    $course = Course::find($id);
+                    $courseTitle = $course ? $course->title : '';
+
                     $html = $details->sty_1;
 
                     // Build signature replacement value
@@ -109,11 +112,12 @@ class CourseCertificateController extends Controller
                     }
 
                     $html = str_replace(
-                        ['STUDENT-NAME', 'ISSUE-DATE', 'Student Signature'],
+                        ['STUDENT-NAME', 'ISSUE-DATE', 'Student Signature', 'COURSE-TITLE'],
                         [
                             $studentName,
                             date('d M Y', strtotime($courseCertificate->publish_date)),
-                            $signatureReplacement
+                            $signatureReplacement,
+                            $courseTitle
                         ],
                         $html
                     );
