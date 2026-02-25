@@ -9,7 +9,7 @@
             box-sizing: border-box;
         }
 
-        body {
+        html, body {
             width: 1122px;
             height: 794px;
             overflow: hidden;
@@ -19,21 +19,21 @@
             position: relative;
             width: 1122px;
             height: 794px;
+            overflow: hidden;
         }
 
         .certificate-bg {
             position: absolute;
-            top: 0; left: 0;
+            top: 0;
+            left: 0;
             width: 1122px;
             height: 794px;
-            background-image: url('{{ $certificate_image_url }}');
-            background-size: 100% 100%;
-            background-repeat: no-repeat;
         }
 
         .certificate-overlay {
             position: absolute;
-            top: 0; left: 0;
+            top: 0;
+            left: 0;
             width: 1122px;
             height: 794px;
         }
@@ -57,8 +57,10 @@
 
     <div class="certificate-box">
 
-        <!-- Background -->
-        <div class="certificate-bg"></div>
+        <!-- Background as img tag instead of CSS background-image -->
+        <img class="certificate-bg"
+             src="{{ $certificate_image_url }}"
+             alt="Certificate Background" />
 
         <!-- Variables Overlay -->
         <div class="certificate-overlay">
