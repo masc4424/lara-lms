@@ -20,7 +20,6 @@
                     max-width: 1000px;
                     margin: auto;
                 ">
-                    <!-- Aspect ratio box: adjust 70% to match your certificate image (height/width * 100) -->
                     <div id="certificate-container" style="padding-bottom: 70%; position: relative;">
 
                         <!-- Background image layer -->
@@ -77,11 +76,12 @@
         font-size: 1.5vw !important;
     }
 
-    /* Signature image inside the certificate */
-    #certificate-container .draggable img {
+    /* Signature image only - pulled up slightly */
+    #certificate-container #variable6 img {
         max-height: 5vw;
         max-width: 12vw;
         display: block;
         margin: 0 auto;
+        margin-top: -1.5vw; /* adjust this value to move it up more or less */
     }
 </style>
