@@ -19,20 +19,38 @@
                     width: 100%;
                     max-width: 1000px;
                     margin: auto;
-                    background: url('{{ $certificate_image_url }}') no-repeat center center;
-                    background-size: contain;
-                    min-height: 600px;
                 ">
-                    {!! $html !!}
+                    <!-- Aspect ratio box: adjust 70% to match your certificate image (height/width * 100) -->
+                    <div id="certificate-container" style="padding-bottom: 70%; position: relative;">
+
+                        <!-- Background image layer -->
+                        <div style="
+                            position: absolute;
+                            top: 0; left: 0;
+                            width: 100%; height: 100%;
+                            background: url('{{ $certificate_image_url }}') no-repeat center center;
+                            background-size: 100% 100%;
+                        "></div>
+
+                        <!-- HTML overlay with absolute-positioned variables -->
+                        <div style="
+                            position: absolute;
+                            top: 0; left: 0;
+                            width: 100%; height: 100%;
+                        ">
+                            {!! $html !!}
+                        </div>
+
+                    </div>
                 </div>
             </div>
 
             <!-- BUTTONS -->
             <div class="text-center">
                 <a href="{{ $certificate_image_url }}"
-                   download
+                   target="_blank"
                    class="btn btn-success me-2">
-                   Download Certificate
+                   View Certificate
                 </a>
             </div>
 
@@ -46,3 +64,24 @@
 
     </div>
 </div>
+
+<style>
+    /* Remove drag cursor and interaction since this is view-only */
+    #certificate-container .draggable {
+        cursor: default !important;
+        pointer-events: none;
+    }
+
+    /* Scale font size responsively based on container width */
+    #certificate-container .draggable {
+        font-size: 1.5vw !important;
+    }
+
+    /* Signature image inside the certificate */
+    #certificate-container .draggable img {
+        max-height: 5vw;
+        max-width: 12vw;
+        display: block;
+        margin: 0 auto;
+    }
+</style>
