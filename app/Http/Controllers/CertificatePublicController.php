@@ -107,7 +107,7 @@ class CertificatePublicController extends Controller
         $data = $this->getCertificateData($token);
 
         $pdf = Pdf::loadView('certificate.public_download', $data)
-                    ->setPaper([0, 0, 1122, 794], 'landscape')
+                    ->setPaper('a4', 'landscape')
                     ->setOption('margin_top', 0)
                     ->setOption('margin_bottom', 0)
                     ->setOption('margin_left', 0)
