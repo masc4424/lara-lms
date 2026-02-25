@@ -35,6 +35,7 @@ use App\Models\ScormTrackingData;
 use App\ClientSettingsValueModel;
 use App\Helpers\ImageHelper;
 use App\Models\StudentCertification;
+use App\Models\CourseStudentCertification;
 
 class CourseContentController extends Controller
 {
