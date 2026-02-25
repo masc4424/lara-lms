@@ -46,16 +46,22 @@
 
             <!-- BUTTONS -->
             <div class="text-center mt-3">
-                <a href="{{ $certificate_image_url }}"
-                   target="_blank"
-                   class="btn btn-primary me-2">
-                   <i class="fa fa-eye me-1"></i> View Certificate
-                </a>
-                <a href="{{ $certificate_image_url }}"
-                   download
-                   class="btn btn-success">
-                   <i class="fa fa-download me-1"></i> Download Certificate
-                </a>
+
+                @if($view_url)
+                    <a href="{{ $view_url }}"
+                       target="_blank"
+                       class="btn btn-primary me-2">
+                       <i class="fa fa-eye me-1"></i> View Certificate
+                    </a>
+                @endif
+
+                @if($download_url)
+                    <a href="{{ $download_url }}"
+                       class="btn btn-success">
+                       <i class="fa fa-download me-1"></i> Download Certificate
+                    </a>
+                @endif
+
             </div>
 
         @else

@@ -405,19 +405,92 @@ class CourseContentController extends Controller
             ->where('student_id', Auth::user()->id)
             ->exists();
 
-        if (!$alreadyCertified) {
+      if (!$alreadyCertified) {
 
-            DB::table('adm_mst_ind_course_student_certification')->insert([
-                'certificate_header_id' => $certificateHeaderId,
-                'course_id'   => $id,
-                'is_publish' => 'y',
-                'publish_date' => now(),
-                'student_id' => Auth::user()->id,
-                'client_id' => Auth::user()->client_id,
-                'created_by' => Auth::user()->id,
-                'created_at' => now()
-            ]);
-        }
+          $certId = DB::table('adm_mst_ind_course_student_certification')->insertGetId([
+              'certificate_header_id' => $certificateHeaderId,
+              'course_id'             => $id,
+              'student_id'            => Auth::user()->id,
+              'is_publish'            => 'y',
+              'publish_date'          => now(),
+              'client_id'             => Auth::user()->client_id,
+              'created_by'            => Auth::user()->id,
+              'created_at'            => now()
+          ]);
+
+          // Load the model to generate URLs based on the new cert ID
+          $certRecord  = CourseStudentCertification::find($certId);
+          $viewUrl     = $certRecord->getViewUrl();
+          $downloadUrl = $certRecord->getDownloadUrl();
+
+          // Save URLs back to the record
+          DB::table('adm_mst_ind_course_student_certification')
+              ->where('ind_course_student_certification_id', $certId)
+              ->update([
+                  'view_url'     => $viewUrl,
+                  'download_url' => $downloadUrl,
+              ]);
+
+          // Re-fetch from DB to use stored URLs in payload
+          $certRecord  = DB::table('adm_mst_ind_course_student_certification')
+                          ->where('ind_course_student_certification_id', $certId)
+                          ->first();
+
+          $user       = Auth::user();
+          $courseCode = $course->course_code ?? '';
+          $courseName = $course->title ?? '';
+
+          $payload = [
+              "username" => $user->identification_number,
+              "tenantId" => "64246d491b70b07241d37aa1",
+              "lmsDetails" => [
+                  "total_courses" => 1,
+                  "courses" => [
+                      [
+                          "course_id"              => (string) $courseCode,
+                          "course_name"            => $courseName,
+                          "course_completion_date" => now()->format('m/d/Y'),
+                          "certificate_details"    => [
+                              "grade"        => "1.0",
+                              "view_url"     => $certRecord->view_url,
+                              "download_url" => $certRecord->download_url,
+                          ],
+                          "_course_completed" => true
+                      ]
+                  ]
+              ]
+          ];
+
+          /* HMAC Signature */
+          $secret    = "Qx9sU62hS5fbzRJ2hIsNwRlsDYoaP9Gv";
+          $rawBody   = json_encode($payload, JSON_UNESCAPED_SLASHES);
+          $signature = hash_hmac('sha256', $rawBody, $secret);
+
+          try {
+
+              $response = Http::withHeaders([
+                  'accept'              => '*/*',
+                  'Content-Type'        => 'application/json',
+                  'X-Webhook-Signature' => $signature,
+              ])->timeout(10)->post(
+                  'https://rest.indocaribe.com/application-management-service/lms/webhook/course-completion',
+                  $payload
+              );
+
+              Log::info('Webhook sent', [
+                  'user'      => $user->id,
+                  'course_id' => $id,
+                  'status'    => $response->status(),
+                  'response'  => $response->body()
+              ]);
+
+          } catch (\Exception $e) {
+
+              Log::error('Webhook failed', [
+                  'error' => $e->getMessage()
+              ]);
+          }
+      }
     }
 
     //View Content

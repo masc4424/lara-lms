@@ -94,7 +94,7 @@ class CourseCertificateController extends Controller
                         ' ' . $user->lname
                     );
 
-                    $course = Course::find($id);
+                    $course      = Course::find($id);
                     $courseTitle = $course ? $course->title : '';
 
                     $html = $details->sty_1;
@@ -139,6 +139,8 @@ class CourseCertificateController extends Controller
             $this->data['header']                = $header;
             $this->data['html']                  = $html;
             $this->data['certificate_image_url'] = $certificateImageUrl;
+            $this->data['view_url']              = $courseCertificate->view_url ?? null;
+            $this->data['download_url']          = $courseCertificate->download_url ?? null;
 
             $this->data['row']       = Course::find($id);
             $this->data['title']     = 'Course Certificate';
