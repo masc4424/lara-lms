@@ -100,7 +100,7 @@ class CourseCertificateController extends Controller
                     $signatureReplacement = '';
                     if (!empty($user->signature_img)) {
                         $signatureUrl = ImageHelper::file_get_path(
-                            'signatures/' . $user->signature_img,
+                            'signature_img/' . $user->signature_img,
                             $user->client_id
                         );
                         $signatureReplacement = '<img src="' . $signatureUrl . '" 

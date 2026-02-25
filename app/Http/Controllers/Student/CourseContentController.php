@@ -410,6 +410,8 @@ class CourseContentController extends Controller
             DB::table('adm_mst_ind_course_student_certification')->insert([
                 'certificate_header_id' => $certificateHeaderId,
                 'course_id'   => $id,
+                'is_publish' => 'y',
+                'publish_date' => now(),
                 'student_id' => Auth::user()->id,
                 'client_id' => Auth::user()->client_id,
                 'created_by' => Auth::user()->id,
