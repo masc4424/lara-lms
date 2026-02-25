@@ -36,6 +36,9 @@ use App\ClientSettingsValueModel;
 use App\Helpers\ImageHelper;
 use App\Models\StudentCertification;
 use App\Models\CourseStudentCertification;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class CourseContentController extends Controller
 {
