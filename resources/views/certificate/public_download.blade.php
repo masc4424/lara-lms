@@ -6,7 +6,6 @@
         * {
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         html, body {
@@ -18,34 +17,31 @@
         }
 
         .certificate-box {
-            margin: 0;
-            padding: 0;
             width: 1122px;
             height: 794px;
             position: relative;
+            overflow: hidden;
         }
 
-        .certificate-bg {
+        .certificate-box img.bg {
             position: absolute;
             top: 0;
             left: 0;
             width: 1122px;
             height: 794px;
-            z-index: 1;
         }
 
-        .certificate-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 1122px;
-            height: 794px;
-            z-index: 2;
-        }
-
+        /* Convert % positions to px — 1122px wide, 794px tall */
         .draggable {
             position: absolute;
+            z-index: 10;
             font-size: 16px !important;
+            color: rgb(0,0,0) !important;
+        }
+
+        .draggable-content {
+            text-align: center;
+            color: rgb(0,0,0);
         }
 
         #variable6 img {
@@ -53,7 +49,6 @@
             max-width: 130px;
             display: block;
             margin: 0 auto;
-            margin-top: -15px;
         }
     </style>
 </head>
@@ -61,13 +56,11 @@
 
     <div class="certificate-box">
 
-        <img class="certificate-bg"
+        <img class="bg"
              src="{{ $certificate_image_url }}"
-             alt="Certificate Background" />
+             alt="Certificate" />
 
-        <div class="certificate-overlay">
-            {!! $html !!}
-        </div>
+        {!! $html !!}
 
     </div>
 
