@@ -96,11 +96,24 @@ class CourseCertificateController extends Controller
 
                     $html = $details->sty_1;
 
+                    // Build signature replacement value
+                    $signatureReplacement = '';
+                    if (!empty($user->signature_img)) {
+                        $signatureUrl = ImageHelper::file_get_path(
+                            'signatures/' . $user->signature_img,
+                            $user->client_id
+                        );
+                        $signatureReplacement = '<img src="' . $signatureUrl . '" 
+                                                    alt="Student Signature" 
+                                                    style="max-height:60px; max-width:150px;" />';
+                    }
+
                     $html = str_replace(
-                        ['STUDENT-NAME', 'ISSUE-DATE'],
+                        ['STUDENT-NAME', 'ISSUE-DATE', 'Student Signature'],
                         [
                             $studentName,
-                            date('d M Y', strtotime($courseCertificate->publish_date))
+                            date('d M Y', strtotime($courseCertificate->publish_date)),
+                            $signatureReplacement
                         ],
                         $html
                     );
