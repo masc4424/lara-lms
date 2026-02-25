@@ -1444,6 +1444,7 @@ class ClientController extends Controller
           'admin_layout'   => $request->admin_layout,
           'teacher_layout' => $request->teacher_layout,
           'student_layout' => $request->student_layout,
+          'student_course_card_layout' => $request->student_course_card_layout,
         ];
         if($filename1!=''){
           $saveData['course_default_image']=$filename1;

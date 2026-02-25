@@ -59,7 +59,7 @@
                 <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}" name="course_name" id="course_name" aria-controls="DataTables_Table_0" maxlength="30">
               </div>
             </div> --}}
-          <div class="col-md-4 mb-3">
+         {{-- <div class="col-md-4 mb-3">
             <div class="form-group">
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{ route('student.course.getsemesterbyprogram') }}">
                 <option value="">Select Program</option>
@@ -79,7 +79,7 @@
                   
                 </select>
               </div>
-            </div>
+            </div> --}}
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <select id="course_id" name="course_id" class="form-select select2 filter_multi">
@@ -129,11 +129,11 @@
           <th></th>
          {{-- <th>{{ __('adminstaticword.Term') }}</th>  !--}}
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Program') }}</th>
+          {{-- <th>{{ __('adminstaticword.Program') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
-          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
+          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th> 
           <!-- <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th> -->
-          <th>{{ __('adminstaticword.Instructors') }}</th>
+          <th>{{ __('adminstaticword.Instructors') }}</th> --}}
         
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
