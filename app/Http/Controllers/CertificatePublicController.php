@@ -6,10 +6,14 @@ use Illuminate\Http\Request;
 use DB;
 use App\Models\CourseStudentCertification;
 use App\Helpers\ImageHelper;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CertificatePublicController extends Controller
 {
-    public function view($token)
+    /**
+     * Build certificate data from token — shared by view and download
+     */
+    private function getCertificateData($token): array
     {
         $certId = CourseStudentCertification::decodeToken($token);
 
@@ -83,44 +87,28 @@ class CertificatePublicController extends Controller
             );
         }
 
-        return view('certificate.public_view', [
+        return [
             'cert'                  => $cert,
             'header'                => $header,
             'html'                  => $html,
             'certificate_image_url' => $certificateImageUrl,
-        ]);
+        ];
+    }
+
+    public function view($token)
+    {
+        $data = $this->getCertificateData($token);
+
+        return view('certificate.public_view', $data);
     }
 
     public function download($token)
     {
-        $certId = CourseStudentCertification::decodeToken($token);
+        $data = $this->getCertificateData($token);
 
-        if (!$certId) {
-            abort(404);
-        }
+        $pdf = Pdf::loadView('certificate.public_download', $data)
+                    ->setPaper('a4', 'landscape');
 
-        $cert = DB::table('adm_mst_ind_course_student_certification')
-                    ->where('ind_course_student_certification_id', $certId)
-                    ->where('is_publish', 'y')
-                    ->first();
-
-        if (!$cert) {
-            abort(404);
-        }
-
-        $header = DB::table('adm_mst_certificate_header')
-                    ->where('certificate_header_id', $cert->certificate_header_id)
-                    ->first();
-
-        if (!$header) {
-            abort(404);
-        }
-
-        $certificateImageUrl = ImageHelper::file_get_path(
-            'certificate_template/' . $header->image,
-            $cert->client_id
-        );
-
-        return redirect($certificateImageUrl);
+        return $pdf->download('certificate.pdf');
     }
 }
