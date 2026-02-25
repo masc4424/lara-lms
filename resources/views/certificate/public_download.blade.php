@@ -11,14 +11,14 @@
         html, body {
             margin: 0;
             padding: 0;
-            width: 1122px;
-            height: 794px;
+            width: 841pt;
+            height: 595pt;
             overflow: hidden;
         }
 
         .certificate-box {
-            width: 1122px;
-            height: 794px;
+            width: 841pt;
+            height: 595pt;
             position: relative;
             overflow: hidden;
         }
@@ -27,24 +27,32 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: 1122px;
-            height: 794px;
+            width: 841pt;
+            height: 595pt;
+            z-index: 1;
         }
 
-        /* Convert % positions to px — 1122px wide, 794px tall */
-        .draggable {
+        .certificate-overlay {
             position: absolute;
-            z-index: 10;
-            font-size: 16px !important;
-            color: rgb(0,0,0) !important;
+            top: 0;
+            left: 0;
+            width: 841pt;
+            height: 595pt;
+            z-index: 2;
+            overflow: hidden;
         }
 
-        .draggable-content {
+        .certificate-overlay .draggable {
+            position: absolute !important;
+            font-size: 16px !important;
+        }
+
+        .certificate-overlay .draggable-content {
             text-align: center;
             color: rgb(0,0,0);
         }
 
-        #variable6 img {
+        .certificate-overlay #variable6 img {
             max-height: 50px;
             max-width: 130px;
             display: block;
@@ -60,7 +68,9 @@
              src="{{ $certificate_image_url }}"
              alt="Certificate" />
 
-        {!! $html !!}
+        <div class="certificate-overlay">
+            {!! $html !!}
+        </div>
 
     </div>
 
