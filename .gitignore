@@ -31,3 +31,6 @@ storage/logs/*.log
 node_modules/
 
 
+composer.json
+composer.lock
+config/dompdf.php

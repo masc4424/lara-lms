@@ -94,13 +94,30 @@ class CourseCertificateController extends Controller
                         ' ' . $user->lname
                     );
 
+                    $course      = Course::find($id);
+                    $courseTitle = $course ? $course->title : '';
+
                     $html = $details->sty_1;
 
+                    // Build signature replacement value
+                    $signatureReplacement = '';
+                    if (!empty($user->signature_img)) {
+                        $signatureUrl = ImageHelper::file_get_path(
+                            'signature_img/' . $user->signature_img,
+                            $user->client_id
+                        );
+                        $signatureReplacement = '<img src="' . $signatureUrl . '" 
+                                                    alt="Student Signature" 
+                                                    style="max-height:60px; max-width:150px;" />';
+                    }
+
                     $html = str_replace(
-                        ['STUDENT-NAME', 'ISSUE-DATE'],
+                        ['STUDENT-NAME', 'ISSUE-DATE', 'Student Signature', 'COURSE-TITLE'],
                         [
                             $studentName,
-                            date('d M Y', strtotime($courseCertificate->publish_date))
+                            date('d M Y', strtotime($courseCertificate->publish_date)),
+                            $signatureReplacement,
+                            $courseTitle
                         ],
                         $html
                     );
@@ -122,6 +139,8 @@ class CourseCertificateController extends Controller
             $this->data['header']                = $header;
             $this->data['html']                  = $html;
             $this->data['certificate_image_url'] = $certificateImageUrl;
+            $this->data['view_url']              = $courseCertificate->view_url ?? null;
+            $this->data['download_url']          = $courseCertificate->download_url ?? null;
 
             $this->data['row']       = Course::find($id);
             $this->data['title']     = 'Course Certificate';

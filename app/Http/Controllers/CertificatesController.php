@@ -1111,11 +1111,13 @@ class CertificatesController extends Controller
             'success' => true,
             'redirect' => Route('grading-certificate.certificates.set_parameters', ['template_id' => $certificateId])
         ]);
-    } catch (\Throwable $e) {
-        DB::rollback();
-        return response()->json([
-            'errors' => ['An error occurred while creating the certificate template.']
-        ], 500);
+      } catch (\Throwable $e) {
+          DB::rollback();
+          return response()->json([
+              'errors' => [$e->getMessage()],
+              'file'   => $e->getFile(),
+              'line'   => $e->getLine(),
+          ], 500);
       }
     } else {
         return view(theme_admin . '.certificates.course_template_create');
