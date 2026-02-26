@@ -13,21 +13,22 @@
 
         body {
             background: #f5f5f5;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             padding: 20px;
         }
 
         .certificate-wrapper {
             width: 100%;
-            max-width: 1000px;
+            max-width: 1200px;
             margin: auto;
         }
 
         .certificate-box {
-            padding-bottom: 70%;
+            padding-bottom: 70.7%; /* A4 landscape ratio */
             position: relative;
             width: 100%;
         }
@@ -72,49 +73,46 @@
 
         .buttons {
             text-align: center;
-            margin-top: 20px;
+            margin-top: 24px;
+            width: 100%;
         }
 
-        .btn {
+        .btn-download {
             display: inline-block;
-            padding: 10px 24px;
+            padding: 12px 32px;
             border-radius: 5px;
             text-decoration: none;
-            font-size: 15px;
-            margin: 0 5px;
+            font-size: 16px;
             color: #fff;
+            background: #198754;
         }
 
-        .btn-primary { background: #0d6efd; }
-        .btn-success { background: #198754; }
+        .btn-download:hover {
+            background: #146c43;
+        }
     </style>
 </head>
 <body>
 
-    <div>
-        <div class="certificate-wrapper">
-            <div class="certificate-box">
+    <div class="certificate-wrapper">
+        <div class="certificate-box">
 
-                <!-- Background -->
-                <div class="certificate-bg"></div>
+            <!-- Background -->
+            <div class="certificate-bg"></div>
 
-                <!-- Variables Overlay -->
-                <div class="certificate-overlay">
-                    {!! $html !!}
-                </div>
-
+            <!-- Variables Overlay -->
+            <div class="certificate-overlay">
+                {!! $html !!}
             </div>
-        </div>
 
-        <!-- Buttons -->
-        <div class="buttons">
-            <a href="{{ $cert->view_url }}" target="_blank" class="btn btn-primary">
-                View Certificate
-            </a>
-            <a href="{{ $cert->download_url }}" class="btn btn-success">
-                Download Certificate
-            </a>
         </div>
+    </div>
+
+    <!-- Download Button -->
+    <div class="buttons">
+        <a href="{{ $cert->download_url }}" class="btn-download">
+            ⬇ Download Certificate
+        </a>
     </div>
 
 </body>

@@ -45,6 +45,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('validateAuthToken','Api\HomeController@validateAuthToken');
 
 		/* Profile */
+    Route::post('createUserAPI','Api\UserController@createUserAPI');
 		Route::post('updateProfileDetails','Api\UserController@updateProfileDetails');
 		Route::post('updateProfileImage','Api\UserController@updateProfileImage');
 		Route::post('changePassword','Api\UserController@changePassword');
