@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::prefix('arivoo')->group(function (){
+Route::prefix('edusmart')->group(function (){
 	/* Authendication */
   Route::post('preLoginInfo', 'Api\Auth\LoginController@preLoginInfo');
 	Route::post('login', 'Api\Auth\LoginController@login');
