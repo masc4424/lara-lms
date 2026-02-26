@@ -89,7 +89,8 @@ class UserController extends BaseController
               'password'      => 'required',
               'client_id'     => 'required',
               'user_type'     => 'required|in:s,op,t',
-              'signature_img' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+              'dob'           => 'nullable|date',
+              'signature_img' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
           ]);
 
           if ($request->user_type === 's') {
@@ -161,6 +162,7 @@ class UserController extends BaseController
               'mname'                  => $request->mname,
               'lname'                  => $request->lname,
               'full_name'              => trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : '')),
+              'dob'                    => $request->dob ?? null,
               'email'                  => $request->email,
               'username'               => $request->username,
               'password'               => Hash::make($request->password),
@@ -276,6 +278,7 @@ class UserController extends BaseController
               'users.*.password'              => 'required',
               'users.*.client_id'             => 'required',
               'users.*.user_type'             => 'required|in:s,op,t',
+              'users.*.dob'                   => 'nullable|date',
               'users.*.identification_number' => 'required_if:users.*.user_type,s|nullable|unique:users,identification_number',
               'users.*.employee_id'           => 'required_if:users.*.user_type,op,t|nullable|unique:users,employee_id',
           ]);
@@ -342,6 +345,7 @@ class UserController extends BaseController
                       (isset($userData['mname']) ? ' ' . $userData['mname'] : '') .
                       ' ' . $userData['lname']
                   ),
+                  'dob'                    => $userData['dob'] ?? null,
                   'email'                  => $userData['email'],
                   'username'               => $userData['username'],
                   'password'               => Hash::make($userData['password']),

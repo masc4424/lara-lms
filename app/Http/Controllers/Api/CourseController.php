@@ -301,7 +301,9 @@ class CourseController extends BaseController
 
         foreach ($enrollments as $enrollment) {
 
-            $course = Course::find($enrollment->course_id);
+            $course = Course::where('id', $enrollment->course_id)
+								->where('is_active', 'y')
+								->first();
             if (!$course) continue;
 
             $performance = DB::select(
