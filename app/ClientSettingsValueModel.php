@@ -72,6 +72,7 @@ class ClientSettingsValueModel extends Model
         'admin_layout',
         'teacher_layout',
         'student_layout',
+        'student_course_card_layout',
         'created_at',
         'created_by',
         'updated_at',

@@ -30,6 +30,7 @@ use App\Models\ActivityLog;
 use App\Models\RoutineLessonPlanSession;
 use App\Models\StudentCertification;
 use App\AcademicStructModel;
+use App\ClientSettingsValueModel;
 
 
 use Carbon\Carbon;
@@ -576,6 +577,13 @@ class AdminController extends Controller
                 $this->data['published_certificates_map'] = $this->data['certificates']
                     ->pluck('ind_student_certification_id', 'course_id')
                     ->toArray();
+                $clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+                    ->where('is_active','y')
+                    ->first();
+
+                $this->data['student_course_card_layout'] = 
+                    $clientSetting->student_course_card_layout ?? 'vertical';
+                // dd($this->data['student_course_card_layout']);
 
             $this->data['title'] = __('adminstaticword.Dashboard');
             return view(view_student.'.index',$this->data);
