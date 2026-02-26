@@ -47,6 +47,7 @@ Route::prefix('edusmart')->group(function (){
 		/* Profile */
     Route::post('createUserAPI','Api\UserController@createUserAPI');
     Route::post('createBulkUserAPI','Api\UserController@createBulkUserAPI');
+    Route::post('enrollStudentCourse','Api\UserController@createBulkUserAPI');
 		Route::post('updateProfileDetails','Api\UserController@updateProfileDetails');
 		Route::post('updateProfileImage','Api\UserController@updateProfileImage');
 		Route::post('changePassword','Api\UserController@changePassword');

@@ -362,6 +362,103 @@ class UserController extends BaseController
       }
   }
 
+  public function enrollStudentInCourse(Request $request)
+  {
+      if (!$this->validateClient($this->client)) {
+          return $this->sendError('Invalid Client ID or Secret', 401);
+      }
+
+      try {
+
+          $validator = Validator::make($request->all(), [
+              'course_code' => 'required',
+              'username'    => 'required',
+          ]);
+
+          if ($validator->fails()) {
+              return $this->sendError($validator->errors()->first(), 422);
+          }
+
+          // Find student by username
+          $student = DB::table('users')
+                          ->where('username', $request->username)
+                          ->where('user_type', 's')
+                          ->first();
+
+          if (!$student) {
+              return $this->sendError('Student not found with given username', 404);
+          }
+
+          // Find course by course_code — pick active one in current term
+          $course = DB::table('courses')
+                          ->where('course_code', $request->course_code)
+                          ->where('client_id', $student->client_id)
+                          ->where('is_active', 'y')
+                          ->first();
+
+          if (!$course) {
+              return $this->sendError('Course not found with given course_code', 404);
+          }
+
+          // Check if already enrolled
+          $alreadyEnrolled = DB::table('adm_tran_course_student')
+                                  ->where('course_id', $course->id)
+                                  ->where('user_id', $student->id)
+                                  ->exists();
+
+          if ($alreadyEnrolled) {
+              return $this->sendError('Student is already enrolled in this course', 409);
+          }
+
+          // Get section_id from student's program enrollment
+          $programStudent = DB::table('adm_tran_program_student')
+                                  ->where('user_id', $student->id)
+                                  ->where('is_active', 'y')
+                                  ->orderBy('program_student_id', 'desc')
+                                  ->first();
+
+          $section_id = $programStudent->section_id ?? null;
+
+          DB::beginTransaction();
+
+          // Enroll student in course
+          DB::table('adm_tran_course_student')->insert([
+              'course_id'  => $course->id,
+              'section_id' => $section_id,
+              'user_id'    => $student->id,
+              'term_id'    => $course->term_id,
+              'client_id'  => $student->client_id,
+              'created_by' => $student->client_id,
+              'created_at' => now(),
+          ]);
+
+          $logInfo = [
+              'referral_id' => $student->id,
+              'ip'          => $request->ip(),
+              'user_agent'  => $request->userAgent()
+          ];
+
+          ActivityLog::create_activity_logAPI('create', 'CourseEnrollment', $logInfo);
+
+          DB::commit();
+
+          return $this->sendResponse([
+              'student_id'  => $student->id,
+              'full_name'   => $student->full_name,
+              'email'       => $student->email,
+              'course_id'   => $course->id,
+              'course_code' => $course->course_code,
+              'course_name' => $course->title,
+              'term_id'     => $course->term_id,
+              'section_id'  => $section_id,
+          ], 'Student enrolled in course successfully');
+
+      } catch (\Exception $e) {
+          DB::rollback();
+          return $this->sendError($e->getMessage(), 500);
+      }
+  }
+
 	public function updateProfileImage(Request $request)
 	{
 		if(!$this->validateClient($this->client))
