@@ -330,8 +330,6 @@ class CourseController extends BaseController
                 'is_course_completed' => $isCompleted,
                 'course_completion_date' => $isCompleted ? now()->format('m/d/Y') : null,
                 'certificate_details' => $certificateDetails,
-                'course_start_date' => $course->start_date,
-                'course_end_date' => $course->end_date,
                 'enrollment_date' => $enrollment->created_at,
                 'is_active' => $enrollment->is_active == 'y' ? true : false
             ];
