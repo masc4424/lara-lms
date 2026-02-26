@@ -60,7 +60,8 @@ $met = App\Setting::first();
         font-family: sans-serif;
       }
       .left-bg-img {
-        background: #3a2185 url('{{ asset("images/logo/" . $gsetting->bg_banner) }}');
+        /*background: #3a2185 url('{{ asset("images/logo/" . $gsetting->bg_banner) }}')*/;
+        background: #ffffff;
         background-size: 100%;
         background-repeat: no-repeat;
         background-position: bottom;
@@ -83,7 +84,7 @@ $met = App\Setting::first();
               <!-- <img src="/images/logo/Typo_animation Login_Screen.png"> -->
 
 
-                <div class="myslider mt-5">
+                <!-- <div class="myslider mt-5">
                   <div class="item a">
                     <img src="{{ url('/images/logo/Learn.png') }}">
                   </div>
@@ -93,8 +94,8 @@ $met = App\Setting::first();
                   <div class="item c">                    
                     <img src="{{ url('/images/logo/Succeed.png') }}">
                   </div>
-                </div>
-
+                </div> -->
+                <img src="{{ url('/images/logo/opening_Keycloak.gif') }}" alt="Welcome" style="max-width:100%; max-height:100%; object-fit:contain;" />
 
 
             </div>
@@ -239,12 +240,12 @@ $met = App\Setting::first();
               </div>
               <!-- /Login card -->
 
-              <div class="d-flex mt-5 justify-content-center log-app-icon">
+              <!-- <div class="d-flex mt-5 justify-content-center log-app-icon">
                 <a target="_blank" href="https://play.google.com/store/apps/details?id=com.app.arivoolms&pli=1"><img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" /></a>
                 <a target="_blank" href="https://apps.apple.com/sa/app/arivoo-lms/id6478858129"><img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/></a>
-              </div>
+              </div> -->
 
-              <div class="d-flex mt-5">
+              <!-- <div class="d-flex mt-5">
                   
                     <div class="col-4 a-lms-logo">
                       @php
@@ -265,7 +266,7 @@ $met = App\Setting::first();
                             Privacy Policy
                         </a></small>
                 </div>
-              </div>
+              </div> -->
 
 
             </div>
