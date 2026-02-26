@@ -17,6 +17,9 @@ use App\Helpers\CourseStructureHelper;
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
 use App\User;
+use App\Course;
+use App\CourseStudentModel;
+use App\Models\CourseStudentCertification;
 
 class CourseController extends BaseController
 {
