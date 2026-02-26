@@ -165,87 +165,96 @@ class UserController extends BaseController
     }
   }
 
-	public function createBulkUserAPI(Request $request)
+  public function createBulkUserAPI(Request $request)
   {
-    if (!$this->validateClient($this->client)) {
-        return $this->sendError('Invalid Client ID or Secret', 401);
-    }
- 
-    try {
- 
-        $rules = [
-            'fname' => 'required',
-            'lname' => 'required',
-            'email' => 'required|email|unique:users',
-            'username' => 'required',
-            'password' => 'required',
-            'client_id' => 'required',
-            'user_type' => 'required|in:s,op,t',
-        ];
- 
-        if ($request->user_type === 's') {
-            $rules['identification_number'] = 'required|unique:users';
-        } else {
-            $rules['employee_id'] = 'required|unique:users';
-        }
- 
-        $validator = Validator::make($request->all(), $rules);
- 
-        if ($validator->fails()) {
-            return $this->sendError($validator->errors()->first(), 422);
-        }
- 
-        DB::beginTransaction();
- 
-        $password = $request->password;
- 
-        $insertData = [
-            'fname' => $request->fname,
-            'mname' => $request->mname,
-            'lname' => $request->lname,
-            'full_name' => trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : '')),
-            'email' => $request->email,
-            'username' => $request->username,
-            'password' => Hash::make($password),
-            'client_id' => $request->client_id,
-            'user_type' => $request->user_type,
-            'status' => 1,
-            'verified' => 1,
-            'created_at' => now()
-        ];
- 
-        if ($request->user_type === 's') {
-            $insertData['identification_number'] = $request->identification_number;
-        } else {
-            $insertData['employee_id'] = $request->employee_id;
-        }
- 
-        $user = User::create($insertData);
- 
-        if (!$user) {
-            DB::rollback();
-            return $this->sendError('User not created', 500);
-        }
- 
-        $logInfo['referral_id'] = $user->id;
-        $logInfo['ip'] = $request->ip();
-        $logInfo['user_agent'] = $request->userAgent();
-        ActivityLog::create_activity_logAPI('create', 'User', $logInfo);
- 
-        DB::commit();
- 
-        return $this->sendResponse([
-            'user_id' => $user->id,
-            'full_name' => $user->full_name,
-            'email' => $user->email,
-            'user_type' => $user->user_type,
-        ], 'User created successfully');
- 
-    } catch (\Exception $e) {
- 
-        DB::rollback();
-        return $this->sendError($e->getMessage(), 500);
-    }
+      if (!$this->validateClient($this->client)) {
+          return $this->sendError('Invalid Client ID or Secret', 401);
+      }
+
+      try {
+
+          // ✅ Bulk Validation
+          $validator = Validator::make($request->all(), [
+              'users' => 'required|array|min:1',
+              'users.*.fname' => 'required',
+              'users.*.lname' => 'required',
+              'users.*.email' => 'required|email|distinct|unique:users,email',
+              'users.*.username' => 'required|distinct',
+              'users.*.password' => 'required',
+              'users.*.client_id' => 'required',
+              'users.*.user_type' => 'required|in:s,op,t',
+              'users.*.identification_number' => 'required_if:users.*.user_type,s|nullable|unique:users,identification_number',
+              'users.*.employee_id' => 'required_if:users.*.user_type,op,t|nullable|unique:users,employee_id',
+          ]);
+
+          if ($validator->fails()) {
+              return $this->sendError($validator->errors()->first(), 422);
+          }
+
+          DB::beginTransaction();
+
+          $createdUsers = [];
+
+          foreach ($request->users as $userData) {
+
+              $insertData = [
+                  'fname' => $userData['fname'],
+                  'mname' => $userData['mname'] ?? null,
+                  'lname' => $userData['lname'],
+                  'full_name' => trim(
+                      $userData['fname'] .
+                      (isset($userData['mname']) ? ' ' . $userData['mname'] : '') .
+                      ' ' . $userData['lname']
+                  ),
+                  'email' => $userData['email'],
+                  'username' => $userData['username'],
+                  'password' => Hash::make($userData['password']),
+                  'client_id' => $userData['client_id'],
+                  'user_type' => $userData['user_type'],
+                  'status' => 1,
+                  'verified' => 1,
+                  'created_at' => now()
+              ];
+
+              if ($userData['user_type'] === 's') {
+                  $insertData['identification_number'] = $userData['identification_number'];
+              } else {
+                  $insertData['employee_id'] = $userData['employee_id'];
+              }
+
+              $user = User::create($insertData);
+
+              if (!$user) {
+                  DB::rollback();
+                  return $this->sendError('User creation failed', 500);
+              }
+
+              // Activity Log
+              $logInfo = [
+                  'referral_id' => $user->id,
+                  'ip' => $request->ip(),
+                  'user_agent' => $request->userAgent()
+              ];
+
+              ActivityLog::create_activity_logAPI('create', 'User', $logInfo);
+
+              $createdUsers[] = [
+                  'user_id' => $user->id,
+                  'full_name' => $user->full_name,
+                  'email' => $user->email,
+                  'user_type' => $user->user_type
+              ];
+          }
+
+          DB::commit();
+
+          return $this->sendResponse($createdUsers, 'Users created successfully');
+
+      } catch (\Exception $e) {
+
+          DB::rollback();
+          return $this->sendError($e->getMessage(), 500);
+      }
   }
 
 	public function updateProfileImage(Request $request)
