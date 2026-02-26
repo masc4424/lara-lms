@@ -104,7 +104,7 @@ class UserController extends BaseController
  
         DB::beginTransaction();
  
-        $password = str_replace($request->password);
+        $password = $request->password;
  
         $signaturePath = null;
  
@@ -162,6 +162,89 @@ class UserController extends BaseController
         DB::rollback();
         return $this->sendError($e->getMessage(), 500);
  
+    }
+  }
+
+	public function createBulkUserAPI(Request $request)
+  {
+    if (!$this->validateClient($this->client)) {
+        return $this->sendError('Invalid Client ID or Secret', 401);
+    }
+ 
+    try {
+ 
+        $rules = [
+            'fname' => 'required',
+            'lname' => 'required',
+            'email' => 'required|email|unique:users',
+            'username' => 'required',
+            'password' => 'required',
+            'client_id' => 'required',
+            'user_type' => 'required|in:s,op,t',
+        ];
+ 
+        if ($request->user_type === 's') {
+            $rules['identification_number'] = 'required|unique:users';
+        } else {
+            $rules['employee_id'] = 'required|unique:users';
+        }
+ 
+        $validator = Validator::make($request->all(), $rules);
+ 
+        if ($validator->fails()) {
+            return $this->sendError($validator->errors()->first(), 422);
+        }
+ 
+        DB::beginTransaction();
+ 
+        $password = $request->password;
+ 
+        $insertData = [
+            'fname' => $request->fname,
+            'mname' => $request->mname,
+            'lname' => $request->lname,
+            'full_name' => trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : '')),
+            'email' => $request->email,
+            'username' => $request->username,
+            'password' => Hash::make($password),
+            'client_id' => $request->client_id,
+            'user_type' => $request->user_type,
+            'status' => 1,
+            'verified' => 1,
+            'created_at' => now()
+        ];
+ 
+        if ($request->user_type === 's') {
+            $insertData['identification_number'] = $request->identification_number;
+        } else {
+            $insertData['employee_id'] = $request->employee_id;
+        }
+ 
+        $user = User::create($insertData);
+ 
+        if (!$user) {
+            DB::rollback();
+            return $this->sendError('User not created', 500);
+        }
+ 
+        $logInfo['referral_id'] = $user->id;
+        $logInfo['ip'] = $request->ip();
+        $logInfo['user_agent'] = $request->userAgent();
+        ActivityLog::create_activity_logAPI('create', 'User', $logInfo);
+ 
+        DB::commit();
+ 
+        return $this->sendResponse([
+            'user_id' => $user->id,
+            'full_name' => $user->full_name,
+            'email' => $user->email,
+            'user_type' => $user->user_type,
+        ], 'User created successfully');
+ 
+    } catch (\Exception $e) {
+ 
+        DB::rollback();
+        return $this->sendError($e->getMessage(), 500);
     }
   }
 
