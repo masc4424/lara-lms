@@ -215,8 +215,7 @@ class UserController extends BaseController
               // Insert adm_student
               DB::table('adm_student')->insertOrIgnore([
                   'user_id'           => $user->id,
-                  'system_generte_id' => 'STU-up-' . str_pad($user->id, 8, '0', STR_PAD_LEFT),
-                  'created_at'        => now()
+                  'system_generte_id' => $insertData['identification_number'],
               ]);
 
               // Insert program student enrollment
@@ -396,8 +395,7 @@ class UserController extends BaseController
                   // Insert adm_student
                   DB::table('adm_student')->insertOrIgnore([
                       'user_id'           => $user->id,
-                      'system_generte_id' => 'STU-up-' . str_pad($user->id, 8, '0', STR_PAD_LEFT),
-                      'created_at'        => now()
+                      'system_generte_id' => $insertData['identification_number'],
                   ]);
 
                   // Insert program student enrollment
