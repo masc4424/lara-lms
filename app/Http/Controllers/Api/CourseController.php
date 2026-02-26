@@ -334,6 +334,7 @@ class CourseController extends BaseController
 
             $coursesData[] = [
                 'course_name' => $course->title,
+								'course_code' => $course->course_code,
                 'course_id' => $course->id,
                 'user_name' => $user->username,
                 'user_email' => $user->email,
