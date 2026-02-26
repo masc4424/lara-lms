@@ -82,13 +82,13 @@ class UserController extends BaseController
       try {
 
           $validator = Validator::make($request->all(), [
-              'fname' => 'required',
-              'lname' => 'required',
-              'email' => 'required|email|unique:users',
-              'username' => 'required',
-              'password' => 'required',
-              'client_id' => 'required',
-              'user_type' => 'required|in:s,op,t',
+              'fname'         => 'required',
+              'lname'         => 'required',
+              'email'         => 'required|email|unique:users',
+              'username'      => 'required',
+              'password'      => 'required',
+              'client_id'     => 'required',
+              'user_type'     => 'required|in:s,op,t',
               'signature_img' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
           ]);
 
@@ -136,7 +136,16 @@ class UserController extends BaseController
                   ->where('client_id', $client_id)
                   ->value('program_id');
 
-          $password = $request->password;
+          // Fetch default student role
+          $role = DB::table('roles')
+                      ->where('client_id', $client_id)
+                      ->where('is_dafult_student_role', 'y')
+                      ->first();
+
+          // Fetch academic_group_id
+          $academic_group_id = DB::table('adm_tran_academic_struct')
+                                  ->where('academic_struct_id', $academic_struct_id)
+                                  ->value('academic_group_id');
 
           $signaturePath = null;
 
@@ -148,21 +157,25 @@ class UserController extends BaseController
           }
 
           $insertData = [
-              'fname'              => $request->fname,
-              'mname'              => $request->mname,
-              'lname'              => $request->lname,
-              'full_name'          => trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : '')),
-              'email'              => $request->email,
-              'username'           => $request->username,
-              'password'           => Hash::make($password),
-              'client_id'          => $client_id,
-              'user_type'          => $request->user_type,
-              'signature_img'      => $signaturePath,
-              'academic_struct_id' => $academic_struct_id,
+              'fname'                  => $request->fname,
+              'mname'                  => $request->mname,
+              'lname'                  => $request->lname,
+              'full_name'              => trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : '')),
+              'email'                  => $request->email,
+              'username'               => $request->username,
+              'password'               => Hash::make($request->password),
+              'client_id'              => $client_id,
+              'user_type'              => $request->user_type,
+              'signature_img'          => $signaturePath,
+              'academic_struct_id'     => $academic_struct_id,
               'last_login_auth_struct' => $academic_struct_id,
-              'status'             => 1,
-              'verified'           => 1,
-              'created_at'         => now()
+              'academic_group_id'      => $academic_group_id,
+              'role'                   => $role->id ?? null,
+              'last_login_role'        => $role->name ?? null,
+              'status'                 => 1,
+              'verified'               => 1,
+              'braintree_id'           => 1,
+              'created_at'             => now()
           ];
 
           if ($request->user_type === 's') {
@@ -178,25 +191,54 @@ class UserController extends BaseController
               return $this->sendError('User not created', 500);
           }
 
-          // If student, enroll in program
-          if ($request->user_type === 's' && $university_program_id && $term_id) {
-              DB::table('adm_tran_program_student')->insert([
-                  'university_program_id' => $university_program_id,
-                  'user_id'               => $user->id,
-                  'term_id'               => $term_id,
-                  'program_id'            => $program_id,
-                  'section_id'            => $section_id,
-                  'academic_struct_id'    => $academic_struct_id,
-                  'client_id'             => $client_id,
-                  'is_active'             => 'y',
-                  'created_by'            => $client_id,
-                  'created_at'            => now()
+          // Insert model_has_roles
+          DB::table('model_has_roles')->insert([
+              'role_id'    => $role->id ?? null,
+              'model_type' => 'App\\User',
+              'model_id'   => $user->id
+          ]);
+
+          // Insert academic structure user role
+          DB::table('adm_trn_academic_structure_user_role')->insert([
+              'academic_group_id'  => $academic_group_id,
+              'academic_struct_id' => $academic_struct_id,
+              'user_id'            => $user->id,
+              'role_id'            => $role->id ?? null,
+              'client_id'          => $client_id,
+              'created_by'         => $client_id,
+              'created_at'         => now()
+          ]);
+
+          // If student
+          if ($request->user_type === 's') {
+
+              // Insert adm_student
+              DB::table('adm_student')->insertOrIgnore([
+                  'user_id'           => $user->id,
+                  'system_generte_id' => 'STU-up-' . str_pad($user->id, 8, '0', STR_PAD_LEFT),
+                  'created_at'        => now()
               ]);
+
+              // Insert program student enrollment
+              if ($university_program_id && $term_id) {
+                  DB::table('adm_tran_program_student')->insert([
+                      'university_program_id' => $university_program_id,
+                      'user_id'               => $user->id,
+                      'term_id'               => $term_id,
+                      'program_id'            => $program_id,
+                      'section_id'            => $section_id,
+                      'academic_struct_id'    => $academic_struct_id,
+                      'client_id'             => $client_id,
+                      'is_active'             => 'y',
+                      'created_by'            => $client_id,
+                      'created_at'            => now()
+                  ]);
+              }
           }
 
           $logInfo['referral_id'] = $user->id;
-          $logInfo['ip'] = $request->ip();
-          $logInfo['user_agent'] = $request->userAgent();
+          $logInfo['ip']          = $request->ip();
+          $logInfo['user_agent']  = $request->userAgent();
           ActivityLog::create_activity_logAPI('create', 'User', $logInfo);
 
           DB::commit();
@@ -227,16 +269,16 @@ class UserController extends BaseController
       try {
 
           $validator = Validator::make($request->all(), [
-              'users'                                  => 'required|array|min:1',
-              'users.*.fname'                          => 'required',
-              'users.*.lname'                          => 'required',
-              'users.*.email'                          => 'required|email|distinct|unique:users,email',
-              'users.*.username'                       => 'required|distinct',
-              'users.*.password'                       => 'required',
-              'users.*.client_id'                      => 'required',
-              'users.*.user_type'                      => 'required|in:s,op,t',
-              'users.*.identification_number'          => 'required_if:users.*.user_type,s|nullable|unique:users,identification_number',
-              'users.*.employee_id'                    => 'required_if:users.*.user_type,op,t|nullable|unique:users,employee_id',
+              'users'                         => 'required|array|min:1',
+              'users.*.fname'                 => 'required',
+              'users.*.lname'                 => 'required',
+              'users.*.email'                 => 'required|email|distinct|unique:users,email',
+              'users.*.username'              => 'required|distinct',
+              'users.*.password'              => 'required',
+              'users.*.client_id'             => 'required',
+              'users.*.user_type'             => 'required|in:s,op,t',
+              'users.*.identification_number' => 'required_if:users.*.user_type,s|nullable|unique:users,identification_number',
+              'users.*.employee_id'           => 'required_if:users.*.user_type,op,t|nullable|unique:users,employee_id',
           ]);
 
           if ($validator->fails()) {
@@ -251,13 +293,13 @@ class UserController extends BaseController
 
               $client_id = $userData['client_id'];
 
-              // Fetch defaults once per user if not provided
+              // Fetch defaults if not provided
               $university_program_id = $userData['university_program_id']
                   ?? DB::table('adm_mst_university_program')
                       ->where('client_id', $client_id)
                       ->value('university_program_id');
 
-              $term_id = $request->term_id
+              $term_id = $userData['term_id']
                   ?? DB::table('adm_trn_term')
                       ->where('client_id', $client_id)
                       ->where('is_active', 'y')
@@ -281,6 +323,17 @@ class UserController extends BaseController
                       ->where('client_id', $client_id)
                       ->value('program_id');
 
+              // Fetch default student role
+              $role = DB::table('roles')
+                          ->where('client_id', $client_id)
+                          ->where('is_dafult_student_role', 'y')
+                          ->first();
+
+              // Fetch academic_group_id
+              $academic_group_id = DB::table('adm_tran_academic_struct')
+                                      ->where('academic_struct_id', $academic_struct_id)
+                                      ->value('academic_group_id');
+
               $insertData = [
                   'fname'                  => $userData['fname'],
                   'mname'                  => $userData['mname'] ?? null,
@@ -297,8 +350,12 @@ class UserController extends BaseController
                   'user_type'              => $userData['user_type'],
                   'academic_struct_id'     => $academic_struct_id,
                   'last_login_auth_struct' => $academic_struct_id,
+                  'academic_group_id'      => $academic_group_id,
+                  'role'                   => $role->id ?? null,
+                  'last_login_role'        => $role->name ?? null,
                   'status'                 => 1,
                   'verified'               => 1,
+                  'braintree_id'           => 1,
                   'created_at'             => now()
               ];
 
@@ -315,20 +372,49 @@ class UserController extends BaseController
                   return $this->sendError('User creation failed', 500);
               }
 
-              // If student, enroll in program
-              if ($userData['user_type'] === 's' && $university_program_id && $term_id) {
-                  DB::table('adm_tran_program_student')->insert([
-                      'university_program_id' => $university_program_id,
-                      'user_id'               => $user->id,
-                      'term_id'               => $term_id,
-                      'program_id'            => $program_id,
-                      'section_id'            => $section_id,
-                      'academic_struct_id'    => $academic_struct_id,
-                      'client_id'             => $client_id,
-                      'is_active'             => 'y',
-                      'created_by'            => $client_id,
-                      'created_at'            => now()
+              // Insert model_has_roles
+              DB::table('model_has_roles')->insert([
+                  'role_id'    => $role->id ?? null,
+                  'model_type' => 'App\\User',
+                  'model_id'   => $user->id
+              ]);
+
+              // Insert academic structure user role
+              DB::table('adm_trn_academic_structure_user_role')->insert([
+                  'academic_group_id'  => $academic_group_id,
+                  'academic_struct_id' => $academic_struct_id,
+                  'user_id'            => $user->id,
+                  'role_id'            => $role->id ?? null,
+                  'client_id'          => $client_id,
+                  'created_by'         => $client_id,
+                  'created_at'         => now()
+              ]);
+
+              // If student
+              if ($userData['user_type'] === 's') {
+
+                  // Insert adm_student
+                  DB::table('adm_student')->insertOrIgnore([
+                      'user_id'           => $user->id,
+                      'system_generte_id' => 'STU-up-' . str_pad($user->id, 8, '0', STR_PAD_LEFT),
+                      'created_at'        => now()
                   ]);
+
+                  // Insert program student enrollment
+                  if ($university_program_id && $term_id) {
+                      DB::table('adm_tran_program_student')->insert([
+                          'university_program_id' => $university_program_id,
+                          'user_id'               => $user->id,
+                          'term_id'               => $term_id,
+                          'program_id'            => $program_id,
+                          'section_id'            => $section_id,
+                          'academic_struct_id'    => $academic_struct_id,
+                          'client_id'             => $client_id,
+                          'is_active'             => 'y',
+                          'created_by'            => $client_id,
+                          'created_at'            => now()
+                      ]);
+                  }
               }
 
               $logInfo = [
