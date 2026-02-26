@@ -73,96 +73,145 @@ class UserController extends BaseController
 		} 
 	}
 
-	public function createUserAPI(Request $request)
+  public function createUserAPI(Request $request)
   {
-    if(!$this->validateClient($this->client)) {
-        return $this->sendError('Invalid Client ID or Secret', 401);
-    }
- 
-    try {
- 
-        $validator = Validator::make($request->all(), [
-            'fname' => 'required',
-            'lname' => 'required',
-            'email' => 'required|email|unique:users',
-            'username' => 'required',
-            'password' => 'required',
-            'client_id' => 'required',
-            'user_type' => 'required|in:s,op,t',
-            'signature_img' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
-        ]);
- 
-        if ($request->user_type === 's') {
-            $rules['identification_number'] = 'required|unique:users';
-        } else {
-            $rules['employee_id'] = 'required|unique:users';
-        }
- 
-        if ($validator->fails()) {
-            return $this->sendError($validator->errors()->first(), 403);
-        }
- 
-        DB::beginTransaction();
- 
-        $password = $request->password;
- 
-        $signaturePath = null;
- 
-        if ($request->hasFile('signature_img')) {
-            $file = $request->file('signature_img');
-						$filename = time().'_'.$file->getClientOriginalName();
-						$file->move(public_path('lms_media/signature_img'), $filename);
-            $signaturePath = 'lms_media/signature_img/'.$filename;
-        }
- 
-        $insertData = [
-            'fname' => $request->fname,
-            'mname' => $request->mname,
-            'lname' => $request->lname,
-            'full_name' => trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : '')),
-            'email' => $request->email,
-            'username' => $request->username,
-            'password' => Hash::make($password),
-            'client_id' => $request->client_id,
-            'user_type' => $request->user_type,
-            'signature_img' => $signaturePath,
-            'status' => 1,
-            'verified' => 1,
-            'created_at' => now()
-        ];
- 
-        if ($request->user_type === 's') {
-            $insertData['identification_number'] = $request->identification_number;
-        } else {
-            $insertData['employee_id'] = $request->employee_id;
-        }
- 
-        $user = User::create($insertData);
- 
-        if(!$user) {
-            DB::rollback();
-            return $this->sendError('User not created', 500);
-        }
- 
-        $logInfo['referral_id'] = $user->id;
-        $logInfo['ip'] = $request->ip();
-        $logInfo['user_agent'] = $request->userAgent();
-        ActivityLog::create_activity_logAPI('create', 'User', $logInfo);
- 
-        DB::commit();
- 
-        return $this->sendResponse([
-            'user_id' => $user->id,
-            'full_name' => $user->full_name,
-            'email' => $user->email
-        ], 'User created successfully');
- 
-    } catch (\Exception $e) {
- 
-        DB::rollback();
-        return $this->sendError($e->getMessage(), 500);
- 
-    }
+      if(!$this->validateClient($this->client)) {
+          return $this->sendError('Invalid Client ID or Secret', 401);
+      }
+
+      try {
+
+          $validator = Validator::make($request->all(), [
+              'fname' => 'required',
+              'lname' => 'required',
+              'email' => 'required|email|unique:users',
+              'username' => 'required',
+              'password' => 'required',
+              'client_id' => 'required',
+              'user_type' => 'required|in:s,op,t',
+              'signature_img' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+          ]);
+
+          if ($request->user_type === 's') {
+              $rules['identification_number'] = 'required|unique:users';
+          } else {
+              $rules['employee_id'] = 'required|unique:users';
+          }
+
+          if ($validator->fails()) {
+              return $this->sendError($validator->errors()->first(), 403);
+          }
+
+          DB::beginTransaction();
+
+          $client_id = $request->client_id;
+
+          // Fetch defaults if not provided
+          $university_program_id = $request->university_program_id
+              ?? DB::table('adm_mst_university_program')
+                  ->where('client_id', $client_id)
+                  ->value('university_program_id');
+
+          $term_id = $request->term_id
+              ?? DB::table('adm_trn_term')
+                  ->where('client_id', $client_id)
+                  ->value('term_id');
+
+          $section_id = $request->section_id
+              ?? DB::table('adm_mst_section')
+                  ->where('client_id', $client_id)
+                  ->value('section_id');
+
+          $academic_struct_id = $request->academic_struct_id
+              ?? DB::table('adm_tran_academic_struct')
+                  ->where('client_id', $client_id)
+                  ->value('academic_struct_id');
+
+          $program_id = $request->semester_id
+              ?? DB::table('adm_mst_program')
+                  ->where('client_id', $client_id)
+                  ->value('program_id');
+
+          $password = $request->password;
+
+          $signaturePath = null;
+
+          if ($request->hasFile('signature_img')) {
+              $file = $request->file('signature_img');
+              $filename = time().'_'.$file->getClientOriginalName();
+              $file->move(public_path('lms_media/signature_img'), $filename);
+              $signaturePath = 'lms_media/signature_img/'.$filename;
+          }
+
+          $insertData = [
+              'fname'              => $request->fname,
+              'mname'              => $request->mname,
+              'lname'              => $request->lname,
+              'full_name'          => trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : '')),
+              'email'              => $request->email,
+              'username'           => $request->username,
+              'password'           => Hash::make($password),
+              'client_id'          => $client_id,
+              'user_type'          => $request->user_type,
+              'signature_img'      => $signaturePath,
+              'academic_struct_id' => $academic_struct_id,
+              'last_login_auth_struct' => $academic_struct_id,
+              'status'             => 1,
+              'verified'           => 1,
+              'created_at'         => now()
+          ];
+
+          if ($request->user_type === 's') {
+              $insertData['identification_number'] = $request->identification_number;
+          } else {
+              $insertData['employee_id'] = $request->employee_id;
+          }
+
+          $user = User::create($insertData);
+
+          if(!$user) {
+              DB::rollback();
+              return $this->sendError('User not created', 500);
+          }
+
+          // If student, enroll in program
+          if ($request->user_type === 's' && $university_program_id && $term_id) {
+              DB::table('adm_tran_program_student')->insert([
+                  'university_program_id' => $university_program_id,
+                  'user_id'               => $user->id,
+                  'term_id'               => $term_id,
+                  'program_id'            => $program_id,
+                  'section_id'            => $section_id,
+                  'academic_struct_id'    => $academic_struct_id,
+                  'client_id'             => $client_id,
+                  'is_active'             => 'y',
+                  'created_by'            => $client_id,
+                  'created_at'            => now()
+              ]);
+          }
+
+          $logInfo['referral_id'] = $user->id;
+          $logInfo['ip'] = $request->ip();
+          $logInfo['user_agent'] = $request->userAgent();
+          ActivityLog::create_activity_logAPI('create', 'User', $logInfo);
+
+          DB::commit();
+
+          return $this->sendResponse([
+              'user_id'               => $user->id,
+              'full_name'             => $user->full_name,
+              'email'                 => $user->email,
+              'university_program_id' => $university_program_id,
+              'term_id'               => $term_id,
+              'section_id'            => $section_id,
+              'academic_struct_id'    => $academic_struct_id,
+              'program_id'            => $program_id,
+          ], 'User created successfully');
+
+      } catch (\Exception $e) {
+          DB::rollback();
+          return $this->sendError($e->getMessage(), 500);
+      }
   }
 
   public function createBulkUserAPI(Request $request)
@@ -173,18 +222,17 @@ class UserController extends BaseController
 
       try {
 
-          // ✅ Bulk Validation
           $validator = Validator::make($request->all(), [
-              'users' => 'required|array|min:1',
-              'users.*.fname' => 'required',
-              'users.*.lname' => 'required',
-              'users.*.email' => 'required|email|distinct|unique:users,email',
-              'users.*.username' => 'required|distinct',
-              'users.*.password' => 'required',
-              'users.*.client_id' => 'required',
-              'users.*.user_type' => 'required|in:s,op,t',
-              'users.*.identification_number' => 'required_if:users.*.user_type,s|nullable|unique:users,identification_number',
-              'users.*.employee_id' => 'required_if:users.*.user_type,op,t|nullable|unique:users,employee_id',
+              'users'                                  => 'required|array|min:1',
+              'users.*.fname'                          => 'required',
+              'users.*.lname'                          => 'required',
+              'users.*.email'                          => 'required|email|distinct|unique:users,email',
+              'users.*.username'                       => 'required|distinct',
+              'users.*.password'                       => 'required',
+              'users.*.client_id'                      => 'required',
+              'users.*.user_type'                      => 'required|in:s,op,t',
+              'users.*.identification_number'          => 'required_if:users.*.user_type,s|nullable|unique:users,identification_number',
+              'users.*.employee_id'                    => 'required_if:users.*.user_type,op,t|nullable|unique:users,employee_id',
           ]);
 
           if ($validator->fails()) {
@@ -197,23 +245,53 @@ class UserController extends BaseController
 
           foreach ($request->users as $userData) {
 
+              $client_id = $userData['client_id'];
+
+              // Fetch defaults once per user if not provided
+              $university_program_id = $userData['university_program_id']
+                  ?? DB::table('adm_mst_university_program')
+                      ->where('client_id', $client_id)
+                      ->value('university_program_id');
+
+              $term_id = $userData['term_id']
+                  ?? DB::table('adm_trn_term')
+                      ->where('client_id', $client_id)
+                      ->value('term_id');
+
+              $section_id = $userData['section_id']
+                  ?? DB::table('adm_mst_section')
+                      ->where('client_id', $client_id)
+                      ->value('section_id');
+
+              $academic_struct_id = $userData['academic_struct_id']
+                  ?? DB::table('adm_tran_academic_struct')
+                      ->where('client_id', $client_id)
+                      ->value('academic_struct_id');
+
+              $program_id = $userData['semester_id']
+                  ?? DB::table('adm_mst_program')
+                      ->where('client_id', $client_id)
+                      ->value('program_id');
+
               $insertData = [
-                  'fname' => $userData['fname'],
-                  'mname' => $userData['mname'] ?? null,
-                  'lname' => $userData['lname'],
-                  'full_name' => trim(
+                  'fname'                  => $userData['fname'],
+                  'mname'                  => $userData['mname'] ?? null,
+                  'lname'                  => $userData['lname'],
+                  'full_name'              => trim(
                       $userData['fname'] .
                       (isset($userData['mname']) ? ' ' . $userData['mname'] : '') .
                       ' ' . $userData['lname']
                   ),
-                  'email' => $userData['email'],
-                  'username' => $userData['username'],
-                  'password' => Hash::make($userData['password']),
-                  'client_id' => $userData['client_id'],
-                  'user_type' => $userData['user_type'],
-                  'status' => 1,
-                  'verified' => 1,
-                  'created_at' => now()
+                  'email'                  => $userData['email'],
+                  'username'               => $userData['username'],
+                  'password'               => Hash::make($userData['password']),
+                  'client_id'              => $client_id,
+                  'user_type'              => $userData['user_type'],
+                  'academic_struct_id'     => $academic_struct_id,
+                  'last_login_auth_struct' => $academic_struct_id,
+                  'status'                 => 1,
+                  'verified'               => 1,
+                  'created_at'             => now()
               ];
 
               if ($userData['user_type'] === 's') {
@@ -229,20 +307,40 @@ class UserController extends BaseController
                   return $this->sendError('User creation failed', 500);
               }
 
-              // Activity Log
+              // If student, enroll in program
+              if ($userData['user_type'] === 's' && $university_program_id && $term_id) {
+                  DB::table('adm_tran_program_student')->insert([
+                      'university_program_id' => $university_program_id,
+                      'user_id'               => $user->id,
+                      'term_id'               => $term_id,
+                      'program_id'            => $program_id,
+                      'section_id'            => $section_id,
+                      'academic_struct_id'    => $academic_struct_id,
+                      'client_id'             => $client_id,
+                      'is_active'             => 'y',
+                      'created_by'            => $client_id,
+                      'created_at'            => now()
+                  ]);
+              }
+
               $logInfo = [
                   'referral_id' => $user->id,
-                  'ip' => $request->ip(),
-                  'user_agent' => $request->userAgent()
+                  'ip'          => $request->ip(),
+                  'user_agent'  => $request->userAgent()
               ];
 
               ActivityLog::create_activity_logAPI('create', 'User', $logInfo);
 
               $createdUsers[] = [
-                  'user_id' => $user->id,
-                  'full_name' => $user->full_name,
-                  'email' => $user->email,
-                  'user_type' => $user->user_type
+                  'user_id'               => $user->id,
+                  'full_name'             => $user->full_name,
+                  'email'                 => $user->email,
+                  'user_type'             => $user->user_type,
+                  'university_program_id' => $university_program_id,
+                  'term_id'               => $term_id,
+                  'section_id'            => $section_id,
+                  'academic_struct_id'    => $academic_struct_id,
+                  'program_id'            => $program_id,
               ];
           }
 
@@ -251,7 +349,6 @@ class UserController extends BaseController
           return $this->sendResponse($createdUsers, 'Users created successfully');
 
       } catch (\Exception $e) {
-
           DB::rollback();
           return $this->sendError($e->getMessage(), 500);
       }
