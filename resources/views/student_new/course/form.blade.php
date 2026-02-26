@@ -112,16 +112,20 @@
         </a>
       </li>
       @endif
+      @if(permissionCheck(['student_course_announcement','All Permission']))
       <li class="nav-item">
         <a href="{{route('student.course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/announcement') }}" role="tab">
           {{__('adminstaticword.Announcements')}}
         </a>
       </li>
+      @endif
+      @if(permissionCheck(['student_course_pages','All Permission']))
       <li class="nav-item">
         <a href="{{route('student.course.page',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/pages') }}" role="tab">
           {{__('adminstaticword.Pages')}}
         </a>
       </li>
+      @endif
       @if(permissionCheck(['course_co_po_view','All Permission']))
       <li class="nav-item">
         <a href="{{route('student.course.outcomes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/outcomes') }}" role="tab">
@@ -129,26 +133,31 @@
         </a>
       </li>
      @endif
+      @if(permissionCheck(['student_course_quizzes','All Permission']))
       <li class="nav-item">
         <a href="{{route('student.course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/quizzes') }}" role="tab">
           {{__('adminstaticword.Quizzes')}}
         </a>
       </li>
-
+      @endif
+      @if(permissionCheck(['student_course_assignment','All Permission']))
        <li class="nav-item">
         <a href="{{route('student.course.assignment',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/assignment') }}" role="tab">
           {{__('adminstaticword.Assignment')}}
         </a>
       </li>
+      @endif
 
       {{-- @if(permissionCheck(['course_certificate_view','All Permission'])) --}}
+        @if(permissionCheck(['student_course_certificate','All Permission']))
         <li class="nav-item">
             <a href="{{route('student.course_certificate.certificate',$row->id)}}"
               class="nav-link {{ Nav::isResource('student/course_certificate/certificate') }}"
               role="tab">
-              Course Certificate
+              Completion Certificate
             </a>
         </li>
+        @endif
       {{-- @endif --}}
     </ul>
   </div>
