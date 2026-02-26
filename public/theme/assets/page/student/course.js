@@ -472,9 +472,9 @@ window.onload = (function () {
       },
       error: function () {
         // Fallback: default to in_progress
-        $('#course_status_filter').val('in_progress');
+        $('#course_status_filter').val('completed');
         config.data = {
-          course_status_filter: 'in_progress',
+          course_status_filter: 'completed',
           datatable: true
         };
         loadDT(dt_ajax_table, config);

@@ -245,8 +245,11 @@ class CourseStructureHelper
         {
             CourseStructureHelper::$html .= '<div class="accordion my-2 accordion-without-arrow">';
             foreach($contents as $content) {
-              if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'],null, $content['course_structure_content_session_id'])){
-                continue;
+              // if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'],null, $content['course_structure_content_session_id'])){
+              //   continue;
+              // }
+              if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment')) {
+                  continue;
               }
               if($content['course_structure_id'] == $parentId)
               {
