@@ -115,6 +115,10 @@ class UserController extends BaseController
           $term_id = $request->term_id
               ?? DB::table('adm_trn_term')
                   ->where('client_id', $client_id)
+                  ->where('is_active', 'y')
+                  ->whereDate('start_date', '<=', now())
+                  ->whereDate('end_date', '>=', now())
+                  ->orderBy('ordering_key', 'desc')
                   ->value('term_id');
 
           $section_id = $request->section_id
@@ -253,9 +257,13 @@ class UserController extends BaseController
                       ->where('client_id', $client_id)
                       ->value('university_program_id');
 
-              $term_id = $userData['term_id']
+              $term_id = $request->term_id
                   ?? DB::table('adm_trn_term')
                       ->where('client_id', $client_id)
+                      ->where('is_active', 'y')
+                      ->whereDate('start_date', '<=', now())
+                      ->whereDate('end_date', '>=', now())
+                      ->orderBy('ordering_key', 'desc')
                       ->value('term_id');
 
               $section_id = $userData['section_id']
