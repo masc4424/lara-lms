@@ -275,9 +275,15 @@ class CourseController extends BaseController
     }
   }
 
-	public function getUserCourses(Request $request, $username)
+	public function getUserCourses(Request $request)
 	{
     try {
+
+				$username = $request->query('username');
+
+        if (!$username) {
+            return response()->json(['error' => 'Username is required'], 422);
+        }
 
         $user = User::where('username', $username)->first();
 
