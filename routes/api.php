@@ -52,6 +52,7 @@ Route::prefix('edusmart')->group(function (){
 		Route::post('updateProfileImage','Api\UserController@updateProfileImage');
 		Route::post('changePassword','Api\UserController@changePassword');
     Route::post('matchFace','Api\UserController@matchFace');
+
 		
 		/* Home */
 		Route::get('getProfileDetails','Api\HomeController@getProfileDetails');
@@ -75,6 +76,7 @@ Route::prefix('edusmart')->group(function (){
 		Route::post('updateCourseMaterialProgress','Api\CourseController@updateCourseMaterialProgress');
 		Route::get('getCoursePages','Api\CourseController@getCoursePages');
     Route::get('getCourseStudents','Api\CourseController@getCourseStudents');
+    Route::get('getUserCourses/{username}','Api\CourseController@getUserCourses');
 
 		/* Lesson Plan */
 		Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');

@@ -275,4 +275,83 @@ class CourseController extends BaseController
     }
   }
 
+	public function getUserCourses(Request $request, $username)
+	{
+    try {
+
+        $user = User::where('username', $username)->first();
+
+        if (!$user) {
+            return response()->json(['error' => 'User not found'], 404);
+        }
+
+        $enrollments = CourseStudentModel::where('user_id', $user->id)->get();
+
+        $coursesData = [];
+
+        foreach ($enrollments as $enrollment) {
+
+            $course = Course::find($enrollment->course_id);
+            if (!$course) continue;
+
+            $performance = DB::select(
+                'call test_student_course_performance_course_id(?, ?)',
+                [$course->id, $user->id]
+            );
+
+            $percentage = round($performance[0]->total_red_performance_percentage ?? 0);
+
+            $isCompleted = $percentage >= 100;
+
+            $certificateDetails = null;
+
+            if ($isCompleted) {
+
+                $certRecord = CourseStudentCertification::where([
+                    'course_id' => $course->id,
+                    'student_id' => $user->id
+                ])->first();
+
+                if ($certRecord) {
+
+                    $certificateDetails = [
+                        'status' => 'downloadable',
+                        'view_url' => $certRecord->getViewUrl(),
+                        'download_url' => $certRecord->getDownloadUrl(),
+                    ];
+                }
+            }
+
+            $coursesData[] = [
+                'course_name' => $course->title,
+                'course_id' => $course->id,
+                'user_name' => $user->username,
+                'user_email' => $user->email,
+                'is_course_completed' => $isCompleted,
+                'course_completion_date' => $isCompleted ? now()->format('m/d/Y') : null,
+                'certificate_details' => $certificateDetails,
+                'enrollment_date' => $enrollment->created_at,
+                'is_active' => $enrollment->is_active == 'y' ? true : false
+            ];
+        }
+
+        return response()->json([
+            "user" => [
+                "user_id" => $user->id,
+                "username" => $user->username,
+                "email" => $user->email,
+                "full_name" => $user->full_name
+            ],
+            "total_courses" => count($coursesData),
+            "courses" => $coursesData
+        ]);
+
+    } catch (\Exception $e) {
+
+        return response()->json([
+            'error' => $e->getMessage()
+        ], 500);
+    }
+	}
+
 }
