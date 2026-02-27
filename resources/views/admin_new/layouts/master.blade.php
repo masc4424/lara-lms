@@ -378,6 +378,7 @@
                   </li>
                   <!--/ Notification -->
                   <!-- User -->
+                  @if(permissionCheck(['dashboard_user_profile','All Permission']))
                   <li class="nav-item navbar-dropdown dropdown-user dropdown">
                     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                       <div class="avatar avatar-online">
@@ -443,6 +444,7 @@
                       </li>
                     </ul>
                   </li>
+                  @endif
                   @if(permissionCheck(['chat_function','All Permission']))
                     <li>
                       <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
