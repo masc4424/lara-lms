@@ -181,14 +181,16 @@
             </div>
             <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
               <!-- Search -->
-              <div class="navbar-nav align-items-center">
-                <div class="nav-item navbar-search-wrapper mb-0">
-                  <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 header-master-search" href="javascript:void(0);">
-                    <i class="ti ti-search ti-md me-2"></i>
-                    <span class="d-none d-md-inline-block text-muted">Search ...</span>
-                  </a>
+              @if(permissionCheck(['dashboard_search','All Permission']))
+                <div class="navbar-nav align-items-center">
+                  <div class="nav-item navbar-search-wrapper mb-0">
+                    <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 header-master-search" href="javascript:void(0);">
+                      <i class="ti ti-search ti-md me-2"></i>
+                      <span class="d-none d-md-inline-block text-muted">Search ...</span>
+                    </a>
+                  </div>
                 </div>
-              </div>
+              @endif
               <!-- /Search -->
               <div class="ms-auto">
                 @php
@@ -264,11 +266,13 @@
                   @php 
                   $notifications = notificationTray();
                   @endphp
+                  @if(permissionCheck(['dashboard_help','All Permission']))
                   <li class="nav-item ">
                     <a class="nav-link" href="{{route('faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
                       <i class="ti ti-help ti-md"></i>
                     </a>
                   </li>
+                  @endif
                   <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                     <a
                       class="nav-link dropdown-toggle hide-arrow"
