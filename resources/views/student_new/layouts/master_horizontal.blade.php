@@ -40,12 +40,15 @@
         <ul class="navbar-nav flex-row align-items-center ms-auto flex-shrink-0">
 
           <!-- Search (moved left, before help) -->
+          @if(permissionCheck(['dashboard_search','All Permission']))
+
           <li class="nav-item navbar-search-wrapper mb-0">
             <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 me-2" href="javascript:void(0);">
               <i class="ti ti-search ti-md me-1"></i>
               <span class="d-none d-md-inline-block text-muted">{{ __('adminstaticword.search') }}</span>
             </a>
           </li>
+          @endif
 
           <!-- Role Switcher -->
           @php $roll = getUserRolll(); @endphp
