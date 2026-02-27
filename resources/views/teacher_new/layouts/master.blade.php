@@ -200,6 +200,7 @@ use Carbon\Carbon;
             </div>
             <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
               <!-- Search -->
+              @if(permissionCheck(['dashboard_search','All Permission']))
               <div class="navbar-nav align-items-center">
                 <div class="nav-item navbar-search-wrapper mb-0">
                   <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 header-master-search" href="javascript:void(0);">
@@ -208,6 +209,7 @@ use Carbon\Carbon;
                   </a>
                 </div>
               </div>
+              @endif
               <!-- /Search -->
               <ul class="navbar-nav flex-row align-items-center ms-auto">
                 <!-- Master Setup -->
@@ -271,11 +273,13 @@ use Carbon\Carbon;
                   @php 
                   $notifications = notificationTray();
                   @endphp
+                  @if(permissionCheck(['dashboard_help','All Permission']))
                   <li class="nav-item ">
                     <a class="nav-link" href="{{route('teacher.faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
                       <i class="ti ti-help ti-md"></i>
                     </a>
                   </li>
+                  @endif
                   <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                     <a
                       class="nav-link dropdown-toggle hide-arrow"
@@ -384,6 +388,7 @@ use Carbon\Carbon;
                   </li>
                   <!--/ Notification -->
                 <!-- User -->
+                @if(permissionCheck(['dashboard_user_profile','All Permission']))
                 <li class="nav-item navbar-dropdown dropdown-user dropdown">
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
@@ -449,6 +454,7 @@ use Carbon\Carbon;
                     </li>
                   </ul>
                 </li>
+                @endif
                 @if(permissionCheck(['chat_function','All Permission']))
                   <li>
                     <a target="__blank" class="dropdown-item" href="{{route('chat')}}">

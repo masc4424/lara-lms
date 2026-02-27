@@ -79,7 +79,7 @@
     <ul class="nav nav-tabs nav-fill" role="tablist">
       <li class="nav-item">
         <a href="{{route('student.course.content',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/contents') }}" role="tab">
-          {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Content') }}
+          {{ __('adminstaticword.CourseContent') }}
         </a>
       </li>
       @if(permissionCheck(['student_course_discussion','All Permission']))

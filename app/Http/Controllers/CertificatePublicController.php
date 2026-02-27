@@ -106,6 +106,17 @@ class CertificatePublicController extends Controller
     {
         $data = $this->getCertificateData($token);
 
+        $cert     = $data['cert'];
+        $student  = DB::table('users')->where('id', $cert->student_id)->first();
+        $course   = DB::table('courses')->where('id', $cert->course_id)->first();
+
+        $studentName    = trim($student->fname . (!empty($student->mname) ? ' ' . $student->mname : '') . ' ' . $student->lname);
+        $courseTitle    = $course ? $course->title : 'Certificate';
+        $completionDate = date('d-M-Y', strtotime($cert->publish_date));
+
+        // Clean filename — remove special characters
+        $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $courseTitle . '_' . $studentName . '_' . $completionDate) . '.pdf';
+
         $pdf = Pdf::loadView('certificate.public_download', $data)
                     ->setPaper('a4', 'landscape')
                     ->setOption('margin_top', 0)
@@ -119,6 +130,6 @@ class CertificatePublicController extends Controller
                     ->setOption('enable_css_float', true)
                     ->setOption('enable_html5_parser', true);
 
-        return $pdf->download('certificate.pdf');
+        return $pdf->download($filename);
     }
 }

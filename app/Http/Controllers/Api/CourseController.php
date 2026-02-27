@@ -16,6 +16,10 @@ use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
+use App\User;
+use App\Course;
+use App\CourseStudentModel;
+use App\Models\CourseStudentCertification;
 
 class CourseController extends BaseController
 {
@@ -274,5 +278,93 @@ class CourseController extends BaseController
       return $this->sendError('Forbidden', 403);
     }
   }
+
+	public function getUserCourses(Request $request)
+	{
+    try {
+
+				$username = $request->query('username');
+
+        if (!$username) {
+            return response()->json(['error' => 'Username is required'], 422);
+        }
+
+        $user = User::where('username', $username)->first();
+
+        if (!$user) {
+            return response()->json(['error' => 'User not found'], 404);
+        }
+
+        $enrollments = CourseStudentModel::where('user_id', $user->id)->get();
+
+        $coursesData = [];
+
+        foreach ($enrollments as $enrollment) {
+
+            $course = Course::where('id', $enrollment->course_id)
+								->where('is_active', 'y')
+								->first();
+            if (!$course) continue;
+
+            $performance = DB::select(
+                'call test_student_course_performance_course_id(?, ?)',
+                [$course->id, $user->id]
+            );
+
+            $percentage = round($performance[0]->total_red_performance_percentage ?? 0);
+
+            $isCompleted = $percentage >= 100;
+
+            $certificateDetails = null;
+
+            if ($isCompleted) {
+
+                $certRecord = CourseStudentCertification::where([
+                    'course_id' => $course->id,
+                    'student_id' => $user->id
+                ])->first();
+
+                if ($certRecord) {
+
+                    $certificateDetails = [
+                        'status' => 'downloadable',
+                        'view_url' => $certRecord->getViewUrl(),
+                        'download_url' => $certRecord->getDownloadUrl(),
+                    ];
+                }
+            }
+
+            $coursesData[] = [
+                'course_name' => $course->title,
+								'course_code' => $course->course_code,
+                'course_id' => $course->id,
+                'user_name' => $user->username,
+                'user_email' => $user->email,
+                'is_course_completed' => $isCompleted,
+                'course_completion_date' => $isCompleted ? now()->format('m/d/Y') : null,
+                'certificate_details' => $certificateDetails,
+                'enrollment_date' => $enrollment->created_at,
+                'is_active' => $enrollment->is_active == 'y' ? true : false
+            ];
+        }
+
+        return response()->json([
+            "user" => [
+                "user_id" => $user->id,
+                "username" => $user->username,
+                "email" => $user->email,
+                "full_name" => $user->full_name
+            ],
+            "total_courses" => count($coursesData),
+            "courses" => $coursesData
+        ]);
+
+    } catch (\Exception $e) {
+
+        return response()->json([
+            'error' => $e->getMessage()
+        ], 500);
+    }
+	}
 
 }

@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::prefix('arivoo')->group(function (){
+Route::prefix('edusmart')->group(function (){
 	/* Authendication */
   Route::post('preLoginInfo', 'Api\Auth\LoginController@preLoginInfo');
 	Route::post('login', 'Api\Auth\LoginController@login');
@@ -47,10 +47,12 @@ Route::prefix('arivoo')->group(function (){
 		/* Profile */
     Route::post('createUserAPI','Api\UserController@createUserAPI');
     Route::post('createBulkUserAPI','Api\UserController@createBulkUserAPI');
+    Route::post('enrollStudentCourse','Api\UserController@enrollStudentInCourse');
 		Route::post('updateProfileDetails','Api\UserController@updateProfileDetails');
 		Route::post('updateProfileImage','Api\UserController@updateProfileImage');
 		Route::post('changePassword','Api\UserController@changePassword');
     Route::post('matchFace','Api\UserController@matchFace');
+
 		
 		/* Home */
 		Route::get('getProfileDetails','Api\HomeController@getProfileDetails');
@@ -74,6 +76,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('updateCourseMaterialProgress','Api\CourseController@updateCourseMaterialProgress');
 		Route::get('getCoursePages','Api\CourseController@getCoursePages');
     Route::get('getCourseStudents','Api\CourseController@getCourseStudents');
+    Route::get('getUserCourses','Api\CourseController@getUserCourses');
 
 		/* Lesson Plan */
 		Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');
