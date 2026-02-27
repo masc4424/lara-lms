@@ -96,6 +96,12 @@ class CourseContentController extends Controller
     if ($certificate) {
       $this->data['certificate'] = $certificate;
     }
+
+    $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+
+    $per_formance = DB::select('call test_student_course_performance_course_without_quiz(' . $id . ',' . $userId . ')');
+    $this->data['course_completion_percentage'] = round($per_formance[0]->total_read_performance_percentage ?? 0);
+
     
     $this->data['row'] = $course;
     $this->data['title'] = __('adminstaticword.Contents');

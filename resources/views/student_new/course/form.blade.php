@@ -135,12 +135,20 @@
       </li>
      @endif
       @if(permissionCheck(['student_course_quizzes','All Permission']))
-      <li class="nav-item">
-        <a href="{{route('student.course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/quizzes') }}" role="tab">
-          {{__('adminstaticword.Quizzes')}}
-        </a>
-      </li>
-      @endif
+        <li class="nav-item">
+          @if($course_completion_percentage >= 100)
+            <a href="{{route('student.course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/quizzes') }}" role="tab">
+              {{__('adminstaticword.Quizzes')}}
+            </a>
+          @else
+            <a href="javascript:void(0);" class="nav-link disabled" role="tab"
+              data-bs-toggle="tooltip" data-bs-placement="top" 
+              title="Complete 100% of course content to unlock Quizzes">
+              {{__('adminstaticword.Quizzes')}} <i class="ti ti-lock ti-xs ms-1"></i>
+            </a>
+          @endif
+        </li>
+        @endif
       @if(permissionCheck(['student_course_assignment','All Permission']))
        <li class="nav-item">
         <a href="{{route('student.course.assignment',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/assignment') }}" role="tab">
@@ -152,11 +160,19 @@
       {{-- @if(permissionCheck(['course_certificate_view','All Permission'])) --}}
         @if(permissionCheck(['student_course_certificate','All Permission']))
         <li class="nav-item">
+          @if($course_completion_percentage >= 100)
             <a href="{{route('student.course_certificate.certificate',$row->id)}}"
               class="nav-link {{ Nav::isResource('student/course_certificate/certificate') }}"
               role="tab">
               Completion Certificate
             </a>
+          @else
+            <a href="javascript:void(0);" class="nav-link disabled" role="tab"
+              data-bs-toggle="tooltip" data-bs-placement="top"
+              title="Complete 100% of course content to unlock Completion Certificate">
+              Completion Certificate <i class="ti ti-lock ti-xs ms-1"></i>
+            </a>
+          @endif
         </li>
         @endif
       {{-- @endif --}}
