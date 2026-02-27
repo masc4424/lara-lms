@@ -489,7 +489,7 @@ return [
     'ViewAssignments' => 'View Assignments',
     'AllAssignments' => 'All Assignments',
     'Assignments'=>'Assignments',
-    'Quizzes'=>'Knowledge Check',
+    'Quizzes'=>'Knowledge Check (Quiz)',
     'ReviewAssignment' => 'Review Assignment',
     'Logo' => 'Logo',
     'QuizReport' => 'Quiz Report',

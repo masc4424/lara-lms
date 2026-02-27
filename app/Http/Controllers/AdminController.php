@@ -496,14 +496,24 @@ class AdminController extends Controller
          
             $this->data['upcoming_course'] = array();
             $upcoming_course = $teacher_course->get();
+            // foreach($upcoming_course as $key=>$value)
+            // {
+            //     $per_formance = DB::select('call test_student_course_performance_course_id('.$value->id.','.Auth::User()->id.')');
+            //     $value->total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage;
+
+            //    $this->data['upcoming_course'][] = $value; 
+            // }
             foreach($upcoming_course as $key=>$value)
             {
                 $per_formance = DB::select('call test_student_course_performance_course_id('.$value->id.','.Auth::User()->id.')');
                 $value->total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage;
 
-               $this->data['upcoming_course'][] = $value; 
+                // Only add courses that are not 100% complete
+                if(round($value->total_red_performance_percentage) < 100)
+                {
+                    $this->data['upcoming_course'][] = $value;
+                }
             }
-
 
             
 
