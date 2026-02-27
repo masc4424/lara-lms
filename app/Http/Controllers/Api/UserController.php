@@ -29,49 +29,67 @@ class UserController extends BaseController
 		$this->client = Client::find(2);
 	}
 
-	public function updateProfileDetails(Request $request)
-	{
-		if(!$this->validateClient($this->client))
-		{
-			return $this->sendError('Invalid Client ID or Secret', 401);
-		}
-		try {
-			$validator = Validator::make($request->all(), [
-				'fname' => 'required',
-				'lname' => 'required',
-				'dob' => 'required',
-			]);
-			if($validator->fails()) 
-			{
-				return $this->sendError('Invalid Input', 403);
-			}
-			else
-			{
-				$user = User::whereId(Auth::user()->id)->first();
-				$updateData = array(
-					'fname' => $request->fname,
-					'mname' => $request->mname,
-					'lname' => $request->lname,
-					'full_name' => trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : '')),
-					'dob' => date('Y-m-d',strtotime($request->dob))
-				);
-				if($user){
-					$user->update($updateData);
-					$user->save();
-          /*Activity Log Start*/
-          $logInfo['referral_id'] = Auth::user()->id;
-          $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
-          $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
-          ActivityLog::create_activity_logAPI('update', 'User', $logInfo);
-          /*Activity Log End*/
-					return $this->sendResponse('','', 'array');
-				}
-			}
-		}   
-		catch(Exception $e) {
-			return $this->sendError('Forbidden', 403);
-		} 
-	}
+    public function updateProfileDetails(Request $request)
+    {
+        if(!$this->validateClient($this->client))
+        {
+            return $this->sendError('Invalid Client ID or Secret', 401);
+        }
+        try {
+            $username = $request->query('username');
+
+            if(!$username)
+            {
+                return $this->sendError('Username is required', 400);
+            }
+
+            $user = User::where('username', $username)->first();
+
+            if(!$user)
+            {
+                return $this->sendError('User not found', 404);
+            }
+
+            $updateData = [];
+
+            if($request->filled('fname'))    $updateData['fname']     = $request->fname;
+            if($request->filled('mname'))    $updateData['mname']     = $request->mname;
+            if($request->filled('lname'))    $updateData['lname']     = $request->lname;
+            if($request->filled('email'))    $updateData['email']     = $request->email;
+            if($request->filled('mobile'))   $updateData['mobile']    = $request->mobile;
+            if($request->filled('dob'))      $updateData['dob']       = date('Y-m-d', strtotime($request->dob));
+            if($request->filled('password')) $updateData['password']  = bcrypt($request->password);
+
+            // Rebuild full_name only if any name part is being updated
+            if($request->filled('fname') || $request->filled('mname') || $request->filled('lname'))
+            {
+                $fname = $request->filled('fname') ? $request->fname : $user->fname;
+                $mname = $request->filled('mname') ? $request->mname : $user->mname;
+                $lname = $request->filled('lname') ? $request->lname : $user->lname;
+
+                $updateData['full_name'] = trim($fname . ($mname ? ' ' . $mname : '') . ($lname ? ' ' . $lname : ''));
+            }
+
+            if(empty($updateData))
+            {
+                return $this->sendError('No valid fields provided to update', 400);
+            }
+
+            $user->update($updateData);
+
+            /*Activity Log Start*/
+            $logInfo['referral_id'] = $user->id;
+            $logInfo['ip']          = $request->has('ip') ? $request->ip : NULL;
+            $logInfo['user_agent']  = $request->has('user_agent') ? $request->user_agent : NULL;
+            ActivityLog::create_activity_logAPI('update', 'User', $logInfo);
+            /*Activity Log End*/
+
+            return $this->sendResponse('', '', 'array');
+        }
+        catch(Exception $e) {
+            return $this->sendError('Forbidden', 403);
+        }
+    }
 
     public function createUserAPI(Request $request)
     {
