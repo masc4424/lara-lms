@@ -38,6 +38,7 @@
 
         <!-- Right side icons -->
         <ul class="navbar-nav flex-row align-items-center ms-auto flex-shrink-0">
+          @if(permissionCheck(['dashboard_search','All Permission']))
 
           <!-- Search (moved left, before help) -->
           <li class="nav-item navbar-search-wrapper mb-0">
@@ -46,6 +47,7 @@
               <span class="d-none d-md-inline-block text-muted">{{ __('adminstaticword.search') }}</span>
             </a>
           </li>
+          @endif
 
           <!-- Role Switcher -->
           @php $roll = getUserRolll(); @endphp
@@ -85,6 +87,7 @@
               <i class="ti ti-help ti-md"></i>
             </a>
           </li>
+          @if(permissionCheck(['dashboard_user_profile','All Permission']))
 
           <!-- Notifications -->
           @php $notifications = notificationTray(); @endphp
@@ -166,6 +169,7 @@
               </li>
             </ul>
           </li>
+          @endif
           <!-- /Notifications -->
 
           <!-- User Dropdown -->
@@ -212,12 +216,14 @@
                   <span class="align-middle">{{ __('adminstaticword.Security') }}</span>
                 </a>
               </li>
+              @if(permissionCheck(['dashboard_help','All Permission']))
               <li>
                 <a class="dropdown-item" href="{{route('student.faq.list')}}">
                   <i class="ti ti-help me-2"></i>
                   <span class="align-middle">{{ __('adminstaticword.SupportFAQ') }}</span>
                 </a>
               </li>
+              @endif
               <li><div class="dropdown-divider"></div></li>
               <li>
                 <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form-h').submit();">
