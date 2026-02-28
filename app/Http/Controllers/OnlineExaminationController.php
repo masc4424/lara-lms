@@ -69,6 +69,7 @@ class OnlineExaminationController extends Controller
       return redirect()->to($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
     }
     if(Auth::user()->user_type == 's' && $current_exam->course_structure_content_session_id && $exam_details->exam_type != 'a' && $exam_details->exam_type != 'q') {
+    // if(Auth::user()->user_type == 's' && $current_exam->course_structure_content_session_id ) {
       $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
                      ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
                      ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
@@ -625,6 +626,219 @@ class OnlineExaminationController extends Controller
     }
   }
 
+// public function save_answer(Request $request)
+// {
+//     $exam_session = Session::get('exam_session');
+//     $examination_id = $exam_session['examination_id'];
+//     $exam_type = $exam_session['exam_type'];
+//     $count_assign_exam_student_id = $request->input('assign_exam_student_id') ?? $exam_session['assign_exam_student_id'];
+
+//     $assign_exam = AssignExamStudentModel::where(
+//         'assign_exam_student_id', $count_assign_exam_student_id
+//     )->first(['end_at', 'student_id']);
+
+//     $exam_config_id = ExaminationModel::where('examination_id', $examination_id)
+//         ->value('exam_configuration_id');
+
+//     $course_id = ExaminationConfigurationDetailsModel::where(
+//         'examination_configuration_id', $exam_config_id
+//     )->value('course_id');
+
+//     $content_sessions = DB::table('adm_tran_course_structure_content_session as scs')
+//         ->join('adm_tran_course_structure as cs', 'cs.course_structure_id', '=', 'scs.course_structure_id')
+//         ->where('cs.course_id', $course_id)
+//         ->where('cs.is_deleted', 'n')
+//         ->where('scs.is_active', 'y')
+//         ->pluck('scs.course_structure_content_session_id');
+
+//     // dd([
+//     //     'exam_type'                    => $exam_type,
+//     //     'examination_id'               => $examination_id,
+//     //     'count_assign_exam_student_id' => $count_assign_exam_student_id,
+//     //     'assign_exam'                  => $assign_exam,
+//     //     'in_array_check'               => in_array($exam_type, ['q', 'a']),
+//     //     'end_at'                       => $assign_exam->end_at ?? 'NULL',
+//     //     'exam_config_id'               => $exam_config_id,
+//     //     'course_id'                    => $course_id,
+//     //     'content_sessions_count'       => $content_sessions->count(),
+//     //     'content_sessions'             => $content_sessions,
+//     // ]);
+
+//     try {
+//         $this->save_time_elapsed($exam_session);
+//         $student_examination_id = $request->input('student_examination_id');
+//         $sequence_number = $request->input('sequence_number');
+//         $question_type = $request->input('question_type');
+//         $question_group = $request->input('question_group');
+//         $answer_fields = 'ans';
+//         $total_fields = 5;
+
+//         if ($question_type == 6 || $question_type == 12) {
+//             $answer_fields = 'desc_ans';
+//             $total_fields = 2;
+//         }
+
+//         $answer_options = $request->input('answer_option');
+
+//         if (isset($answer_options[$sequence_number]) && $answer_options[$sequence_number] != NULL) {
+//             $already_answered = StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)
+//                 ->first(['is_student_answered'])->is_student_answered;
+//             $i = 1;
+//             $update_data = [];
+
+//             if (is_array($answer_options[$sequence_number]) && $question_type != 12) {
+//                 for ($i = 1; $i <= $total_fields; $i++) {
+//                     $field_ans = $answer_fields . $i;
+//                     $update_data[$field_ans] = isset($answer_options[$sequence_number][$i])
+//                         ? $answer_options[$sequence_number][$i]
+//                         : NULL;
+//                 }
+//             } else {
+//                 if ($question_type == 12 && $already_answered == 'n') {
+//                     if ($answer_options[$sequence_number]) {
+//                         $audioData = $answer_options[$sequence_number];
+//                         $audioData = preg_replace('/^data:audio\/\w+;base64,/', '', $audioData);
+//                         $audioData = base64_decode($audioData);
+//                         if ($audioData === false) {
+//                             $data['success'] = 0;
+//                             $data['message'] = 'Invalid audio data';
+//                             return Response::json($data);
+//                         }
+//                         $tmpFilePath = tempnam(sys_get_temp_dir(), 'audio_');
+//                         file_put_contents($tmpFilePath, $audioData);
+//                         $file = new \Illuminate\Http\UploadedFile(
+//                             $tmpFilePath,
+//                             'audio_' . time() . '.mp3',
+//                             'audio/mpeg',
+//                             null,
+//                             true
+//                         );
+//                         $filename = ImageHelper::file_upload($file, 'student_ans_files');
+//                         $answer_options[$sequence_number] = $filename;
+//                         $i = 2;
+//                         $field_ans = $answer_fields . $i;
+//                         $update_data[$field_ans] = $answer_options[$sequence_number];
+//                     }
+//                 } else if ($question_type != 12) {
+//                     $field_ans = $answer_fields . $i;
+//                     $update_data[$field_ans] = $answer_options[$sequence_number];
+//                 }
+//             }
+
+//             $max_attempt_question = ExaminationConfigurationDetailsModel::where(
+//                 'examination_configuration_details_id', '=', $question_group
+//             )->first(['max_attempt_question'])->max_attempt_question;
+
+//             $total_grouped_question_answered = StudentExaminationModel::where(
+//                 'assign_exam_student_id', '=', $exam_session['assign_exam_student_id']
+//             )->where('examination_configuration_details_id', '=', $question_group)
+//              ->where('is_student_answered', '=', 'y')
+//              ->count();
+
+//             if ($total_grouped_question_answered < $max_attempt_question || $already_answered == 'y') {
+//                 $data['success'] = 1;
+//                 $data['message'] = 'Successfully Answered';
+//                 $update_data['is_student_answered'] = 'y';
+//                 StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)
+//                     ->update($update_data);
+//             } else {
+//                 $data['success'] = 0;
+//                 $data['message'] = 'You cannot answer more than ' . $max_attempt_question . ' questions';
+//             }
+//         } else {
+//             $update_data = [];
+//             $unlink_row = StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->first();
+//             for ($i = 1; $i <= $total_fields; $i++) {
+//                 $field_ans = $answer_fields . $i;
+//                 if ($question_type == 12) {
+//                     ImageHelper::file_remove('student_ans_files', $unlink_row->desc_ans2);
+//                 }
+//                 $update_data[$field_ans] = NULL;
+//             }
+//             $update_data['is_student_answered'] = 'n';
+//             StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)
+//                 ->update($update_data);
+//             $data['success'] = 2;
+//             $data['message'] = 'Successfully Cleared Answered';
+//         }
+
+//         // ---------------------------------------------------------------
+//         // PERFORMANCE TRACKING: trigger when SRT exam (type q or a) ends
+//         // ---------------------------------------------------------------
+//         if (in_array($exam_type, ['q', 'a'])) {
+//             if (!empty($assign_exam->end_at)) {
+//                 if ($course_id) {
+//                     if ($content_sessions->isNotEmpty()) {
+//                         foreach ($content_sessions as $cid) {
+//                             CourseStudentPerformanceModel::addCourseContentPerformanceData(
+//                                 $course_id,
+//                                 $cid
+//                             );
+//                         }
+
+//                         $student_id = Auth::user()->id;
+//                         $performance = DB::select(
+//                             'call test_student_course_performance_course_id(' . $course_id . ',' . $student_id . ')'
+//                         );
+//                         $percentage = round($performance[0]->total_red_performance_percentage ?? 0);
+//                         $data['course_performance_percentage'] = $percentage;
+
+//                         if ($percentage == 100) {
+//                             $already_certified = DB::table('adm_mst_ind_course_student_certification')
+//                                 ->where('course_id', $course_id)
+//                                 ->where('student_id', $student_id)
+//                                 ->exists();
+
+//                             if (!$already_certified) {
+//                                 $client_id = Auth::user()->client_id;
+//                                 DB::table('adm_mst_ind_course_student_certification')->insertGetId([
+//                                     'course_id'    => $course_id,
+//                                     'student_id'   => $student_id,
+//                                     'is_publish'   => 'y',
+//                                     'publish_date' => now(),
+//                                     'is_active'    => 'y',
+//                                     'client_id'    => $client_id,
+//                                     'created_by'   => $student_id,
+//                                     'created_at'   => now(),
+//                                 ]);
+//                             }
+//                         }
+//                     }
+//                 }
+//             }
+//         }
+//         // ---------------------------------------------------------------
+
+//         $log_count = AssignExamStudentActivity::where(
+//             'assign_exam_student_id', $count_assign_exam_student_id
+//         )->count();
+
+//         $data['log_count'] = $log_count;
+
+//         $mercy_misbehaviour = ExaminationModel::where('examination_id', $examination_id)
+//             ->value('mercy_misbehaviour');
+
+//         if ($mercy_misbehaviour && $log_count >= $mercy_misbehaviour) {
+//             AssignExamStudentModel::where('assign_exam_student_id', $count_assign_exam_student_id)
+//                 ->update(['is_excalate' => 'y']);
+
+//             $data['success'] = 0;
+//             $data['message'] = 'You have been removed from the exam due to suspicious activities.';
+//             $data['force_leave'] = true;
+//             $data['redirect_url'] = route('myexams.show');
+
+//             return Response::json($data);
+//         }
+
+//         return Response::json($data);
+
+//     } catch (Exception $e) {
+//         $data['success'] = 0;
+//         $data['message'] = 'Server has not responding. Please try again later.';
+//         return Response::json($data);
+//     }
+// }
+
   public function save_assignment(Request $request)
   {
     $exam_session = Session::get('exam_session');
@@ -882,55 +1096,184 @@ class OnlineExaminationController extends Controller
     return Response::json($data);
   }
 
-  public function end_exam()
-  {
+  // public function end_exam()
+  // {
+  //   $client_id = Auth::user()->client_id;
+  //   $exam_screen_name = ClientSettingsValueModel::where('client_id', $client_id)
+  //     ->value('exam_screen_name');
+    
+  //   $current_datetime = date('Y-m-d H:i:s');
+  //   $exam_session = Session::get('exam_session');
+  //   // $this->route_exam = $exam_session['route_exam'];
+  //   $examination_id = $exam_session['examination_id'];
+  //   $exam_type = ExaminationModel::where('examination_id', '=', $examination_id)
+  //   ->value('exam_type');
+  //   if(Auth::User()->user_type == 's') {
+  //     if($exam_screen_name == 'soe'){
+  //       if($exam_type == 'a') {
+  //         $current_exam = StudentExaminationModel::get_student_examination(Auth::user()->id, ['examination_id'=>$examination_id], $exam_type)->first();
+  //         $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
+  //                       ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
+  //                       ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
+  //                       ->first('cs.course_id')->course_id;
+  //         CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
+  //         $this->route_exam = route('student.assignments');
+  //       } 
+  //       elseif($exam_type == 'q'){
+  //         $current_exam = StudentExaminationModel::get_student_examination(Auth::user()->id, ['examination_id'=>$examination_id], $exam_type)->first();
+  //         $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
+  //                       ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
+  //                       ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
+  //                       ->first('cs.course_id')->course_id;
+  //         CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
+  //         $this->route_exam = route('myexams.simple_online_exam');
+  //       }
+  //       else{
+  //         $this->route_exam = route('myexams.simple_online_exam');
+  //       }
+  //     }
+  //     else{
+  //       $this->route_exam = route('myexams.show');
+  //     }
+  //   } else {
+  //       $this->route_exam = $exam_session['route_exam'];
+  //   }
+  //   $examination_id = $exam_session['examination_id'];
+  //   $assign_exam_student_id = $exam_session['assign_exam_student_id'];
+  //   $this->save_time_elapsed($exam_session);
+  //   if(Auth::user()->user_type && $exam_session['is_proctoring_exam']=='y') {
+  //     //Need to receive from AI Team
+  //     $proctoring_api_url = 'https://ai-proctoring.arivoo.in/examStatusStop'; // Example
+  //     $response = Http::get($proctoring_api_url);
+  //   }
+
+  //   $upload_answer_sheet_start_time = $current_datetime;
+  //   $max_answer_sheet_upload_time = $exam_session['max_answer_sheet_upload_time'] ? $exam_session['max_answer_sheet_upload_time'] : 10;
+  //   $upload_answer_sheet_end_time = Carbon::parse($upload_answer_sheet_start_time)->addMinutes((int)$max_answer_sheet_upload_time)->format('Y-m-d H:i:s');
+
+  //   $update_data = [
+  //     'end_at'  => $current_datetime,
+  //     'upload_answer_sheet_start_time'  => $upload_answer_sheet_start_time,
+  //     'upload_answer_sheet_end_time' => $upload_answer_sheet_end_time,
+  //     'updated_by' => Auth::user()->id
+  //   ];
+  //   AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
+  //   $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
+
+  //   // Get examination_configuration_id from examination table
+  //   $exam_configuration_id = ExaminationModel::where('examination_id', '=', $examination_id)
+  //       ->first(['exam_configuration_id'])
+  //       ->exam_configuration_id;
+    
+  //   // Get question_type from adm_mst_examination_configuration table
+  //   $question_type = ExaminationConfigurationModel::where('examination_configuration_id', '=', $exam_configuration_id)
+  //       ->first(['question_type'])
+  //       ->question_type;
+
+  //   if($result_publish_type == 'i') {
+  //       ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
+  //       // ActivityLog::create_activity_log('create', 'Exam Result Details', '-100');                                            
+  //       AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
+  //       $data['redirect_url'] = $this->route_exam;
+  //       if(Auth::User()->user_type == 's') {
+  //         $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
+  //       }
+  //       $data['publish_type'] = "i";
+  //   } else {
+  //     // $data['redirect_url'] = (Auth::User()->user_type == 's') ? route('myexams.show') : $this->route_exam;
+  //     $data['redirect_url'] = $this->route_exam;
+  //     $data['publish_type'] = "ba";
+
+  //     if(Auth::User()->user_type == 'op') {
+  //         $data['upload_exam_url'] = route('exam_setup');
+  //         $data['message'] = "Admin!";
+  //         $data['button_text'] = "Submit";
+  //     } else if($exam_screen_name == 'zoom_livestream_exam') {
+  //         $data['upload_exam_url'] = route('answer_sheet.answersheet_view',$assign_exam_student_id);
+  //         $data['message'] = "Please Upload the Answer sheet.";
+  //         $data['button_text'] = "Upload";
+  //     } else {
+  //         $data['message'] = "Please come back once result is published by Admin!";
+  //         $data['button_text'] = "OK";
+  //     }
+  //   }
+  //   // ActivityLog::create_activity_log('update', 'Assign Exam Student',$assign_exam_student_id);                                            
+  //   return Response::json($data); 
+  // }
+
+public function end_exam()
+{
     $client_id = Auth::user()->client_id;
     $exam_screen_name = ClientSettingsValueModel::where('client_id', $client_id)
-      ->value('exam_screen_name');
-    
+        ->value('exam_screen_name');
+
     $current_datetime = date('Y-m-d H:i:s');
     $exam_session = Session::get('exam_session');
-    // $this->route_exam = $exam_session['route_exam'];
     $examination_id = $exam_session['examination_id'];
     $exam_type = ExaminationModel::where('examination_id', '=', $examination_id)
-    ->value('exam_type');
-    if(Auth::User()->user_type == 's') {
-      if($exam_screen_name == 'soe'){
-        if($exam_type == 'a') {
-          $current_exam = StudentExaminationModel::get_student_examination(Auth::user()->id, ['examination_id'=>$examination_id], $exam_type)->first();
-          $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
-                        ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
-                        ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
-                        ->first('cs.course_id')->course_id;
-          CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
-          $this->route_exam = route('student.assignments');
-        } 
-        elseif($exam_type == 'q'){
-          $current_exam = StudentExaminationModel::get_student_examination(Auth::user()->id, ['examination_id'=>$examination_id], $exam_type)->first();
-          $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
-                        ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
-                        ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
-                        ->first('cs.course_id')->course_id;
-          CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
-          $this->route_exam = route('myexams.simple_online_exam');
+        ->value('exam_type');
+
+    if (Auth::User()->user_type == 's') {
+        if ($exam_screen_name == 'soe') {
+            if ($exam_type == 'a') {
+                $current_exam = StudentExaminationModel::get_student_examination(Auth::user()->id, ['examination_id' => $examination_id], $exam_type)->first();
+                $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
+                    ->join('adm_tran_course_structure as cs', 'cs.course_structure_id', 'cscs.course_structure_id')
+                    ->where('cscs.course_structure_content_session_id', $current_exam->course_structure_content_session_id)
+                    ->first('cs.course_id')->course_id;
+                CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
+                $this->route_exam = route('student.assignments');
+            } elseif ($exam_type == 'q') {
+                $current_exam = StudentExaminationModel::get_student_examination(Auth::user()->id, ['examination_id' => $examination_id], $exam_type)->first();
+                $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
+                    ->join('adm_tran_course_structure as cs', 'cs.course_structure_id', 'cscs.course_structure_id')
+                    ->where('cscs.course_structure_content_session_id', $current_exam->course_structure_content_session_id)
+                    ->first('cs.course_id')->course_id;
+                CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $current_exam->course_structure_content_session_id);
+                $this->route_exam = route('myexams.simple_online_exam');
+            } else {
+                $this->route_exam = route('myexams.simple_online_exam');
+            }
+        } else {
+            // ---------------------------------------------------------------
+            // PERFORMANCE TRACKING FOR NON-SOE SCREEN (exam type q or a)
+            // ---------------------------------------------------------------
+            if (in_array($exam_type, ['q', 'a'])) {
+                $exam_config_id = ExaminationModel::where('examination_id', $examination_id)
+                    ->value('exam_configuration_id');
+
+                $course_id = ExaminationConfigurationDetailsModel::where(
+                    'examination_configuration_id', $exam_config_id
+                )->value('course_id');
+
+                if ($course_id) {
+                    $content_sessions = DB::table('adm_tran_course_structure_content_session as scs')
+                        ->join('adm_tran_course_structure as cs', 'cs.course_structure_id', '=', 'scs.course_structure_id')
+                        ->where('cs.course_id', $course_id)
+                        ->where('cs.is_deleted', 'n')
+                        ->where('scs.is_active', 'y')
+                        ->pluck('scs.course_structure_content_session_id');
+
+                    if ($content_sessions->isNotEmpty()) {
+                        foreach ($content_sessions as $cid) {
+                            CourseStudentPerformanceModel::addCourseContentPerformanceData($course_id, $cid);
+                        }
+                    }
+                }
+            }
+            // ---------------------------------------------------------------
+            $this->route_exam = route('myexams.show');
         }
-        else{
-          $this->route_exam = route('myexams.simple_online_exam');
-        }
-      }
-      else{
-        $this->route_exam = route('myexams.show');
-      }
     } else {
         $this->route_exam = $exam_session['route_exam'];
     }
-    $examination_id = $exam_session['examination_id'];
+
     $assign_exam_student_id = $exam_session['assign_exam_student_id'];
     $this->save_time_elapsed($exam_session);
-    if(Auth::user()->user_type && $exam_session['is_proctoring_exam']=='y') {
-      //Need to receive from AI Team
-      $proctoring_api_url = 'https://ai-proctoring.arivoo.in/examStatusStop'; // Example
-      $response = Http::get($proctoring_api_url);
+
+    if (Auth::user()->user_type && $exam_session['is_proctoring_exam'] == 'y') {
+        $proctoring_api_url = 'https://ai-proctoring.arivoo.in/examStatusStop';
+        $response = Http::get($proctoring_api_url);
     }
 
     $upload_answer_sheet_start_time = $current_datetime;
@@ -938,54 +1281,117 @@ class OnlineExaminationController extends Controller
     $upload_answer_sheet_end_time = Carbon::parse($upload_answer_sheet_start_time)->addMinutes((int)$max_answer_sheet_upload_time)->format('Y-m-d H:i:s');
 
     $update_data = [
-      'end_at'  => $current_datetime,
-      'upload_answer_sheet_start_time'  => $upload_answer_sheet_start_time,
-      'upload_answer_sheet_end_time' => $upload_answer_sheet_end_time,
-      'updated_by' => Auth::user()->id
+        'end_at'                         => $current_datetime,
+        'upload_answer_sheet_start_time' => $upload_answer_sheet_start_time,
+        'upload_answer_sheet_end_time'   => $upload_answer_sheet_end_time,
+        'updated_by'                     => Auth::user()->id
     ];
     AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
-    $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
 
-    // Get examination_configuration_id from examination table
+    // ---------------------------------------------------------------
+    // CERTIFICATION CHECK AFTER END (for all screen names, exam type q or a)
+    // ---------------------------------------------------------------
+    if (Auth::User()->user_type == 's' && in_array($exam_type, ['q', 'a'])) {
+        $exam_config_id = ExaminationModel::where('examination_id', $examination_id)
+            ->value('exam_configuration_id');
+
+        $course_id = ExaminationConfigurationDetailsModel::where(
+            'examination_configuration_id', $exam_config_id
+        )->value('course_id');
+
+        if ($course_id) {
+            $student_id = Auth::user()->id;
+
+            $performance = DB::select(
+                'call test_student_course_performance_course_id(' . $course_id . ',' . $student_id . ')'
+            );
+            $percentage = round($performance[0]->total_red_performance_percentage ?? 0);
+
+            if ($percentage == 100) {
+                $already_certified = DB::table('adm_mst_ind_course_student_certification')
+                    ->where('course_id', $course_id)
+                    ->where('student_id', $student_id)
+                    ->exists();
+
+                if (!$already_certified) {
+                    // Get certificate_header_id from course map
+                    $certificate_header_id = DB::table('adm_mst_certificate_course_map')
+                        ->where('course_id', $course_id)
+                        ->where('client_id', $client_id)
+                        ->where('is_active', 'y')
+                        ->value('certificate_header_id');
+
+                    // Insert and get the new record id
+                    $new_id = DB::table('adm_mst_ind_course_student_certification')->insertGetId([
+                        'certificate_header_id' => $certificate_header_id ?? null,
+                        'course_id'             => $course_id,
+                        'student_id'            => $student_id,
+                        'is_publish'            => 'y',
+                        'publish_date'          => now(),
+                        'is_active'             => 'y',
+                        'client_id'             => $client_id,
+                        'created_by'            => $student_id,
+                        'created_at'            => now(),
+                    ]);
+
+                    // Generate view/download URLs same way as existing records
+                    $view_url     = url('certificates/view/' . base64_encode($new_id . ':view'));
+                    $download_url = url('certificates/download/' . base64_encode($new_id . ':download'));
+
+                    // Update the record with the generated URLs
+                    DB::table('adm_mst_ind_course_student_certification')
+                        ->where('ind_course_student_certification_id', $new_id)
+                        ->update([
+                            'view_url'     => $view_url,
+                            'download_url' => $download_url,
+                        ]);
+                }
+            }
+        }
+    }
+    // ---------------------------------------------------------------
+
+    $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)
+        ->first(['result_publish_type'])
+        ->result_publish_type;
+
     $exam_configuration_id = ExaminationModel::where('examination_id', '=', $examination_id)
         ->first(['exam_configuration_id'])
         ->exam_configuration_id;
-    
-    // Get question_type from adm_mst_examination_configuration table
+
     $question_type = ExaminationConfigurationModel::where('examination_configuration_id', '=', $exam_configuration_id)
         ->first(['question_type'])
         ->question_type;
 
-    if($result_publish_type == 'i') {
+    if ($result_publish_type == 'i') {
         ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
-        // ActivityLog::create_activity_log('create', 'Exam Result Details', '-100');                                            
-        AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
+        AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)
+            ->update(['is_result_publish' => 'y']);
         $data['redirect_url'] = $this->route_exam;
-        if(Auth::User()->user_type == 's') {
-          $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
+        if (Auth::User()->user_type == 's') {
+            $data['redirect_url'] = route('myexams.result', $assign_exam_student_id);
         }
         $data['publish_type'] = "i";
     } else {
-      // $data['redirect_url'] = (Auth::User()->user_type == 's') ? route('myexams.show') : $this->route_exam;
-      $data['redirect_url'] = $this->route_exam;
-      $data['publish_type'] = "ba";
+        $data['redirect_url'] = $this->route_exam;
+        $data['publish_type'] = "ba";
 
-      if(Auth::User()->user_type == 'op') {
-          $data['upload_exam_url'] = route('exam_setup');
-          $data['message'] = "Admin!";
-          $data['button_text'] = "Submit";
-      } else if($exam_screen_name == 'zoom_livestream_exam') {
-          $data['upload_exam_url'] = route('answer_sheet.answersheet_view',$assign_exam_student_id);
-          $data['message'] = "Please Upload the Answer sheet.";
-          $data['button_text'] = "Upload";
-      } else {
-          $data['message'] = "Please come back once result is published by Admin!";
-          $data['button_text'] = "OK";
-      }
+        if (Auth::User()->user_type == 'op') {
+            $data['upload_exam_url'] = route('exam_setup');
+            $data['message']         = "Admin!";
+            $data['button_text']     = "Submit";
+        } else if ($exam_screen_name == 'zoom_livestream_exam') {
+            $data['upload_exam_url'] = route('answer_sheet.answersheet_view', $assign_exam_student_id);
+            $data['message']         = "Please Upload the Answer sheet.";
+            $data['button_text']     = "Upload";
+        } else {
+            $data['message']     = "Please come back once result is published by Admin!";
+            $data['button_text'] = "OK";
+        }
     }
-    // ActivityLog::create_activity_log('update', 'Assign Exam Student',$assign_exam_student_id);                                            
-    return Response::json($data); 
-  }
+
+    return Response::json($data);
+}
 
   protected function save_time_elapsed($exam_session)
   {
