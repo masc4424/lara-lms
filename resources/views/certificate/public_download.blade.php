@@ -49,7 +49,7 @@
 
         .certificate-overlay .draggable-content {
             text-align: center;
-            color: rgb(0,0,0);
+            color: rgb(0, 0, 0);
         }
 
         .certificate-overlay #variable6 img {
@@ -69,7 +69,7 @@
              alt="Certificate" />
 
         <div class="certificate-overlay">
-            {!! $html !!}
+            {!! $sanitized_html !!}
         </div>
 
     </div>
