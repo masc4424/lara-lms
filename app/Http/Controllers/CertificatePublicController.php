@@ -12,7 +12,7 @@ class CertificatePublicController extends Controller
 {
     /**
      * Base dimensions of the certificate builder canvas (in pixels).
-     * Update these to match the drag-and-drop editor canvas size.
+     * Must match the drag-and-drop editor canvas size.
      */
     private int $baseWidth  = 1122;
     private int $baseHeight = 794;
