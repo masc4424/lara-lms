@@ -86,6 +86,9 @@ Route::get('/scorm-files/{path}', function ($path) {
     ]);
 })->where('path', '.*')->name('files.proxy2');
 
+// SSO Web Login
+Route::middleware(['web'])->get('/sso/web-login', 'RestApi\ExternalSsoController@webLogin');
+
 
 
 
