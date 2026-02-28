@@ -13,15 +13,16 @@
             </div>
 
             <!-- CERTIFICATE PREVIEW -->
-            <div class="border rounded p-2 mb-3" style="background:#f5f5f5">
-                <div style="
-                    position: relative;
-                    width: 100%;
-                    max-width: 1000px;
-                    margin: auto;
-                ">
-                    <div id="certificate-container" style="padding-bottom: 70%; position: relative;">
+            <div class="border rounded p-2 mb-3" style="background:#f5f5f5;">
+                <div id="certificate-wrapper" style="position: relative; width: 100%; overflow: hidden;">
 
+                    <!-- Actual certificate rendered at full size, then scaled down -->
+                    <div id="certificate-container" style="
+                        position: relative;
+                        width: 1000px;
+                        height: 700px;
+                        transform-origin: top left;
+                    ">
                         <!-- Background image layer -->
                         <div style="
                             position: absolute;
@@ -39,8 +40,8 @@
                         ">
                             {!! $html !!}
                         </div>
-
                     </div>
+
                 </div>
             </div>
 
@@ -76,23 +77,59 @@
 </div>
 
 <style>
-    /* Remove drag cursor and interaction since this is view-only */
+    /* Base certificate dimensions — must match JS constants below */
+    #certificate-container {
+        width: 1000px;
+        height: 700px;
+        transform-origin: top left;
+        /* No font-size overrides needed — scaling handles everything */
+    }
+
+    /* Disable drag/interaction since this is view-only */
     #certificate-container .draggable {
         cursor: default !important;
         pointer-events: none;
     }
 
-    /* Scale font size responsively based on container width */
-    #certificate-container .draggable {
-        font-size: 1.5vw !important;
-    }
-
-    /* Signature image only - pulled up slightly */
+    /* Signature image */
     #certificate-container #variable6 img {
-        max-height: 5vw;
-        max-width: 12vw;
         display: block;
         margin: 0 auto;
-        margin-top: -1.5vw; /* adjust this value to move it up more or less */
     }
 </style>
+
+<script>
+    (function () {
+        // Must match the CSS width/height above
+        var BASE_WIDTH  = 1000;
+        var BASE_HEIGHT = 700;
+
+        function scaleCertificate() {
+            var wrapper   = document.getElementById('certificate-wrapper');
+            var container = document.getElementById('certificate-container');
+
+            if (!wrapper || !container) return;
+
+            // Available width inside the wrapper (padding-aware)
+            var availableWidth = wrapper.clientWidth;
+            var scale = availableWidth / BASE_WIDTH;
+
+            // Scale the container
+            container.style.transform = 'scale(' + scale + ')';
+            container.style.width     = BASE_WIDTH  + 'px';
+            container.style.height    = BASE_HEIGHT + 'px';
+
+            // Shrink the wrapper height so it doesn't leave dead space below
+            wrapper.style.height = (BASE_HEIGHT * scale) + 'px';
+        }
+
+        // Run on load and on every resize
+        document.addEventListener('DOMContentLoaded', scaleCertificate);
+        window.addEventListener('resize', scaleCertificate);
+
+        // Also run immediately in case DOM is already ready
+        if (document.readyState !== 'loading') {
+            scaleCertificate();
+        }
+    })();
+</script>

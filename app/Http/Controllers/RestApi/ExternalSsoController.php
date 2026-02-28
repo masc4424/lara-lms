@@ -141,4 +141,13 @@ class ExternalSsoController extends BaseController
 
         return $payload;
     }
+
+    public function logout(Request $request)
+    {
+        Auth::guard('web')->logout();
+        session()->invalidate();
+        session()->regenerateToken();
+
+        return $this->sendResponse(['message' => 'Successfully logged out.'], '');
+    }
 }

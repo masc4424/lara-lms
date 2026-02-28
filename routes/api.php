@@ -179,6 +179,7 @@ Route::prefix('arivoo-testguard')->group(function (){
 
 Route::prefix('edusmart-app')->group(function () {
   Route::post('external-sso-login', 'RestApi\ExternalSsoController@login');
+  Route::post('external-sso-logout', 'RestApi\ExternalSsoController@logout');
   Route::group(['middleware' => ['check.client.secret:api']], function (){
     Route::get('checkAppConfiguration', 'RestApi\BaseController@checkAppConfiguration');
 		//SSO Login
