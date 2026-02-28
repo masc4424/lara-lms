@@ -11,6 +11,36 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class CertificatePublicController extends Controller
 {
     /**
+     * Base dimensions of the certificate builder canvas (in pixels).
+     * Update these to match the drag-and-drop editor canvas size.
+     */
+    private int $baseWidth  = 1122;
+    private int $baseHeight = 794;
+
+    /**
+     * Convert any hardcoded px left/top values in the HTML to percentages.
+     * This ensures correct positioning in the PDF regardless of DPI/resolution.
+     */
+    private function sanitizeHtml(string $html): string
+    {
+        // Convert left: Xpx → %
+        $html = preg_replace_callback(
+            '/left:\s*([\d.]+)px/i',
+            fn($m) => 'left: ' . round(($m[1] / $this->baseWidth) * 100, 4) . '%',
+            $html
+        );
+
+        // Convert top: Xpx → %
+        $html = preg_replace_callback(
+            '/top:\s*([\d.]+)px/i',
+            fn($m) => 'top: ' . round(($m[1] / $this->baseHeight) * 100, 4) . '%',
+            $html
+        );
+
+        return $html;
+    }
+
+    /**
      * Build certificate data from token — shared by view and download
      */
     private function getCertificateData($token): array
@@ -105,6 +135,11 @@ class CertificatePublicController extends Controller
     public function download($token)
     {
         $data = $this->getCertificateData($token);
+
+        // Sanitize HTML — convert any px positions to % before PDF rendering
+        if (!empty($data['html'])) {
+            $data['html'] = $this->sanitizeHtml($data['html']);
+        }
 
         $cert     = $data['cert'];
         $student  = DB::table('users')->where('id', $cert->student_id)->first();

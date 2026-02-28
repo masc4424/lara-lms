@@ -69,7 +69,7 @@
              alt="Certificate" />
 
         <div class="certificate-overlay">
-            {!! $sanitized_html !!}
+            {!! $html !!}
         </div>
 
     </div>
