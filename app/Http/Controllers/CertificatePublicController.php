@@ -14,23 +14,45 @@ class CertificatePublicController extends Controller
      * Base dimensions of the certificate builder canvas (in pixels).
      * Must match the drag-and-drop editor canvas size.
      */
-    private int $baseWidth  = 1122;
-    private int $baseHeight = 794;
+    // private int $baseWidth  = 1122;
+    // private int $baseHeight = 794;
 
-    /**
-     * Convert any hardcoded px left/top values in the HTML to percentages.
-     * This ensures correct positioning in the PDF regardless of DPI/resolution.
-     */
+    // /**
+    //  * Convert any hardcoded px left/top values in the HTML to percentages.
+    //  * This ensures correct positioning in the PDF regardless of DPI/resolution.
+    //  */
+    // private function sanitizeHtml(string $html): string
+    // {
+    //     // Convert left: Xpx → %
+    //     $html = preg_replace_callback(
+    //         '/left:\s*([\d.]+)px/i',
+    //         fn($m) => 'left: ' . round(($m[1] / $this->baseWidth) * 100, 4) . '%',
+    //         $html
+    //     );
+
+    //     // Convert top: Xpx → %
+    //     $html = preg_replace_callback(
+    //         '/top:\s*([\d.]+)px/i',
+    //         fn($m) => 'top: ' . round(($m[1] / $this->baseHeight) * 100, 4) . '%',
+    //         $html
+    //     );
+
+    //     return $html;
+    // }
+
+    private float $baseWidth  = 1122.0; // 841pt in editor px
+    private float $baseHeight = 695.0; // 595pt = 595px in editor (1:1)
+
     private function sanitizeHtml(string $html): string
     {
-        // Convert left: Xpx → %
+        // Convert any px left → %
         $html = preg_replace_callback(
             '/left:\s*([\d.]+)px/i',
             fn($m) => 'left: ' . round(($m[1] / $this->baseWidth) * 100, 4) . '%',
             $html
         );
 
-        // Convert top: Xpx → %
+        // Convert any px top → %
         $html = preg_replace_callback(
             '/top:\s*([\d.]+)px/i',
             fn($m) => 'top: ' . round(($m[1] / $this->baseHeight) * 100, 4) . '%',

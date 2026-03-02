@@ -34,10 +34,8 @@
 
         .certificate-bg {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             background-image: url('{{ $certificate_image_url }}');
             background-size: 100% 100%;
             background-repeat: no-repeat;
@@ -45,10 +43,8 @@
 
         .certificate-overlay {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
         }
 
         .certificate-overlay .draggable {
@@ -74,24 +70,50 @@
 <body>
 
     <div class="certificate-wrapper">
-
-        <!-- Certificate Preview -->
         <div class="certificate-box">
             <div class="certificate-bg"></div>
-            <div class="certificate-overlay">
+            <div class="certificate-overlay" id="certOverlay">
                 {!! $html !!}
             </div>
         </div>
 
-        <!-- Download Button -->
         <div class="text-center mt-4">
             <a href="{{ $cert->download_url }}" class="btn btn-success btn-lg px-5">
                 <i class="fa fa-download me-2"></i> Download Certificate
             </a>
         </div>
-
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function fixPxPositions() {
+            const overlay = document.getElementById('certOverlay');
+            if (!overlay) return;
+
+            const overlayH = overlay.offsetHeight;
+            const overlayW = overlay.offsetWidth;
+            if (!overlayH || !overlayW) return;
+
+            overlay.querySelectorAll('.draggable').forEach(function(el) {
+                // Fix top: Xpx → %
+                if (el.style.top && el.style.top.includes('px')) {
+                    const px = parseFloat(el.style.top);
+                    // 725 is the editor canvas height in px (the base the px was saved against)
+                    const pct = (px / 705) * 100;
+                    el.style.top = pct.toFixed(4) + '%';
+                }
+
+                // Fix left: Xpx → %
+                if (el.style.left && el.style.left.includes('px')) {
+                    const px = parseFloat(el.style.left);
+                    el.style.left = ((px / 1122) * 100).toFixed(4) + '%';
+                }
+            });
+        }
+
+        // Run on load and on resize so it stays correct on all screen sizes
+        window.addEventListener('load', fixPxPositions);
+        window.addEventListener('resize', fixPxPositions);
+    </script>
 </body>
 </html>
