@@ -76,7 +76,7 @@ Route::prefix('edusmart')->group(function (){
 		Route::post('updateCourseMaterialProgress','Api\CourseController@updateCourseMaterialProgress');
 		Route::get('getCoursePages','Api\CourseController@getCoursePages');
     Route::get('getCourseStudents','Api\CourseController@getCourseStudents');
-    Route::get('getUserCourses/{username}','Api\CourseController@getUserCourses');
+    Route::get('getUserCourses','Api\CourseController@getUserCourses');
 
 		/* Lesson Plan */
 		Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');
@@ -177,7 +177,9 @@ Route::prefix('arivoo-testguard')->group(function (){
   });
 });
 
-Route::prefix('arivoo-app')->group(function () {
+Route::prefix('edusmart-app')->group(function () {
+  Route::post('external-sso-login', 'RestApi\ExternalSsoController@login');
+  Route::post('external-sso-logout', 'RestApi\ExternalSsoController@logout');
   Route::group(['middleware' => ['check.client.secret:api']], function (){
     Route::get('checkAppConfiguration', 'RestApi\BaseController@checkAppConfiguration');
 		//SSO Login

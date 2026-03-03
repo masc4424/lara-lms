@@ -96,6 +96,12 @@ class CourseContentController extends Controller
     if ($certificate) {
       $this->data['certificate'] = $certificate;
     }
+
+    $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+
+    $per_formance = DB::select('call test_student_course_performance_course_without_quiz(' . $id . ',' . $userId . ')');
+    $this->data['course_completion_percentage'] = round($per_formance[0]->total_read_performance_percentage ?? 0);
+
     
     $this->data['row'] = $course;
     $this->data['title'] = __('adminstaticword.Contents');
@@ -390,7 +396,26 @@ class CourseContentController extends Controller
                         ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
    
     //Add Performance Data to CourseStudentPerformance Table
-    CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
+    if ($get_media_title->code !== 'scorm') {
+        CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
+    } else {
+        $alreadyExists = DB::table('adm_tran_course_student_performance')
+            ->where('course_structure_content_session_id', $cid)
+            ->where('student_id', $userId)
+            ->where('course_id', $id)
+            ->exists();
+
+        if (!$alreadyExists) {
+            DB::table('adm_tran_course_student_performance')->insert([
+                'course_structure_content_session_id' => $cid,
+                'student_id'             => $userId,
+                'course_id'              => $id,
+                'performance_percentage' => 0,
+                'created_at'             => now(),
+                'updated_at'             => now(),
+            ]);
+        }
+    }
 
     $performance = DB::select(
         'call test_student_course_performance_course_id('.$id.','.Auth::user()->id.')'
@@ -873,76 +898,126 @@ class CourseContentController extends Controller
   }
   
 
-  public function saveScormProgress(Request $request)
-  {
-      try {
-          $userId = Auth::user()->id;
-          $courseStructureContentSessionId = $request->input('course_structure_content_session_id');
-          $itemId = $request->input('item_id');
-          $data = $request->input('data', '{}');
-          $status = $request->input('status', 'incomplete');
-          $score = $request->input('score');
-          $progress = $request->input('progress', '0');
-          $suspendData = $request->input('suspend_data', '');
-          $location = $request->input('location', '');
+    public function saveScormProgress(Request $request)
+    {
+        try {
+            $userId        = Auth::user()->id;
+            $cid           = $request->input('course_structure_content_session_id');
+            $itemId        = $request->input('item_id');
+            $data          = $request->input('data', '{}');
+            $status        = $request->input('status', 'incomplete');
+            $score         = $request->input('score');
+            $progress      = $request->input('progress', '0');
+            $suspendData   = $request->input('suspend_data', '');
+            $location      = $request->input('location', '');
+            $now           = now();
 
-          $exists = ScormTrackingData::where('course_structure_content_session_id', $courseStructureContentSessionId)
-              ->where('user_id', $userId)
-              ->exists();
+            // ── 1. Save to SCORM tracking table ──────────────────────────────
+            $exists = ScormTrackingData::where('course_structure_content_session_id', $cid)
+                ->where('user_id', $userId)
+                ->exists();
 
-          $now = now();
+            if ($exists) {
+                ScormTrackingData::where('course_structure_content_session_id', $cid)
+                    ->where('user_id', $userId)
+                    ->update([
+                        'data'          => $data,
+                        'status'        => $status,
+                        'score'         => $score,
+                        'progress'      => $progress,
+                        'suspend_data'  => $suspendData,
+                        'location'      => $location,
+                        'updated_by'    => $userId,
+                        'updated_at'    => $now,
+                        'last_accessed' => $now,
+                    ]);
+            } else {
+                ScormTrackingData::create([
+                    'course_structure_content_session_id' => $cid,
+                    'user_id'       => $userId,
+                    'item_id'       => $itemId,
+                    'data'          => $data,
+                    'status'        => $status,
+                    'score'         => $score,
+                    'progress'      => $progress,
+                    'suspend_data'  => $suspendData,
+                    'location'      => $location,
+                    'created_by'    => $userId,
+                    'created_at'    => $now,
+                    'updated_by'    => $userId,
+                    'updated_at'    => $now,
+                    'last_accessed' => $now,
+                ]);
+            }
 
-          if ($exists) {
-              ScormTrackingData::where('course_structure_content_session_id', $courseStructureContentSessionId)
-                  ->where('user_id', $userId)
-                  ->update([
-                      'data' => $data,
-                      'status' => $status,
-                      'score' => $score,
-                      'progress' => $progress,
-                      'suspend_data' => $suspendData,
-                      'location' => $location,
-                      'updated_by' => $userId,
-                      'updated_at' => $now,
-                      'last_accessed' => $now
-                  ]);
-          } else {
+            // ── 2. Get course_id from session ─────────────────────────────────
+            $sessionInfo = DB::table('adm_tran_course_structure_content_session as scs')
+                ->join('adm_tran_course_structure as cs', 'cs.course_structure_id', '=', 'scs.course_structure_id')
+                ->where('scs.course_structure_content_session_id', $cid)
+                ->select('cs.course_id', 'scs.course_content_id')
+                ->first();
 
-              ScormTrackingData::create([
-                'course_structure_content_session_id' => $courseStructureContentSessionId,
-                'user_id' => $userId,
-                'item_id' => $itemId,
-                'data' => $data,
-                'status' => $status,
-                'score' => $score,
-                'progress' => $progress,
-                'suspend_data' => $suspendData,
-                'location' => $location,
-                'created_by' => $userId,
-                'created_at' => $now,
-                'updated_by' => $userId,
-                'updated_at' => $now,
-                'last_accessed' => $now,
+            if (!$sessionInfo) {
+                return response()->json(['success' => false, 'message' => 'Session not found'], 404);
+            }
+
+            $courseId = $sessionInfo->course_id;
+
+            // ── 3. Only update performance % when SCORM is completed/passed ──
+            $completedStatuses = ['passed', 'completed', 'complete'];
+            $isCompleted       = in_array(strtolower($status), $completedStatuses);
+
+            if ($isCompleted) {
+                $performancePercentage = 100;
+
+                $performanceExists = DB::table('adm_tran_course_student_performance')
+                    ->where('course_structure_content_session_id', $cid)
+                    ->where('student_id', $userId)
+                    ->where('course_id', $courseId)
+                    ->exists();
+
+                if ($performanceExists) {
+                    DB::table('adm_tran_course_student_performance')
+                        ->where('course_structure_content_session_id', $cid)
+                        ->where('student_id', $userId)
+                        ->where('course_id', $courseId)
+                        ->update([
+                            'performance_percentage' => $performancePercentage,
+                            'updated_at'             => $now,
+                        ]);
+                } else {
+                    DB::table('adm_tran_course_student_performance')->insert([
+                        'course_structure_content_session_id' => $cid,
+                        'student_id'             => $userId,
+                        'course_id'              => $courseId,
+                        'performance_percentage' => $performancePercentage,
+                        'created_at'             => $now,
+                        'updated_at'             => $now,
+                    ]);
+                }
+
+            } else {
+                $performancePercentage = DB::table('adm_tran_course_student_performance')
+                    ->where('course_structure_content_session_id', $cid)
+                    ->where('student_id', $userId)
+                    ->where('course_id', $courseId)
+                    ->value('performance_percentage') ?? 0;
+            }
+
+            return response()->json([
+                'success'    => true,
+                'message'    => 'Progress saved successfully',
+                'percentage' => $performancePercentage,
             ]);
 
-          }
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to save progress: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 
-          return response()->json([
-              'success' => true,
-              'message' => 'Progress saved successfully'
-          ]);
-      } catch (\Exception $e) {
-          \Log::error('SCORM Save Progress Error:', [
-              'error' => $e->getMessage(),
-              'trace' => $e->getTraceAsString()
-          ]);
-
-          return response()->json([
-              'success' => false,
-              'message' => 'Failed to save progress: ' . $e->getMessage()
-          ], 500);
-      }
-  }
   public function survey(Request $request, $assign_exam_student_id)
   {
       if (AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)

@@ -134,6 +134,11 @@ class CourseCertificateController extends Controller
                     $this->data['certificate'] = $studentCertificate;
                 }
             }
+            $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+
+            $per_formance = DB::select('call test_student_course_performance_course_without_quiz(' . $id . ',' . $userId . ')');
+            $this->data['course_completion_percentage'] = round($per_formance[0]->total_read_performance_percentage ?? 0);
+
 
             $this->data['course_certificate']    = $courseCertificate;
             $this->data['header']                = $header;

@@ -55,18 +55,18 @@ public function index(Request $request)
                 return response()->json(['default_status' => 'in_progress']);
             }
 
-            $hasInProgress = false;
+            $hasCompleted = false;
             foreach ($allCourses as $courseId) {
                 $perf = DB::select('call test_student_course_performance_course_id(' . $courseId . ',' . Auth::User()->id . ')');
                 $percentage = round($perf[0]->total_red_performance_percentage ?? 0);
-                if ($percentage < 100) {
-                    $hasInProgress = true;
+                if ($percentage >= 100) {
+                    $hasCompleted = true;
                     break;
                 }
             }
 
             return response()->json([
-                'default_status' => $hasInProgress ? 'in_progress' : 'completed'
+                'default_status' => $hasCompleted ? 'completed' : 'in_progress'
             ]);
         }
 

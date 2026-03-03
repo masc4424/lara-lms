@@ -441,11 +441,15 @@ use Carbon\Carbon;
 
         <div class="{{ $layout == 'horizontal' ? 'col-sm-6 col-lg-3' : 'col-12' }}">
           <div class="card shadow {{ $layout == 'vertical' ? 'mb-3 d-flex flex-row w-75' : 'h-100' }}">
-            <div class="{{ $layout == 'vertical' ? 'course-img-vertical' : 'course-img-height h-px-180 mb-3' }} 
-                position-relative rounded-2 text-center">
+            <div class="{{ $layout == 'vertical' ? 'flex-shrink-0 overflow-hidden' : 'course-img-height h-px-180 mb-3' }} 
+                position-relative rounded-2 text-center"
+                style="{{ $layout == 'vertical' ? 'width: 220px; min-width: 220px; height: 230px;' : '' }}">
                 <a href="{{route('student.course.content',$value->id)}}">
                   @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
-                  <img class="img-fluid w-100 h-100 rounded-top " src="{{App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image)}}" alt="{{$value->title}}"/>
+                    <img class="img-fluid w-100 h-100 rounded-top" 
+                      
+                        src="{{App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image)}}" 
+                        alt="{{$value->title}}"/>  
                   @else
                 
 
@@ -520,7 +524,7 @@ use Carbon\Carbon;
                 @endif --}}
 
 
-              <div class="container-progress-bar mb-3 mt-3"> 
+              <div class="container-progress-bar mb-3 mt-5 pt-3"> 
 
               @php
               $per = round($value->total_red_performance_percentage);

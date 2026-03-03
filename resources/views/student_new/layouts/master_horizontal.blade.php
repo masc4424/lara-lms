@@ -40,12 +40,15 @@
         <ul class="navbar-nav flex-row align-items-center ms-auto flex-shrink-0">
 
           <!-- Search (moved left, before help) -->
+          @if(permissionCheck(['dashboard_search','All Permission']))
+
           <li class="nav-item navbar-search-wrapper mb-0">
             <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 me-2" href="javascript:void(0);">
               <i class="ti ti-search ti-md me-1"></i>
               <span class="d-none d-md-inline-block text-muted">{{ __('adminstaticword.search') }}</span>
             </a>
           </li>
+          @endif
 
           <!-- Role Switcher -->
           @php $roll = getUserRolll(); @endphp
@@ -80,11 +83,13 @@
           @endif
 
           <!-- Help -->
+          @if(permissionCheck(['dashboard_help','All Permission']))
           <li class="nav-item me-1">
             <a class="nav-link" href="{{route('student.faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
               <i class="ti ti-help ti-md"></i>
             </a>
           </li>
+          @endif
 
           <!-- Notifications -->
           @php $notifications = notificationTray(); @endphp
@@ -169,6 +174,7 @@
           <!-- /Notifications -->
 
           <!-- User Dropdown -->
+          @if(permissionCheck(['dashboard_user_profile','All Permission']))
           <li class="nav-item navbar-dropdown dropdown-user dropdown">
             <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
               <div class="avatar avatar-online">
@@ -228,6 +234,7 @@
               </li>
             </ul>
           </li>
+          @endif
           <!-- /User -->
 
           <!-- Chat -->

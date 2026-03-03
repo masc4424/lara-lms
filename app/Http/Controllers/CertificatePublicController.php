@@ -11,6 +11,58 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class CertificatePublicController extends Controller
 {
     /**
+     * Base dimensions of the certificate builder canvas (in pixels).
+     * Must match the drag-and-drop editor canvas size.
+     */
+    // private int $baseWidth  = 1122;
+    // private int $baseHeight = 794;
+
+    // /**
+    //  * Convert any hardcoded px left/top values in the HTML to percentages.
+    //  * This ensures correct positioning in the PDF regardless of DPI/resolution.
+    //  */
+    // private function sanitizeHtml(string $html): string
+    // {
+    //     // Convert left: Xpx → %
+    //     $html = preg_replace_callback(
+    //         '/left:\s*([\d.]+)px/i',
+    //         fn($m) => 'left: ' . round(($m[1] / $this->baseWidth) * 100, 4) . '%',
+    //         $html
+    //     );
+
+    //     // Convert top: Xpx → %
+    //     $html = preg_replace_callback(
+    //         '/top:\s*([\d.]+)px/i',
+    //         fn($m) => 'top: ' . round(($m[1] / $this->baseHeight) * 100, 4) . '%',
+    //         $html
+    //     );
+
+    //     return $html;
+    // }
+
+    private float $baseWidth  = 1122.0; // 841pt in editor px
+    private float $baseHeight = 695.0; // 595pt = 595px in editor (1:1)
+
+    private function sanitizeHtml(string $html): string
+    {
+        // Convert any px left → %
+        $html = preg_replace_callback(
+            '/left:\s*([\d.]+)px/i',
+            fn($m) => 'left: ' . round(($m[1] / $this->baseWidth) * 100, 4) . '%',
+            $html
+        );
+
+        // Convert any px top → %
+        $html = preg_replace_callback(
+            '/top:\s*([\d.]+)px/i',
+            fn($m) => 'top: ' . round(($m[1] / $this->baseHeight) * 100, 4) . '%',
+            $html
+        );
+
+        return $html;
+    }
+
+    /**
      * Build certificate data from token — shared by view and download
      */
     private function getCertificateData($token): array
@@ -106,6 +158,22 @@ class CertificatePublicController extends Controller
     {
         $data = $this->getCertificateData($token);
 
+        // Sanitize HTML — convert any px positions to % before PDF rendering
+        if (!empty($data['html'])) {
+            $data['html'] = $this->sanitizeHtml($data['html']);
+        }
+
+        $cert     = $data['cert'];
+        $student  = DB::table('users')->where('id', $cert->student_id)->first();
+        $course   = DB::table('courses')->where('id', $cert->course_id)->first();
+
+        $studentName    = trim($student->fname . (!empty($student->mname) ? ' ' . $student->mname : '') . ' ' . $student->lname);
+        $courseTitle    = $course ? $course->title : 'Certificate';
+        $completionDate = date('d-M-Y', strtotime($cert->publish_date));
+
+        // Clean filename — remove special characters
+        $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $courseTitle . '_' . $studentName . '_' . $completionDate) . '.pdf';
+
         $pdf = Pdf::loadView('certificate.public_download', $data)
                     ->setPaper('a4', 'landscape')
                     ->setOption('margin_top', 0)
@@ -119,6 +187,6 @@ class CertificatePublicController extends Controller
                     ->setOption('enable_css_float', true)
                     ->setOption('enable_html5_parser', true);
 
-        return $pdf->download('certificate.pdf');
+        return $pdf->download($filename);
     }
 }

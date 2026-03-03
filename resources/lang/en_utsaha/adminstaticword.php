@@ -489,7 +489,7 @@ return [
     'ViewAssignments' => 'View Assignments',
     'AllAssignments' => 'All Assignments',
     'Assignments'=>'Assignments',
-    'Quizzes'=>'Knowledge Check',
+    'Quizzes'=>'Knowledge Check (Quiz)',
     'ReviewAssignment' => 'Review Assignment',
     'Logo' => 'Logo',
     'QuizReport' => 'Quiz Report',
@@ -1804,5 +1804,6 @@ return [
     'final_role_of_paper_checker' => 'Final Role of Paper Checker',
     'Sectional' => 'Sectional',
     'marks' => 'marks',
+    'CourseContent' => 'Course Material',
 
 ];

@@ -44,12 +44,16 @@
 
         .certificate-overlay .draggable {
             position: absolute !important;
-            font-size: 16px !important;
+            /*
+             * DO NOT set font-size here — it overrides the inline font-size
+             * values (32px, 27px, 22px) stored in the template, making all
+             * text appear the same small size. Let inline styles win.
+             */
         }
 
         .certificate-overlay .draggable-content {
             text-align: center;
-            color: rgb(0,0,0);
+            color: rgb(0, 0, 0);
         }
 
         .certificate-overlay #variable6 img {

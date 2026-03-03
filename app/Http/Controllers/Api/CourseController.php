@@ -16,6 +16,10 @@ use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
+use App\User;
+use App\Course;
+use App\CourseStudentModel;
+use App\Models\CourseStudentCertification;
 
 class CourseController extends BaseController
 {
@@ -275,9 +279,15 @@ class CourseController extends BaseController
     }
   }
 
-	public function getUserCourses(Request $request, $username)
+	public function getUserCourses(Request $request)
 	{
     try {
+
+				$username = $request->query('username');
+
+        if (!$username) {
+            return response()->json(['error' => 'Username is required'], 422);
+        }
 
         $user = User::where('username', $username)->first();
 
@@ -291,7 +301,9 @@ class CourseController extends BaseController
 
         foreach ($enrollments as $enrollment) {
 
-            $course = Course::find($enrollment->course_id);
+            $course = Course::where('id', $enrollment->course_id)
+								->where('is_active', 'y')
+								->first();
             if (!$course) continue;
 
             $performance = DB::select(
@@ -324,6 +336,7 @@ class CourseController extends BaseController
 
             $coursesData[] = [
                 'course_name' => $course->title,
+								'course_code' => $course->course_code,
                 'course_id' => $course->id,
                 'user_name' => $user->username,
                 'user_email' => $user->email,

@@ -170,6 +170,7 @@
 
             <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
               <!-- Search -->
+              @if(permissionCheck(['dashboard_search','All Permission']))
               <div class="navbar-nav align-items-center">
                 <div class="nav-item navbar-search-wrapper mb-0">
                   <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 header-master-search" href="javascript:void(0);">
@@ -178,6 +179,7 @@
                   </a>
                 </div>
               </div>
+              @endif
               <!-- /Search -->
 
               <div class="ms-auto">
@@ -256,11 +258,13 @@
 
                   $notifications = notificationTray();
                   @endphp
+                  @if(permissionCheck(['dashboard_help','All Permission']))
                   <li class="nav-item ">
                     <a class="nav-link" href="{{route('faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
                       <i class="ti ti-help ti-md"></i>
                     </a>
                   </li>
+                  @endif
                   <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                     <a
                       class="nav-link dropdown-toggle hide-arrow"
@@ -378,71 +382,73 @@
                   <!--/ Notification -->
 
                   <!-- User -->
-                  <li class="nav-item navbar-dropdown dropdown-user dropdown">
-                    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                      <div class="avatar avatar-online">
-                        @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
-                        <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::user()['user_img'])}}' alt class="rounded-circle" />
-                        @else
-                        <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
-                        @endif
-                      </div>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                      <li>
-                        <a class="dropdown-item" href="{{route('user.my_profile')}}">
-                          <div class="d-flex">
-                            <div class="flex-shrink-0 me-3">
-                              <div class="avatar avatar-online">
-                                @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
-                                <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::user()['user_img'])}}' alt class="rounded-circle" />
-                                @else
-                                <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
-                                @endif
+                  @if(permissionCheck(['dashboard_user_profile','All Permission']))
+                    <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                      <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                        <div class="avatar avatar-online">
+                          @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
+                          <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::user()['user_img'])}}' alt class="rounded-circle" />
+                          @else
+                          <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                          @endif
+                        </div>
+                      </a>
+                      <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                          <a class="dropdown-item" href="{{route('user.my_profile')}}">
+                            <div class="d-flex">
+                              <div class="flex-shrink-0 me-3">
+                                <div class="avatar avatar-online">
+                                  @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
+                                  <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::user()['user_img'])}}' alt class="rounded-circle" />
+                                  @else
+                                  <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                                  @endif
+                                </div>
+                              </div>
+                              <div class="flex-grow-1">
+                                <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
+                                <small class="text-muted">{{$lastRoleName}}</small>
                               </div>
                             </div>
-                            <div class="flex-grow-1">
-                              <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                              <small class="text-muted">{{$lastRoleName}}</small>
-                            </div>
-                          </div>
-                        </a>
-                      </li>
-                      <li>
-                        <div class="dropdown-divider"></div>
-                      </li>
-                      <li>
-                        <a class="dropdown-item" href="{{route('user.my_profile')}}">
-                          <i class="ti ti-user-check me-2 ti-sm"></i>
-                          <span class="align-middle">My Profile</span>
-                        </a>
-                      </li>
-                      <li>
-                        <a class="dropdown-item" href="{{route('user.my_security')}}">
-                          <i class="ti ti-lock me-2 ti-sm"></i>
-                          <span class="align-middle">Security</span>
-                        </a>
-                      </li>
-                      <li>
-                        <a class="dropdown-item" href="{{route('faq.list')}}">
-                          <i class="ti ti-help me-2"></i>
-                          <span class="align-middle">Support & FAQs</span>
-                        </a>
-                      </li>
-                      <li>
-                        <div class="dropdown-divider"></div>
-                      </li>
-                      <li>
-                        <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                          <i class="ti ti-logout-2 me-2 ti-sm"></i>
-                          <span class="align-middle">Log Out</span>
-                        </a>
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST">
-                          @csrf
-                        </form>
-                      </li>
-                    </ul>
-                  </li>
+                          </a>
+                        </li>
+                        <li>
+                          <div class="dropdown-divider"></div>
+                        </li>
+                        <li>
+                          <a class="dropdown-item" href="{{route('user.my_profile')}}">
+                            <i class="ti ti-user-check me-2 ti-sm"></i>
+                            <span class="align-middle">My Profile</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a class="dropdown-item" href="{{route('user.my_security')}}">
+                            <i class="ti ti-lock me-2 ti-sm"></i>
+                            <span class="align-middle">Security</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a class="dropdown-item" href="{{route('faq.list')}}">
+                            <i class="ti ti-help me-2"></i>
+                            <span class="align-middle">Support & FAQs</span>
+                          </a>
+                        </li>
+                        <li>
+                          <div class="dropdown-divider"></div>
+                        </li>
+                        <li>
+                          <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                            <i class="ti ti-logout-2 me-2 ti-sm"></i>
+                            <span class="align-middle">Log Out</span>
+                          </a>
+                          <form id="logout-form" action="{{ route('logout') }}" method="POST">
+                            @csrf
+                          </form>
+                        </li>
+                      </ul>
+                    </li>
+                  @endif
                   @if(permissionCheck(['chat_function','All Permission']))
                     <li>
                       <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
