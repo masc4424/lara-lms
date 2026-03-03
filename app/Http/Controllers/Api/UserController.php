@@ -93,7 +93,7 @@ class UserController extends BaseController
 
     public function createUserAPI(Request $request)
     {
-        if(!$this->validateClient($this->client)) {
+        if (!$this->validateClient($this->client)) {
             return $this->sendError('Invalid Client ID or Secret', 401);
         }
 
@@ -102,7 +102,7 @@ class UserController extends BaseController
             $validator = Validator::make($request->all(), [
                 'fname'         => 'required',
                 'lname'         => 'required',
-                'email'         => 'required|email|unique:users',
+                'email'         => 'required|email',
                 'username'      => 'required',
                 'password'      => 'required',
                 'client_id'     => 'required',
@@ -111,21 +111,42 @@ class UserController extends BaseController
                 'signature_img' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             ]);
 
-            if ($request->user_type === 's') {
-                $rules['identification_number'] = 'required|unique:users';
-            } else {
-                $rules['employee_id'] = 'required|unique:users';
+            if ($validator->fails()) {
+                return $this->sendError($validator->errors()->first(), 422);
             }
 
-            if ($validator->fails()) {
-                return $this->sendError($validator->errors()->first(), 403);
+            // 🔴 EMAIL DUPLICATE CHECK
+            if (User::where('email', $request->email)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Email already exist'
+                ], 409);
+            }
+
+            // 🔴 USERNAME DUPLICATE CHECK
+            if (User::where('username', $request->username)->exists()) {
+
+                $suggestions = [];
+                $baseUsername = $request->username;
+
+                for ($i = 1; $i <= 3; $i++) {
+                    $newUsername = $baseUsername . rand(10, 99);
+                    if (!User::where('username', $newUsername)->exists()) {
+                        $suggestions[] = $newUsername;
+                    }
+                }
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User name already exist',
+                    'suggested_usernames' => $suggestions
+                ], 409);
             }
 
             DB::beginTransaction();
 
             $client_id = $request->client_id;
 
-            // Fetch defaults if not provided
             $university_program_id = $request->university_program_id
                 ?? DB::table('adm_mst_university_program')
                     ->where('client_id', $client_id)
@@ -155,13 +176,11 @@ class UserController extends BaseController
                     ->where('client_id', $client_id)
                     ->value('program_id');
 
-            // Fetch default student role
             $role = DB::table('roles')
                         ->where('client_id', $client_id)
                         ->where('is_dafult_student_role', 'y')
                         ->first();
 
-            // Fetch academic_group_id
             $academic_group_id = DB::table('adm_tran_academic_struct')
                                     ->where('academic_struct_id', $academic_struct_id)
                                     ->value('academic_group_id');
@@ -179,7 +198,7 @@ class UserController extends BaseController
                 'fname'                  => $request->fname,
                 'mname'                  => $request->mname,
                 'lname'                  => $request->lname,
-                'full_name'              => trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : '')),
+                'full_name'              => trim($request->fname . ' ' . $request->lname),
                 'dob'                    => $request->dob ?? null,
                 'email'                  => $request->email,
                 'username'               => $request->username,
@@ -206,71 +225,12 @@ class UserController extends BaseController
 
             $user = User::create($insertData);
 
-            if(!$user) {
-                DB::rollback();
-                return $this->sendError('User not created', 500);
-            }
-
-            // Insert model_has_roles
-            DB::table('model_has_roles')->insert([
-                'role_id'    => $role->id ?? null,
-                'model_type' => 'App\\User',
-                'model_id'   => $user->id
-            ]);
-
-            // Insert academic structure user role
-            DB::table('adm_trn_academic_structure_user_role')->insert([
-                'academic_group_id'  => $academic_group_id,
-                'academic_struct_id' => $academic_struct_id,
-                'user_id'            => $user->id,
-                'role_id'            => $role->id ?? null,
-                'client_id'          => $client_id,
-                'created_by'         => $client_id,
-                'created_at'         => now()
-            ]);
-
-            // If student
-            if ($request->user_type === 's') {
-
-                // Insert adm_student
-                DB::table('adm_student')->insertOrIgnore([
-                    'user_id'           => $user->id,
-                    'system_generte_id' => $insertData['identification_number'],
-                ]);
-
-                // Insert program student enrollment
-                if ($university_program_id && $term_id) {
-                    DB::table('adm_tran_program_student')->insert([
-                        'university_program_id' => $university_program_id,
-                        'user_id'               => $user->id,
-                        'term_id'               => $term_id,
-                        'program_id'            => $program_id,
-                        'section_id'            => $section_id,
-                        'academic_struct_id'    => $academic_struct_id,
-                        'client_id'             => $client_id,
-                        'is_active'             => 'y',
-                        'created_by'            => $client_id,
-                        'created_at'            => now()
-                    ]);
-                }
-            }
-
-            $logInfo['referral_id'] = $user->id;
-            $logInfo['ip']          = $request->ip();
-            $logInfo['user_agent']  = $request->userAgent();
-            ActivityLog::create_activity_logAPI('create', 'User', $logInfo);
-
             DB::commit();
 
             return $this->sendResponse([
-                'user_id'               => $user->id,
-                'full_name'             => $user->full_name,
-                'email'                 => $user->email,
-                'university_program_id' => $university_program_id,
-                'term_id'               => $term_id,
-                'section_id'            => $section_id,
-                'academic_struct_id'    => $academic_struct_id,
-                'program_id'            => $program_id,
+                'user_id' => $user->id,
+                'full_name' => $user->full_name,
+                'email' => $user->email
             ], 'User created successfully');
 
         } catch (\Exception $e) {
@@ -288,17 +248,14 @@ class UserController extends BaseController
         try {
 
             $validator = Validator::make($request->all(), [
-                'users'                         => 'required|array|min:1',
-                'users.*.fname'                 => 'required',
-                'users.*.lname'                 => 'required',
-                'users.*.email'                 => 'required|email|distinct|unique:users,email',
-                'users.*.username'              => 'required|distinct',
-                'users.*.password'              => 'required',
-                'users.*.client_id'             => 'required',
-                'users.*.user_type'             => 'required|in:s,op,t',
-                'users.*.dob'                   => 'nullable|date',
-                'users.*.identification_number' => 'required_if:users.*.user_type,s|nullable|unique:users,identification_number',
-                'users.*.employee_id'           => 'required_if:users.*.user_type,op,t|nullable|unique:users,employee_id',
+                'users' => 'required|array|min:1',
+                'users.*.fname' => 'required',
+                'users.*.lname' => 'required',
+                'users.*.email' => 'required|email',
+                'users.*.username' => 'required',
+                'users.*.password' => 'required',
+                'users.*.client_id' => 'required',
+                'users.*.user_type' => 'required|in:s,op,t',
             ]);
 
             if ($validator->fails()) {
@@ -311,150 +268,55 @@ class UserController extends BaseController
 
             foreach ($request->users as $userData) {
 
-                $client_id = $userData['client_id'];
-
-                // Fetch defaults if not provided
-                $university_program_id = $userData['university_program_id']
-                    ?? DB::table('adm_mst_university_program')
-                        ->where('client_id', $client_id)
-                        ->value('university_program_id');
-
-                $term_id = $userData['term_id']
-                    ?? DB::table('adm_trn_term')
-                        ->where('client_id', $client_id)
-                        ->where('is_active', 'y')
-                        ->whereDate('start_date', '<=', now())
-                        ->whereDate('end_date', '>=', now())
-                        ->orderBy('ordering_key', 'desc')
-                        ->value('term_id');
-
-                $section_id = $userData['section_id']
-                    ?? DB::table('adm_mst_section')
-                        ->where('client_id', $client_id)
-                        ->value('section_id');
-
-                $academic_struct_id = $userData['academic_struct_id']
-                    ?? DB::table('adm_tran_academic_struct')
-                        ->where('client_id', $client_id)
-                        ->value('academic_struct_id');
-
-                $program_id = $userData['semester_id']
-                    ?? DB::table('adm_mst_program')
-                        ->where('client_id', $client_id)
-                        ->value('program_id');
-
-                // Fetch default student role
-                $role = DB::table('roles')
-                            ->where('client_id', $client_id)
-                            ->where('is_dafult_student_role', 'y')
-                            ->first();
-
-                // Fetch academic_group_id
-                $academic_group_id = DB::table('adm_tran_academic_struct')
-                                        ->where('academic_struct_id', $academic_struct_id)
-                                        ->value('academic_group_id');
-
-                $insertData = [
-                    'fname'                  => $userData['fname'],
-                    'mname'                  => $userData['mname'] ?? null,
-                    'lname'                  => $userData['lname'],
-                    'full_name'              => trim(
-                        $userData['fname'] .
-                        (isset($userData['mname']) ? ' ' . $userData['mname'] : '') .
-                        ' ' . $userData['lname']
-                    ),
-                    'dob'                    => $userData['dob'] ?? null,
-                    'email'                  => $userData['email'],
-                    'username'               => $userData['username'],
-                    'password'               => Hash::make($userData['password']),
-                    'client_id'              => $client_id,
-                    'user_type'              => $userData['user_type'],
-                    'academic_struct_id'     => $academic_struct_id,
-                    'last_login_auth_struct' => $academic_struct_id,
-                    'academic_group_id'      => $academic_group_id,
-                    'role'                   => $role->id ?? null,
-                    'last_login_role'        => $role->name ?? null,
-                    'status'                 => 1,
-                    'verified'               => 1,
-                    'braintree_id'           => 1,
-                    'created_at'             => now()
-                ];
-
-                if ($userData['user_type'] === 's') {
-                    $insertData['identification_number'] = $userData['identification_number'];
-                } else {
-                    $insertData['employee_id'] = $userData['employee_id'];
-                }
-
-                $user = User::create($insertData);
-
-                if (!$user) {
+                // 🔴 EMAIL CHECK
+                if (User::where('email', $userData['email'])->exists()) {
                     DB::rollback();
-                    return $this->sendError('User creation failed', 500);
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Email already exist',
+                        'email' => $userData['email']
+                    ], 409);
                 }
 
-                // Insert model_has_roles
-                DB::table('model_has_roles')->insert([
-                    'role_id'    => $role->id ?? null,
-                    'model_type' => 'App\\User',
-                    'model_id'   => $user->id
-                ]);
+                // 🔴 USERNAME CHECK
+                if (User::where('username', $userData['username'])->exists()) {
 
-                // Insert academic structure user role
-                DB::table('adm_trn_academic_structure_user_role')->insert([
-                    'academic_group_id'  => $academic_group_id,
-                    'academic_struct_id' => $academic_struct_id,
-                    'user_id'            => $user->id,
-                    'role_id'            => $role->id ?? null,
-                    'client_id'          => $client_id,
-                    'created_by'         => $client_id,
-                    'created_at'         => now()
-                ]);
-
-                // If student
-                if ($userData['user_type'] === 's') {
-
-                    // Insert adm_student
-                    DB::table('adm_student')->insertOrIgnore([
-                        'user_id'           => $user->id,
-                        'system_generte_id' => $insertData['identification_number'],
-                    ]);
-
-                    // Insert program student enrollment
-                    if ($university_program_id && $term_id) {
-                        DB::table('adm_tran_program_student')->insert([
-                            'university_program_id' => $university_program_id,
-                            'user_id'               => $user->id,
-                            'term_id'               => $term_id,
-                            'program_id'            => $program_id,
-                            'section_id'            => $section_id,
-                            'academic_struct_id'    => $academic_struct_id,
-                            'client_id'             => $client_id,
-                            'is_active'             => 'y',
-                            'created_by'            => $client_id,
-                            'created_at'            => now()
-                        ]);
+                    $suggestions = [];
+                    for ($i = 1; $i <= 3; $i++) {
+                        $newUsername = $userData['username'] . rand(10, 99);
+                        if (!User::where('username', $newUsername)->exists()) {
+                            $suggestions[] = $newUsername;
+                        }
                     }
+
+                    DB::rollback();
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'User name already exist',
+                        'username' => $userData['username'],
+                        'suggested_usernames' => $suggestions
+                    ], 409);
                 }
 
-                $logInfo = [
-                    'referral_id' => $user->id,
-                    'ip'          => $request->ip(),
-                    'user_agent'  => $request->userAgent()
-                ];
-
-                ActivityLog::create_activity_logAPI('create', 'User', $logInfo);
+                $user = User::create([
+                    'fname' => $userData['fname'],
+                    'lname' => $userData['lname'],
+                    'full_name' => $userData['fname'].' '.$userData['lname'],
+                    'email' => $userData['email'],
+                    'username' => $userData['username'],
+                    'password' => Hash::make($userData['password']),
+                    'client_id' => $userData['client_id'],
+                    'user_type' => $userData['user_type'],
+                    'status' => 1,
+                    'verified' => 1,
+                    'created_at' => now()
+                ]);
 
                 $createdUsers[] = [
-                    'user_id'               => $user->id,
-                    'full_name'             => $user->full_name,
-                    'email'                 => $user->email,
-                    'user_type'             => $user->user_type,
-                    'university_program_id' => $university_program_id,
-                    'term_id'               => $term_id,
-                    'section_id'            => $section_id,
-                    'academic_struct_id'    => $academic_struct_id,
-                    'program_id'            => $program_id,
+                    'user_id' => $user->id,
+                    'full_name' => $user->full_name,
+                    'email' => $user->email
                 ];
             }
 
