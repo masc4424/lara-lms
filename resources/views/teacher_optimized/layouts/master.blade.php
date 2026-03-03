@@ -434,7 +434,7 @@ use Carbon\Carbon;
                 placeholder="Search..."
                 aria-label="Search..." />
               <i class="ti ti-x ti-sm search-toggler cursor-pointer"></i>
-            </div>
+            </div> 
           </nav>
           <!-- / Navbar -->
           <!-- Content wrapper -->
