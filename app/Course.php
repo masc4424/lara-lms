@@ -6,6 +6,7 @@ use App\CommonModel;
 
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
+use App\Traits\BelongsToClient;
 
 use Auth;
 use DB;
@@ -13,6 +14,7 @@ use DB;
 class Course extends Model
 {
     use HasTranslations;
+    use BelongsToClient;
     
     public $translatable = [];
 

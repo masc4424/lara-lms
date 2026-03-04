@@ -39,6 +39,7 @@ class Kernel extends HttpKernel
           \App\Http\Middleware\CheckReferral::class,
           \App\Http\Middleware\PreventBackHistory::class,
           \App\Http\Middleware\SetAwsPath::class,
+          \App\Http\Middleware\IdentifyTenant::class,
         ],
 
         'api' => [
