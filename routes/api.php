@@ -78,7 +78,7 @@ Route::prefix('edusmart')->group(function (){
     Route::get('getCourseStudents','Api\CourseController@getCourseStudents');
     Route::get('getUserCourses','Api\CourseController@getUserCourses');
     Route::post('updateCourseCompletion', 'Api\CourseController@updateCourseCompletion');
-    Route::post('createCourseUserDetails', 'Api\CourseController@createFullCourseAPI');
+    Route::post('createCourseUserDetails', 'Api\CourseController@createCourseWithStudentAPI');
 
 		/* Lesson Plan */
 		Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');
