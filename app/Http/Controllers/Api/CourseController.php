@@ -718,7 +718,6 @@ class CourseController extends BaseController
 							->where('term_id', $request->term_id)
 							->first();
 
-					// SP didn't create it — create manually
 					if (!$courseInstance) {
 
 							$existingCourse = Course::where('client_id', $client_id)->first();
@@ -734,13 +733,13 @@ class CourseController extends BaseController
 									'title'                     => $request->title,
 									'is_active'                 => 'y',
 									'is_deleted'                => 'n',
-									'contain_seperation'        => $existingCourse->contain_seperation  ?? 'y',
-									'course_type_id'            => $existingCourse->course_type_id      ?? 1,
-									'award_id'                  => $existingCourse->award_id            ?? 3,
-									'language_id'               => $existingCourse->language_id         ?? 1,
-									'assignment_enable'         => $existingCourse->assignment_enable   ?? 1,
-									'appointment_enable'        => $existingCourse->appointment_enable  ?? 1,
-									'certificate_enable'        => $existingCourse->certificate_enable  ?? 1,
+									'contain_seperation'        => $existingCourse->contain_seperation ?? 'y',
+									'course_type_id'            => $existingCourse->course_type_id     ?? 1,
+									'award_id'                  => $existingCourse->award_id           ?? 3,
+									'language_id'               => $existingCourse->language_id        ?? 1,
+									'assignment_enable'         => $existingCourse->assignment_enable  ?? 1,
+									'appointment_enable'        => $existingCourse->appointment_enable ?? 1,
+									'certificate_enable'        => $existingCourse->certificate_enable ?? 1,
 									'created_by'                => $student->id,
 									'created_at'                => now(),
 							]);
@@ -794,13 +793,65 @@ class CourseController extends BaseController
 					$first_structure = $structures->first();
 					$sid             = $first_structure->course_structure_id ?? null;
 
-					$debug['step_9_course_structures'] = [
-							'status'             => $first_structure ? 'success' : 'failed',
-							'total_structures'   => count($structures),
-							'first_structure_id' => $sid,
-					];
-
 					if (!$first_structure) {
+
+							$templateStructures = CourseStructureModel::where('course_template_header_id', $request->course_template_header_id)
+									->get();
+
+							if ($templateStructures->isEmpty()) {
+
+									$sid = CourseStructureModel::insertGetId([
+											'course_id'                  => $courseInstance->id,
+											'title'                      => 'Module 1',
+											'parent_course_structure_id' => 0,
+											'term_id'                    => $courseInstance->term_id,
+											'client_id'                  => $client_id,
+											'section_id'                 => $section_id,
+											'created_by'                 => $student->id,
+											'created_at'                 => now(),
+									]);
+
+									$debug['step_9_course_structures'] = [
+											'status'             => 'success',
+											'total_structures'   => 1,
+											'first_structure_id' => $sid,
+											'source'             => 'default_created',
+									];
+
+							} else {
+
+									$firstTemplate = $templateStructures->first();
+
+									$sid = CourseStructureModel::insertGetId([
+											'course_id'                  => $courseInstance->id,
+											'title'                      => $firstTemplate->title ?? 'Module 1',
+											'parent_course_structure_id' => 0,
+											'term_id'                    => $courseInstance->term_id,
+											'client_id'                  => $client_id,
+											'section_id'                 => $section_id,
+											'created_by'                 => $student->id,
+											'created_at'                 => now(),
+									]);
+
+									$debug['step_9_course_structures'] = [
+											'status'             => 'success',
+											'total_structures'   => 1,
+											'first_structure_id' => $sid,
+											'source'             => 'copied_from_template',
+									];
+							}
+
+					} else {
+
+							$debug['step_9_course_structures'] = [
+									'status'             => 'success',
+									'total_structures'   => count($structures),
+									'first_structure_id' => $sid,
+									'source'             => 'existing',
+							];
+					}
+
+					if (!$sid) {
 							DB::rollback();
 							return response()->json(['success' => false, 'debug' => $debug], 500);
 					}
