@@ -538,7 +538,7 @@ class CourseController extends BaseController
 					], 500);
 			}
 	}
-	
+
 	public function createCourseWithStudentAPI(Request $request)
 	{
 			if (!$this->validateClient($this->client)) {
@@ -570,7 +570,7 @@ class CourseController extends BaseController
 
 					DB::beginTransaction();
 
-					$debug = [];
+					$debug     = [];
 					$client_id = $request->client_id;
 
 					/*
@@ -611,14 +611,14 @@ class CourseController extends BaseController
 					*/
 
 					$courseMaster = MstCourse::create([
-							'title'                      => $request->title,
-							'name'                       => $request->title,
-							'course_name'                => $request->title,
-							'course_code'                => $request->course_code,
-							'academic_struct_id'         => $request->academic_struct_id,
-							'course_template_header_id'  => $request->course_template_header_id,
-							'section_create_methode'     => $request->section_create_methode,
-							'client_id'                  => $client_id
+							'title'                     => $request->title,
+							'name'                      => $request->title,
+							'course_name'               => $request->title,
+							'course_code'               => $request->course_code,
+							'academic_struct_id'        => $request->academic_struct_id,
+							'course_template_header_id' => $request->course_template_header_id,
+							'section_create_methode'    => $request->section_create_methode,
+							'client_id'                 => $client_id
 					]);
 
 					$mst_course_id = $courseMaster->mst_courses_id;
@@ -702,10 +702,10 @@ class CourseController extends BaseController
 					]);
 
 					$debug['step_6_stored_procedure'] = [
-							'status'    => 'executed',
-							'term_id'   => $request->term_id,
+							'status'      => 'executed',
+							'term_id'     => $request->term_id,
 							'rand_number' => $rand_number,
-							'sp_result' => $spResult,
+							'sp_result'   => $spResult,
 					];
 
 					/*
@@ -718,18 +718,52 @@ class CourseController extends BaseController
 							->where('term_id', $request->term_id)
 							->first();
 
-					$debug['step_7_course_instance'] = $courseInstance ? [
-							'status'    => 'success',
-							'course_id' => $courseInstance->id,
-							'term_id'   => $courseInstance->term_id,
-					] : [
-							'status'          => 'failed',
-							'message'         => 'Course instance not found after stored procedure',
-							'mst_course_id'   => $mst_course_id,
-							'term_id'         => $request->term_id,
-							'all_by_mst'      => Course::where('mst_courses_id', $mst_course_id)->get(),
-							'all_by_term'     => Course::where('term_id', $request->term_id)->get(),
-					];
+					// SP didn't create it — create manually
+					if (!$courseInstance) {
+
+							$existingCourse = Course::where('client_id', $client_id)->first();
+
+							$courseInstance = Course::create([
+									'mst_courses_id'            => $mst_course_id,
+									'term_id'                   => $request->term_id,
+									'program_id'                => $request->program_ids[0],
+									'client_id'                 => $client_id,
+									'academic_struct_id'        => $request->academic_struct_id,
+									'course_template_header_id' => $request->course_template_header_id,
+									'course_code'               => $request->course_code,
+									'title'                     => $request->title,
+									'is_active'                 => 'y',
+									'is_deleted'                => 'n',
+									'contain_seperation'        => $existingCourse->contain_seperation  ?? 'y',
+									'course_type_id'            => $existingCourse->course_type_id      ?? 1,
+									'award_id'                  => $existingCourse->award_id            ?? 3,
+									'language_id'               => $existingCourse->language_id         ?? 1,
+									'assignment_enable'         => $existingCourse->assignment_enable   ?? 1,
+									'appointment_enable'        => $existingCourse->appointment_enable  ?? 1,
+									'certificate_enable'        => $existingCourse->certificate_enable  ?? 1,
+									'created_by'                => $student->id,
+									'created_at'                => now(),
+							]);
+
+							$debug['step_7_course_instance'] = $courseInstance ? [
+									'status'    => 'success',
+									'course_id' => $courseInstance->id,
+									'term_id'   => $courseInstance->term_id,
+									'source'    => 'manually_created',
+							] : [
+									'status'  => 'failed',
+									'message' => 'Course instance could not be created manually',
+							];
+
+					} else {
+
+							$debug['step_7_course_instance'] = [
+									'status'    => 'success',
+									'course_id' => $courseInstance->id,
+									'term_id'   => $courseInstance->term_id,
+									'source'    => 'created_by_stored_procedure',
+							];
+					}
 
 					if (!$courseInstance) {
 							DB::rollback();
@@ -742,7 +776,7 @@ class CourseController extends BaseController
 					|---------------------------------
 					*/
 
-					$section = SectionModel::where('client_id', $client_id)->first();
+					$section    = SectionModel::where('client_id', $client_id)->first();
 					$section_id = $section->section_id ?? null;
 
 					$debug['step_8_section'] = [
@@ -756,18 +790,13 @@ class CourseController extends BaseController
 					|---------------------------------
 					*/
 
-					$structures = CourseStructureModel::getCourseStructures(
-							'op',
-							$courseInstance->id,
-							$section_id
-					);
-
+					$structures      = CourseStructureModel::getCourseStructures('op', $courseInstance->id, $section_id);
 					$first_structure = $structures->first();
-					$sid = $first_structure->course_structure_id ?? null;
+					$sid             = $first_structure->course_structure_id ?? null;
 
 					$debug['step_9_course_structures'] = [
-							'status'          => $first_structure ? 'success' : 'failed',
-							'total_structures' => count($structures),
+							'status'             => $first_structure ? 'success' : 'failed',
+							'total_structures'   => count($structures),
 							'first_structure_id' => $sid,
 					];
 
@@ -785,10 +814,10 @@ class CourseController extends BaseController
 					if ($request->media_type_id) {
 
 							$course_content_id = CourseContentModel::insertGetId([
-									'media_type_id'  => $request->media_type_id,
-									'media_title'    => $request->media_title,
-									'media_content'  => $request->media_content,
-									'created_by'     => $student->id
+									'media_type_id' => $request->media_type_id,
+									'media_title'   => $request->media_title,
+									'media_content' => $request->media_content,
+									'created_by'    => $student->id
 							]);
 
 							CourseStructureContentSessionModel::insert([
@@ -803,8 +832,12 @@ class CourseController extends BaseController
 									'course_content_id' => $course_content_id,
 									'structure_id'      => $sid,
 							];
+
 					} else {
-							$debug['step_10_content'] = ['status' => 'skipped', 'reason' => 'No media_type_id provided'];
+							$debug['step_10_content'] = [
+									'status' => 'skipped',
+									'reason' => 'No media_type_id provided',
+							];
 					}
 
 					/*
@@ -843,7 +876,7 @@ class CourseController extends BaseController
 									'course_id'  => $courseInstance->id,
 									'student_id' => $student->id,
 							],
-							'debug'   => $debug
+							'debug' => $debug
 					]);
 
 			} catch (\Exception $e) {
