@@ -11,6 +11,7 @@ use Laravel\Passport\Client;
 
 use DB;
 use Validator;
+use Hash;
 use App\SectionModel;
 use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
@@ -19,7 +20,14 @@ use App\Models\ActivityLog;
 use App\User;
 use App\Course;
 use App\CourseStudentModel;
+use App\MstCourse;
+use App\Models\UniversityProgramCourseModel;
+use App\Models\UniversityProgramCourseSemesterModel;
 use App\Models\CourseStudentCertification;
+use App\TermUpProgramSemesterModel;
+use App\CourseStructureModel;
+use App\CourseContentModel;
+use App\CourseStructureContentSessionModel;
 
 class CourseController extends BaseController
 {
