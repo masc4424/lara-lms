@@ -21,6 +21,7 @@ use App\User;
 use App\Course;
 use App\CourseStudentModel;
 use App\MstCourse;
+use App\Models\UniversityProgramCourseModel;
 use App\Models\CourseStudentCertification;
 
 class CourseController extends BaseController
