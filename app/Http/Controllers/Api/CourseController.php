@@ -11,6 +11,7 @@ use Laravel\Passport\Client;
 
 use DB;
 use Validator;
+use Hash;
 use App\SectionModel;
 use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
