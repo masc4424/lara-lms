@@ -795,51 +795,41 @@ class CourseController extends BaseController
 
 					if (!$first_structure) {
 
-							$templateStructures = CourseStructureModel::where('course_template_header_id', $request->course_template_header_id)
-									->get();
+							// Get course_template_id from the template header
+							$courseTemplate = DB::table('adm_tran_course_template')
+									->where('course_template_header_id', $request->course_template_header_id)
+									->first();
 
-							if ($templateStructures->isEmpty()) {
+							$debug['step_9_course_template'] = $courseTemplate ? [
+									'status'             => 'success',
+									'course_template_id' => $courseTemplate->course_template_id,
+							] : [
+									'status'  => 'failed',
+									'message' => 'No course template found for header id ' . $request->course_template_header_id,
+							];
 
-									$sid = CourseStructureModel::insertGetId([
-											'course_id'                  => $courseInstance->id,
-											'title'                      => 'Module 1',
-											'parent_course_structure_id' => 0,
-											'term_id'                    => $courseInstance->term_id,
-											'client_id'                  => $client_id,
-											'section_id'                 => $section_id,
-											'created_by'                 => $student->id,
-											'created_at'                 => now(),
-									]);
-
-									$debug['step_9_course_structures'] = [
-											'status'             => 'success',
-											'total_structures'   => 1,
-											'first_structure_id' => $sid,
-											'source'             => 'default_created',
-									];
-
-							} else {
-
-									$firstTemplate = $templateStructures->first();
-
-									$sid = CourseStructureModel::insertGetId([
-											'course_id'                  => $courseInstance->id,
-											'title'                      => $firstTemplate->title ?? 'Module 1',
-											'parent_course_structure_id' => 0,
-											'term_id'                    => $courseInstance->term_id,
-											'client_id'                  => $client_id,
-											'section_id'                 => $section_id,
-											'created_by'                 => $student->id,
-											'created_at'                 => now(),
-									]);
-
-									$debug['step_9_course_structures'] = [
-											'status'             => 'success',
-											'total_structures'   => 1,
-											'first_structure_id' => $sid,
-											'source'             => 'copied_from_template',
-									];
+							if (!$courseTemplate) {
+									DB::rollback();
+									return response()->json(['success' => false, 'debug' => $debug], 500);
 							}
+
+							$sid = CourseStructureModel::insertGetId([
+									'course_id'                  => $courseInstance->id,
+									'course_template_id'         => $courseTemplate->course_template_id,
+									'parent_course_structure_id' => 0,
+									'section_id'                 => $section_id,
+									'title'                      => 'Module 1',
+									'is_active'                  => 'y',
+									'created_by'                 => $student->id,
+									'created_at'                 => now(),
+							]);
+
+							$debug['step_9_course_structures'] = [
+									'status'             => $sid ? 'success' : 'failed',
+									'total_structures'   => $sid ? 1 : 0,
+									'first_structure_id' => $sid,
+									'source'             => 'default_created',
+							];
 
 					} else {
 
