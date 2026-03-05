@@ -367,4 +367,168 @@ class CourseController extends BaseController
     }
 	}
 
+	public function updateCourseCompletion(Request $request)
+{
+    try {
+
+        $validator = Validator::make($request->all(), [
+            'users'                        => 'required|array|min:1',
+            'users.*.username'             => 'required|string',
+            'users.*.courses'              => 'required|array|min:1',
+            'users.*.courses.*.course_code'=> 'required|string',
+            'users.*.courses.*.is_completed' => 'required|boolean',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'error'   => 'Validation failed',
+                'details' => $validator->errors()
+            ], 422);
+        }
+
+        $finalResults = [];
+
+        foreach ($request->users as $userInput) {
+
+            $user = User::where('username', $userInput['username'])->first();
+
+            if (!$user) {
+                $finalResults[] = [
+                    'username' => $userInput['username'],
+                    'status'   => 'failed',
+                    'message'  => 'User not found',
+                    'courses'  => []
+                ];
+                continue;
+            }
+
+            $courseResults = [];
+
+            foreach ($userInput['courses'] as $courseInput) {
+
+                $course = Course::where('course_code', $courseInput['course_code'])
+                    ->where('is_active', 'y')
+                    ->first();
+
+                if (!$course) {
+                    $courseResults[] = [
+                        'course_code' => $courseInput['course_code'],
+                        'status'      => 'failed',
+                        'message'     => 'Course not found or inactive',
+                    ];
+                    continue;
+                }
+
+                $enrollment = CourseStudentModel::where('course_id', $course->id)
+                    ->where('user_id', $user->id)
+                    ->first();
+
+                if (!$enrollment) {
+                    $courseResults[] = [
+                        'course_code' => $courseInput['course_code'],
+                        'status'      => 'failed',
+                        'message'     => 'User not enrolled in this course',
+                    ];
+                    continue;
+                }
+
+                $certificateDetails = null;
+
+                if ($courseInput['is_completed']) {
+
+                    DB::table('adm_tran_course_student_performance')
+                        ->where('course_id', $course->id)
+                        ->where('student_id', $user->id)
+                        ->update([
+                            'performance_percentage' => 100,
+                            'updated_at'             => now(),
+                        ]);
+
+                    $alreadyCertified = CourseStudentCertification::where('course_id', $course->id)
+                        ->where('student_id', $user->id)
+                        ->first();
+
+                    if (!$alreadyCertified) {
+
+                        $certificateHeaderId = DB::table('adm_mst_certificate_course_map')
+                            ->where('course_id', $course->id)
+                            ->value('certificate_header_id');
+
+                        if ($certificateHeaderId) {
+
+                            $certId = DB::table('adm_mst_ind_course_student_certification')->insertGetId([
+                                'certificate_header_id' => $certificateHeaderId,
+                                'course_id'             => $course->id,
+                                'student_id'            => $user->id,
+                                'is_publish'            => 'y',
+                                'publish_date'          => now(),
+                                'client_id'             => $user->client_id,
+                                'created_by'            => $user->id,
+                                'created_at'            => now(),
+                            ]);
+
+                            $certRecord  = CourseStudentCertification::find($certId);
+                            $viewUrl     = $certRecord->getViewUrl();
+                            $downloadUrl = $certRecord->getDownloadUrl();
+
+                            DB::table('adm_mst_ind_course_student_certification')
+                                ->where('ind_course_student_certification_id', $certId)
+                                ->update([
+                                    'view_url'     => $viewUrl,
+                                    'download_url' => $downloadUrl,
+                                ]);
+
+                            $certificateDetails = [
+                                'status'       => 'downloadable',
+                                'view_url'     => $viewUrl,
+                                'download_url' => $downloadUrl,
+                            ];
+                        }
+
+                    } else {
+
+                        $certificateDetails = [
+                            'status'       => 'downloadable',
+                            'view_url'     => $alreadyCertified->getViewUrl(),
+                            'download_url' => $alreadyCertified->getDownloadUrl(),
+                        ];
+                    }
+                }
+
+                $courseResults[] = [
+                    'course_code'            => $courseInput['course_code'],
+                    'course_name'            => $course->title,
+                    'course_id'              => $course->id,
+                    'status'                 => 'success',
+                    'is_completed'           => $courseInput['is_completed'],
+                    'course_completion_date' => $courseInput['is_completed'] ? now()->format('m/d/Y') : null,
+                    'certificate_details'    => $certificateDetails,
+                ];
+            }
+
+            $finalResults[] = [
+                'user' => [
+                    'user_id'   => $user->id,
+                    'username'  => $user->username,
+                    'email'     => $user->email,
+                    'full_name' => $user->full_name,
+                ],
+                'total_courses' => count($courseResults),
+                'courses'       => $courseResults,
+            ];
+        }
+
+        return response()->json([
+            'total_users' => count($finalResults),
+            'results'     => $finalResults,
+        ]);
+
+    } catch (\Exception $e) {
+
+        return response()->json([
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
 }
