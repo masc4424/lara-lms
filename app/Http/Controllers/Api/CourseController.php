@@ -530,175 +530,157 @@ class CourseController extends BaseController
         ], 500);
     }
 }
-	public function createFullCourseAPI(Request $request)
+	public function createCourseWithStudentAPI(Request $request)
   {
-    if(!$this->validateClient($this->client)){
-        return $this->sendError('Invalid Client ID or Secret',401);
+    if (!$this->validateClient($this->client)) {
+        return $this->sendError('Invalid Client ID or Secret', 401);
     }
 
-    DB::beginTransaction();
+    try {
 
-    try{
-
-        $validator = Validator::make($request->all(),[
+        $validator = Validator::make($request->all(), [
+            'client_id' => 'required',
             'title' => 'required',
             'course_code' => 'required',
             'academic_struct_id' => 'required',
             'course_template_header_id' => 'required',
             'section_create_methode' => 'required',
-            'university_program_id' => 'required',
-            'program_ids' => 'required|array',
-            'term_id' => 'required',
-            'media_type_id' => 'required',
-            'media_title' => 'required',
 
-            // student fields
             'student_fname' => 'required',
             'student_lname' => 'required',
             'student_email' => 'required|email',
             'student_username' => 'required',
-            'student_password' => 'required'
+            'student_password' => 'required',
+
+            'university_program_id' => 'required',
+            'program_ids' => 'required|array',
+            'term_id' => 'required'
         ]);
 
-        if($validator->fails()){
-            return $this->sendError($validator->errors()->first(),422);
+        if ($validator->fails()) {
+            return $this->sendError($validator->errors()->first(), 422);
         }
 
-        $user = Auth::user();
+        DB::beginTransaction();
+
+        $client_id = $request->client_id;
 
         /*
-        ---------------------------------------
-        1️⃣ CREATE COURSE MASTER
-        ---------------------------------------
+        |---------------------------------
+        | CREATE STUDENT USER
+        |---------------------------------
         */
 
-        $course = new MstCourse();
+        $student = User::create([
+            'fname' => $request->student_fname,
+            'lname' => $request->student_lname,
+            'full_name' => $request->student_fname.' '.$request->student_lname,
+            'email' => $request->student_email,
+            'username' => $request->student_username,
+            'password' => Hash::make($request->student_password),
 
-        $course->client_id = $user->client_id;
-        $course->title = $request->title;
-        $course->name = $request->title;
-        $course->course_name = $request->title;
-        $course->course_code = $request->course_code;
+            'client_id' => $client_id,
+            'user_type' => 's',
 
-        $course->academic_struct_id = $request->academic_struct_id;
-        $course->course_template_header_id = $request->course_template_header_id;
-        $course->section_create_methode = $request->section_create_methode;
-
-        $course->course_type_id = $request->course_type_id;
-        $course->course_category_id = $request->course_category_id;
-        $course->award_id = $request->award_id;
-        $course->department_id = $request->department_id;
-
-        $course->featured = $request->has('featured') ? 1 : 0;
-
-        $course->l = $request->Periods_per_week_L;
-        $course->t = $request->Periods_per_week_T;
-        $course->p = $request->Periods_per_week_P;
-
-        $course->save();
-
-        ActivityLog::create_activity_log('create','Course Master',$course->mst_courses_id);
+            'status' => 1,
+            'verified' => 1,
+            'created_at' => now()
+        ]);
 
         /*
-        ---------------------------------------
-        2️⃣ ASSIGN PROGRAM
-        ---------------------------------------
+        |---------------------------------
+        | CREATE COURSE MASTER
+        |---------------------------------
+        */
+
+        $courseMaster = MstCourse::create([
+            'title' => $request->title,
+            'name' => $request->title,
+            'course_name' => $request->title,
+            'course_code' => $request->course_code,
+            'academic_struct_id' => $request->academic_struct_id,
+            'course_template_header_id' => $request->course_template_header_id,
+            'section_create_methode' => $request->section_create_methode,
+            'client_id' => $client_id
+        ]);
+
+        $mst_course_id = $courseMaster->mst_courses_id;
+
+        /*
+        |---------------------------------
+        | PROGRAM COURSE MAP
+        |---------------------------------
         */
 
         $upc_id = UniversityProgramCourseModel::insertGetId([
-            'mst_courses_id' => $course->mst_courses_id,
+            'mst_courses_id' => $mst_course_id,
             'university_program_id' => $request->university_program_id,
-            'client_id' => $user->client_id,
-            'created_by' => $user->id
+            'client_id' => $client_id
         ]);
 
-        /*
-        ---------------------------------------
-        3️⃣ ASSIGN SEMESTERS
-        ---------------------------------------
-        */
-
-        foreach($request->program_ids as $program_id){
+        foreach ($request->program_ids as $program_id) {
 
             UniversityProgramCourseSemesterModel::insert([
                 'university_program_course_id' => $upc_id,
                 'program_id' => $program_id,
-                'client_id' => $user->client_id,
-                'created_by' => $user->id
+                'client_id' => $client_id
             ]);
         }
 
         /*
-        ---------------------------------------
-        4️⃣ TERM PROGRAM INSERT
-        ---------------------------------------
+        |---------------------------------
+        | CREATE ACTIVE COURSE
+        |---------------------------------
         */
 
-        $rand_number = time().rand(100,999);
+        $rand_number = rand();
 
         $termInsert = [];
 
-        foreach($request->program_ids as $program_id){
+        foreach ($request->program_ids as $program_id) {
 
             $termInsert[] = [
                 'term_id' => $request->term_id,
                 'university_program_id' => $request->university_program_id,
                 'program_id' => $program_id,
-                'client_id' => $user->client_id,
-                'created_by' => $user->id,
+                'client_id' => $client_id,
+                'created_by' => $student->id,
                 'rand_number' => $rand_number
             ];
         }
 
         TermUpProgramSemesterModel::insert($termInsert);
 
-        /*
-        ---------------------------------------
-        5️⃣ CALL STORED PROCEDURE
-        ---------------------------------------
-        */
-
-        DB::select("CALL termCreateActiveCourse(?,?)",[
+        DB::select("call termCreateActiveCourse(?,?)", [
             $request->term_id,
             $rand_number
         ]);
 
         /*
-        ---------------------------------------
-        6️⃣ FETCH COURSE INSTANCE
-        ---------------------------------------
+        |---------------------------------
+        | GET COURSE INSTANCE
+        |---------------------------------
         */
 
-        $courseInstance = DB::table('courses')
-            ->where('mst_courses_id',$course->mst_courses_id)
-            ->where('term_id',$request->term_id)
+        $courseInstance = Course::where('mst_courses_id', $mst_course_id)
+            ->where('term_id', $request->term_id)
             ->first();
 
-        if(!$courseInstance){
-            throw new Exception("Course instance not created");
-        }
-
         /*
-        ---------------------------------------
-        7️⃣ GET COURSE STRUCTURE
-        ---------------------------------------
+        |---------------------------------
+        | GET SECTION
+        |---------------------------------
         */
 
-        $parentChildAccount = CommonModel::childAccountStructure(
-            $user->last_login_auth_struct
-        );
+        $section = SectionModel::where('client_id', $client_id)->first();
 
-        $sections_list = SectionModel::courseSection(
-            $courseInstance->id,
-            null,
-            $parentChildAccount
-        );
+        $section_id = $section->section_id ?? null;
 
-        $section_id = null;
-
-        if(count($sections_list)>0 && $courseInstance->contain_seperation == 'n'){
-            $section_id = $sections_list[0]->section_id;
-        }
+        /*
+        |---------------------------------
+        | GET COURSE STRUCTURES
+        |---------------------------------
+        */
 
         $structures = CourseStructureModel::getCourseStructures(
             'op',
@@ -706,143 +688,66 @@ class CourseController extends BaseController
             $section_id
         );
 
-        $leafStructure = collect($structures)
-            ->where('is_leaf_node','y')
-            ->first();
+        $first_structure = $structures->first();
 
-        if(!$leafStructure){
-            throw new Exception("No leaf structure found");
-        }
-
-        $sid = $leafStructure->course_structure_id;
+        $sid = $first_structure->course_structure_id;
 
         /*
-        ---------------------------------------
-        8️⃣ CREATE COURSE CONTENT
-        ---------------------------------------
+        |---------------------------------
+        | ADD CONTENT
+        |---------------------------------
         */
 
-        $media_content = $request->media_content ?? $request->media_content_url;
+        if ($request->media_type_id) {
 
-        $course_content_id = CourseContentModel::insertGetId([
-            'media_type_id' => $request->media_type_id,
-            'media_title' => $request->media_title,
-            'media_content' => $media_content,
-            'created_by' => $user->id
-        ]);
+            $course_content_id = CourseContentModel::insertGetId([
+                'media_type_id' => $request->media_type_id,
+                'media_title' => $request->media_title,
+                'media_content' => $request->media_content,
+                'created_by' => $student->id
+            ]);
 
-        $session_id = CourseStructureContentSessionModel::insertGetId([
-            'course_structure_id' => $sid,
-            'course_content_id' => $course_content_id,
-            'term_id' => $courseInstance->term_id,
-            'created_by' => $user->id
-        ]);
-
-        CourseStructureContentSessionModel::updateFirstContent($session_id);
-
-        /*
-        ---------------------------------------
-        9️⃣ CREATE STUDENT USER
-        ---------------------------------------
-        */
-
-        if(User::where('email',$request->student_email)->exists()){
-            throw new Exception('Student email already exists');
+            CourseStructureContentSessionModel::insert([
+                'course_structure_id' => $sid,
+                'course_content_id' => $course_content_id,
+                'term_id' => $courseInstance->term_id,
+                'created_by' => $student->id
+            ]);
         }
 
-        if(User::where('username',$request->student_username)->exists()){
-            throw new Exception('Student username already exists');
-        }
-
-        $academic_group_id = DB::table('adm_tran_academic_struct')
-            ->where('academic_struct_id',$request->academic_struct_id)
-            ->value('academic_group_id');
-
-        $role = DB::table('roles')
-            ->where('client_id',$user->client_id)
-            ->where('is_dafult_student_role','y')
-            ->first();
-
-        $student = User::create([
-
-            'fname' => $request->student_fname,
-            'lname' => $request->student_lname,
-            'full_name' => trim($request->student_fname.' '.$request->student_lname),
-
-            'email' => $request->student_email,
-            'username' => $request->student_username,
-
-            'password' => Hash::make($request->student_password),
-
-            'client_id' => $user->client_id,
-            'user_type' => 's',
-
-            'academic_struct_id' => $request->academic_struct_id,
-            'last_login_auth_struct' => $request->academic_struct_id,
-            'academic_group_id' => $academic_group_id,
-
-            'role' => $role->id ?? null,
-            'last_login_role' => $role->name ?? null,
-
-            'status' => 1,
-            'verified' => 1,
-            'braintree_id' => 1,
-            'created_at' => now()
-        ]);
-
         /*
-        |--------------------------------------------------------------------------
-        | 🔟 ASSIGN STUDENT TO COURSE
-        |--------------------------------------------------------------------------
+        |---------------------------------
+        | ASSIGN STUDENT TO COURSE
+        |---------------------------------
         */
 
-        $term_id = ProgramStudentModel::where([
-            'user_id' => $student->id,
-            'is_active' => 'y',
-            'client_id' => $user->client_id
-        ])->value('term_id');
-
-        /*
-        If student not yet mapped in ProgramStudentModel,
-        fallback to request term
-        */
-        if(!$term_id){
-            $term_id = $request->term_id;
-        }
-
-        $courseStudent = CourseStudentModel::create([
+        CourseStudentModel::create([
             'course_id' => $courseInstance->id,
             'section_id' => $section_id,
-            'university_program_id' => $request->university_program_id ?? null,
+            'university_program_id' => $request->university_program_id,
             'user_id' => $student->id,
-            'term_id' => $term_id,
-            'client_id' => $user->client_id,
-            'created_by' => $user->id
+            'term_id' => $request->term_id,
+            'client_id' => $client_id,
+            'created_by' => $student->id
         ]);
-
-        ActivityLog::create_activity_log(
-            'create',
-            'Active Course Student',
-            $courseStudent->course_student_id
-        );
 
         DB::commit();
 
-        return $this->sendResponse([
-            'course_master_id' => $course->mst_courses_id,
-            'course_id' => $courseInstance->id,
-            'structure_id' => $sid,
-            'content_session_id' => $session_id,
-            'student_id' => $student->id
-        ],'Course created, content added and student created','object');
+        return response()->json([
+            'success' => true,
+            'message' => 'Course, content and student created successfully',
+            'data' => [
+                'course_id' => $courseInstance->id,
+                'student_id' => $student->id
+            ]
+        ]);
 
+    } catch (\Exception $e) {
+
+        DB::rollback();
+
+        return $this->sendError($e->getMessage(), 500);
     }
-    catch(Exception $e){
-
-        DB::rollBack();
-
-        return $this->sendError($e->getMessage(),500);
-    }
-  }
+}
 
 }
