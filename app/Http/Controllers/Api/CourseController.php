@@ -568,10 +568,102 @@ class CourseController extends BaseController
 							return $this->sendError($validator->errors()->first(), 422);
 					}
 
+					$client_id = $request->client_id;
+
+					/*
+					|---------------------------------
+					| EMAIL DUPLICATE CHECK
+					|---------------------------------
+					*/
+
+					if (User::where('email', $request->student_email)->exists()) {
+							return response()->json([
+									'success' => false,
+									'message' => 'Email already exist'
+							], 409);
+					}
+
+					/*
+					|---------------------------------
+					| USERNAME DUPLICATE CHECK
+					|---------------------------------
+					*/
+
+					if (User::where('username', $request->student_username)->exists()) {
+
+							$suggestions  = [];
+							$baseUsername = $request->student_username;
+
+							for ($i = 1; $i <= 3; $i++) {
+									$newUsername = $baseUsername . rand(10, 99);
+									if (!User::where('username', $newUsername)->exists()) {
+											$suggestions[] = $newUsername;
+									}
+							}
+
+							return response()->json([
+									'success'             => false,
+									'message'             => 'Username already exist',
+									'suggested_usernames' => $suggestions
+							], 409);
+					}
+
 					DB::beginTransaction();
 
-					$debug     = [];
-					$client_id = $request->client_id;
+					$debug = [];
+
+					/*
+					|---------------------------------
+					| RESOLVE DEFAULTS
+					|---------------------------------
+					*/
+
+					$university_program_id = $request->university_program_id
+							?? DB::table('adm_mst_university_program')
+									->where('client_id', $client_id)
+									->value('university_program_id');
+
+					$term_id = $request->term_id
+							?? DB::table('adm_trn_term')
+									->where('client_id', $client_id)
+									->where('is_active', 'y')
+									->whereDate('start_date', '<=', now())
+									->whereDate('end_date', '>=', now())
+									->orderBy('ordering_key', 'desc')
+									->value('term_id');
+
+					$section_id = $request->section_id
+							?? DB::table('adm_mst_section')
+									->where('client_id', $client_id)
+									->value('section_id');
+
+					$academic_struct_id = $request->academic_struct_id
+							?? DB::table('adm_tran_academic_struct')
+									->where('client_id', $client_id)
+									->value('academic_struct_id');
+
+					$program_id = $request->semester_id
+							?? DB::table('adm_mst_program')
+									->where('client_id', $client_id)
+									->value('program_id');
+
+					$role = DB::table('roles')
+											->where('client_id', $client_id)
+											->where('is_dafult_student_role', 'y')
+											->first();
+
+					$academic_group_id = DB::table('adm_tran_academic_struct')
+																	->where('academic_struct_id', $academic_struct_id)
+																	->value('academic_group_id');
+
+					$signaturePath = null;
+
+					if ($request->hasFile('signature_img')) {
+							$file     = $request->file('signature_img');
+							$filename = time() . '_' . $file->getClientOriginalName();
+							$file->move(public_path('lms_media/signature_img'), $filename);
+							$signaturePath = 'lms_media/signature_img/' . $filename;
+					}
 
 					/*
 					|---------------------------------
@@ -580,17 +672,25 @@ class CourseController extends BaseController
 					*/
 
 					$student = User::create([
-							'fname'      => $request->student_fname,
-							'lname'      => $request->student_lname,
-							'full_name'  => $request->student_fname . ' ' . $request->student_lname,
-							'email'      => $request->student_email,
-							'username'   => $request->student_username,
-							'password'   => Hash::make($request->student_password),
-							'client_id'  => $client_id,
-							'user_type'  => 's',
-							'status'     => 1,
-							'verified'   => 1,
-							'created_at' => now()
+							'fname'                  => $request->student_fname,
+							'lname'                  => $request->student_lname,
+							'full_name'              => trim($request->student_fname . ' ' . $request->student_lname),
+							'email'                  => $request->student_email,
+							'username'               => $request->student_username,
+							'password'               => Hash::make($request->student_password),
+							'client_id'              => $client_id,
+							'user_type'              => 's',
+							'identification_number'  => $request->identification_number ?? null,
+							'signature_img'          => $signaturePath,
+							'academic_struct_id'     => $academic_struct_id,
+							'last_login_auth_struct' => $academic_struct_id,
+							'academic_group_id'      => $academic_group_id,
+							'role'                   => $role->id ?? null,
+							'last_login_role'        => $role->name ?? null,
+							'status'                 => 1,
+							'verified'               => 1,
+							'braintree_id'           => 1,
+							'created_at'             => now()
 					]);
 
 					$debug['step_1_student'] = $student ? [
@@ -641,7 +741,7 @@ class CourseController extends BaseController
 
 					$upc_id = UniversityProgramCourseModel::insertGetId([
 							'mst_courses_id'        => $mst_course_id,
-							'university_program_id' => $request->university_program_id,
+							'university_program_id' => $university_program_id,
 							'client_id'             => $client_id
 					]);
 
@@ -655,10 +755,10 @@ class CourseController extends BaseController
 							return response()->json(['success' => false, 'debug' => $debug], 500);
 					}
 
-					foreach ($request->program_ids as $program_id) {
+					foreach ($request->program_ids as $pid) {
 							UniversityProgramCourseSemesterModel::insert([
 									'university_program_course_id' => $upc_id,
-									'program_id'                   => $program_id,
+									'program_id'                   => $pid,
 									'client_id'                    => $client_id
 							]);
 					}
@@ -677,11 +777,11 @@ class CourseController extends BaseController
 					$rand_number = rand();
 
 					$termInsert = [];
-					foreach ($request->program_ids as $program_id) {
+					foreach ($request->program_ids as $pid) {
 							$termInsert[] = [
-									'term_id'               => $request->term_id,
-									'university_program_id' => $request->university_program_id,
-									'program_id'            => $program_id,
+									'term_id'               => $term_id,
+									'university_program_id' => $university_program_id,
+									'program_id'            => $pid,
 									'client_id'             => $client_id,
 									'created_by'            => $student->id,
 									'rand_number'           => $rand_number
@@ -697,13 +797,13 @@ class CourseController extends BaseController
 					];
 
 					$spResult = DB::select("call termCreateActiveCourse(?,?)", [
-							$request->term_id,
+							$term_id,
 							$rand_number
 					]);
 
 					$debug['step_6_stored_procedure'] = [
 							'status'      => 'executed',
-							'term_id'     => $request->term_id,
+							'term_id'     => $term_id,
 							'rand_number' => $rand_number,
 							'sp_result'   => $spResult,
 					];
@@ -715,7 +815,7 @@ class CourseController extends BaseController
 					*/
 
 					$courseInstance = Course::where('mst_courses_id', $mst_course_id)
-							->where('term_id', $request->term_id)
+							->where('term_id', $term_id)
 							->first();
 
 					if (!$courseInstance) {
@@ -724,10 +824,10 @@ class CourseController extends BaseController
 
 							$courseInstance = Course::create([
 									'mst_courses_id'            => $mst_course_id,
-									'term_id'                   => $request->term_id,
+									'term_id'                   => $term_id,
 									'program_id'                => $request->program_ids[0],
 									'client_id'                 => $client_id,
-									'academic_struct_id'        => $request->academic_struct_id,
+									'academic_struct_id'        => $academic_struct_id,
 									'course_template_header_id' => $request->course_template_header_id,
 									'course_code'               => $request->course_code,
 									'title'                     => $request->title,
@@ -775,11 +875,8 @@ class CourseController extends BaseController
 					|---------------------------------
 					*/
 
-					$section    = SectionModel::where('client_id', $client_id)->first();
-					$section_id = $section->section_id ?? null;
-
 					$debug['step_8_section'] = [
-							'status'     => $section ? 'success' : 'not_found',
+							'status'     => $section_id ? 'success' : 'not_found',
 							'section_id' => $section_id,
 					];
 
@@ -795,7 +892,6 @@ class CourseController extends BaseController
 
 					if (!$first_structure) {
 
-							// Get course_template_id from the template header
 							$courseTemplate = DB::table('adm_tran_course_template')
 									->where('course_template_header_id', $request->course_template_header_id)
 									->first();
@@ -883,30 +979,49 @@ class CourseController extends BaseController
 
 					/*
 					|---------------------------------
-					| ASSIGN STUDENT TO COURSE
+					| ENROLL STUDENT IN COURSE
 					|---------------------------------
 					*/
 
-					$courseStudent = CourseStudentModel::create([
-							'course_id'             => $courseInstance->id,
-							'section_id'            => $section_id,
-							'university_program_id' => $request->university_program_id,
-							'user_id'               => $student->id,
-							'term_id'               => $request->term_id,
-							'client_id'             => $client_id,
-							'created_by'            => $student->id
-					]);
+					$alreadyEnrolled = DB::table('adm_tran_course_student')
+							->where('course_id', $courseInstance->id)
+							->where('user_id', $student->id)
+							->exists();
 
-					$debug['step_11_assign_student'] = $courseStudent ? [
-							'status'     => 'success',
-							'student_id' => $student->id,
-							'course_id'  => $courseInstance->id,
-					] : ['status' => 'failed', 'message' => 'Student assignment failed'];
+					if ($alreadyEnrolled) {
 
-					if (!$courseStudent) {
-							DB::rollback();
-							return response()->json(['success' => false, 'debug' => $debug], 500);
+							$debug['step_11_assign_student'] = [
+									'status'  => 'skipped',
+									'message' => 'Student already enrolled in this course',
+							];
+
+					} else {
+
+							DB::table('adm_tran_course_student')->insert([
+									'course_id'             => $courseInstance->id,
+									'section_id'            => $section_id,
+									'university_program_id' => $university_program_id,
+									'user_id'               => $student->id,
+									'term_id'               => $term_id,
+									'client_id'             => $client_id,
+									'created_by'            => $student->id,
+									'created_at'            => now(),
+							]);
+
+							$debug['step_11_assign_student'] = [
+									'status'     => 'success',
+									'student_id' => $student->id,
+									'course_id'  => $courseInstance->id,
+							];
 					}
+
+					$logInfo = [
+							'referral_id' => $student->id,
+							'ip'          => $request->ip(),
+							'user_agent'  => $request->userAgent(),
+					];
+
+					ActivityLog::create_activity_logAPI('create', 'CourseEnrollment', $logInfo);
 
 					DB::commit();
 
@@ -914,8 +1029,14 @@ class CourseController extends BaseController
 							'success' => true,
 							'message' => 'Course, content and student created successfully',
 							'data'    => [
-									'course_id'  => $courseInstance->id,
-									'student_id' => $student->id,
+									'course_id'   => $courseInstance->id,
+									'course_name' => $courseInstance->title,
+									'course_code' => $courseInstance->course_code,
+									'student_id'  => $student->id,
+									'full_name'   => $student->full_name,
+									'email'       => $student->email,
+									'section_id'  => $section_id,
+									'term_id'     => $term_id,
 							],
 							'debug' => $debug
 					]);
