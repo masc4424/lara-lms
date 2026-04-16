@@ -183,40 +183,7 @@
               @endforeach
               </table>
             </div>
-          {{-- @elseif(in_array($ext,['xls','ppt','xlsm','doc','docx','xlsx']))
-            @php        
-            $filePath = App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path);
-            @endphp
-            <div class="light-style">
-              <div class="light-style custom-option d-flex flex-column flex-md-row justify-content-md-between justify-content-start mb-0 mt-2 p-5">
-                <a href="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" class="form-control btn waves-effect btn  waves-light d-flex"><i class="ti ti-file-download"></i>Download as {{$ext}}</a>
-              </div>
-            </div> --}}
-            @elseif(in_array($ext,['ppt','pptx']))
-
-              @php        
-                  $fileUrl = App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path);
-              @endphp
-
-              {{-- Download button --}}
-              <div class="mt-4 mb-2 float-end">
-                  <a class="btn btn-label-primary" href="{{$fileUrl}}" target="_blank">
-                      Download PPT <i class="ti ti-file-download"></i>
-                  </a>
-              </div>
-
-              <div class="clearfix"></div>
-
-              {{-- PPT Viewer --}}
-              <div class="card academy-content shadow-none border p-2">
-                  <iframe 
-                      src="https://view.officeapps.live.com/op/embed.aspx?src={{ urlencode($fileUrl) }}" 
-                      width="100%" 
-                      height="600px" 
-                      frameborder="0">
-                  </iframe>
-              </div>
-          @elseif(in_array($ext,['xls','xlsm','doc','docx','xlsx']))
+          @elseif(in_array($ext,['xls','ppt','xlsm','doc','docx','xlsx']))
             @php        
             $filePath = App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path);
             @endphp
@@ -225,7 +192,6 @@
                 <a href="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" class="form-control btn waves-effect btn  waves-light d-flex"><i class="ti ti-file-download"></i>Download as {{$ext}}</a>
               </div>
             </div>
-            
           @elseif(in_array($ext,['mp4']))
             <div class="mt-4 card academy-content shadow-none border p-2">
               <video
