@@ -723,8 +723,12 @@ class CourseContentController extends Controller
         
        
         
-        return view(theme_admin.'.course.view_scorm', $this->data);
-    }
+        // return view(theme_admin.'.course.view_scorm', $this->data);
+        return response()
+          ->view(theme_admin.'.course.view_scorm', $this->data)
+          ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+          ->header('Pragma', 'no-cache');
+          }
     else if($course_structure_content_session->code == 'poll')
     {
       $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
