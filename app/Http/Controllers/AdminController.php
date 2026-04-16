@@ -951,7 +951,7 @@ class AdminController extends Controller
                 $this->data['cto'] = count(User::getCTO(Auth::User()->client_id));
                 $this->data['admin'] = count(User::getStaff(Auth::User()->client_id));
                 $this->data['active_programmes'] = count(UniversityProgramModel::getClientProgram($parentChildAccount));
-                $this->data['active_courses'] = count(Course::getClientCourse());
+                $this->data['active_courses'] = count(Course::getClientCourseDashboard());
                 $this->data['active_terms'] = Terms::getClientTermsCount();
                 $this->data['active_examination'] = ExaminationModel::getClientExaminationCount(Auth::User()->client_id);
                 $this->data['new_active_terms'] = Terms::where('is_admission','y')->first();
