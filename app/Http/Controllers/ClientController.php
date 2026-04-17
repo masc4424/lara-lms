@@ -1334,184 +1334,196 @@ class ClientController extends Controller
   }
 
 
-  public function settings_variable(Request $request,$client_id){
+  public function settings_variable(Request $request, $client_id)
+  {
+      $this->data['client_per_info'] = ClientModel::find($client_id);
 
-    $this->data['client_per_info'] = ClientModel::find($client_id);
-
-    $this->data['user_info'] = \App\User::Where('client_id',$this->data['client_per_info']->client_id)->first();
-    if(is_null($this->data['user_info'])){
-      return redirect(Route('client.user',$id));
-    }
-
-    $settings = ClientSettingsValueModel::where('client_id',$this->data['client_per_info']->client_id)->first();
-
-    if($request->isMethod('post'))
-    {
-     
-      $rules = [
-        'course_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
-        'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
-        'routine_end_time' => 'required_with:routine_start_time',
-      ];
-
-      $messages = [
-        'routine_end_time.required_with' => 'Routine end time is required when routine start time is filled.',
-      ];
-
-      $validator = Validator::make($request->all(), $rules, $messages);
-
-      if($validator->fails()) {
-        return back()->withErrors($validator)->withInput();
+      if (!$this->data['client_per_info']) {
+          Session::flash('error', trans('flash.DataNotFound'));
+          return redirect(Route('client.index'));
       }
 
-      DB::beginTransaction();
-      try
-      {
+      $this->data['user_info'] = \App\User::where('client_id', $this->data['client_per_info']->client_id)->first();
 
-        $filename1 = '';
-        $filename2 = '';
-        if($request->file('course_default_image')){
-            $file1 = $request->file('course_default_image');
-            
-            //Upload image
-            $filename1 = ImageHelper::file_upload($file1,'course_default_image',$settings->course_default_image);
-        }
-        if($request->file('user_profile_default_image')){
-            $file2 = $request->file('user_profile_default_image');
-            
-            // File Name
-            $filename2 = ImageHelper::file_upload($file2,'user_profile_default_image',$settings->user_profile_default_image);
-            
-        }
+      if (is_null($this->data['user_info'])) {
+          return redirect(Route('client.user', $client_id));
+      }
 
-        $saveData = [
-          'single_user_onboarding_mail' => isset($request->single_user_onboarding_mail) ? 'y' : 'n',
-          'bulk_user_onboarding_mail' => isset($request->bulk_user_onboarding_mail) ? 'y' : 'n',
-          'course_activation_mail' => isset($request->course_activation_mail) ? 'y' : 'n',
-          'notification_mail' => isset($request->notification_mail) ? 'y' : 'n',
-          'user_img_sync_with_ai' => isset($request->user_img_sync_with_ai) ? 'y' : 'n',
-          'user_attendance_with_ai' => isset($request->user_attendance_with_ai) ? 'y' : 'n',
-          'ai_image_proctoring' => isset($request->ai_image_proctoring) ? 'y' : 'n',
-          'ckeditor_image_upload_as_base64' => isset($request->ckeditor_image_upload_as_base64) ? 'y' : 'n',
-          'enable_s3_configuration' => isset($request->enable_s3_configuration) ? 'y' : 'n',
-          'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',
-          'activity_log_enable_with_third_party_api_enable' => isset($request->activity_log_enable_with_third_party_api_enable) ? 'y' : 'n',
-          'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
-          'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
-          'is_exam_schedule_date_remove' => isset($request->is_exam_schedule_date_remove) ? 'y' : 'n',
-          'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
-          'examination_max_time' => $request->examination_max_time,
-          'at_a_time_no_of_whatsapp_msg' => $request->at_a_time_no_of_whatsapp_msg,
-          'remainder_notification_max_user' => $request->remainder_notification_max_user,
-          'max_no_of_routine_notification' => $request->max_no_of_routine_notification,
-          'enable_survey_feedback' => isset($request->enable_survey_feedback) ? 'y' : 'n',
-          'minimise_exam_implementation' => isset($request->minimise_exam_implementation) ? 'y' : 'n',
-          'is_marking_scheme_publish_by_teacher' => isset($request->is_marking_scheme_publish_by_teacher) ? 'y' : 'n',
-          'exam_screen_name' => $request->exam_screen_name,
-          'section_create_method' => $request->section_create_method,
-          'is_section_order' => $request->is_section_order,
-          'student_assign_course_section' => $request->student_assign_course_section,
-          'password_format' => $request->password_format,
-          'is_program_tagging' => isset($request->is_program_tagging) ? 'y' : 'n',
-          'has_course_mentor' => isset($request->has_course_mentor) ? 'y' : 'n',
-          'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
-          'back_log_routine_enabled' => isset($request->back_log_routine_enabled) ? 'y' : 'n',
-          'is_copy_prev_yr_course_structure' => isset($request->is_copy_prev_yr_course_structure) ? 'y' : 'n',
-          'is_blooms_required' => isset($request->is_blooms_required) ? 'y' : 'n',
-          'pre_exam_automation' => isset($request->pre_exam_automation) ? 'y' : 'n',
-          'due_date_enable_for_quiz' => isset($request->due_date_enable_for_quiz) ? 'y' : 'n',
-          'due_date_enable_for_assignment' => isset($request->due_date_enable_for_assignment) ? 'y' : 'n',
-          'is_required_exam_manual_submit' => isset($request->is_required_exam_manual_submit) ? 'y' : 'n',
-          'is_custom_marks_schedule_exam' => isset($request->is_custom_marks_schedule_exam) ? 'y' : 'n',
-          'marking_scheme_value' => $request->marking_scheme_value,
-          'attendance_grace_period_for_teacher' => $request->attendance_grace_period_for_teacher,
-          'exam_paper_format' => $request->exam_paper_format,
-          'exam_enrolment_student_method' => $request->exam_enrolment_student_method,
-          'over_all_result_process_method' => $request->over_all_result_process_method,
-          'student_academic_structure_method' => $request->student_academic_structure_method,
-          'course_certificate_publish_for' => $request->course_certificate_publish_for,
-          'admit_card_number_generate_methode' => $request->admit_card_number_generate_methode,
-          'organization_code' => $request->organization_code,
-          'calendar_display_type' => $request->calendar_display_type,
-          'routine_start_time' => $request->filled('routine_start_time') 
-              ? date("H:i:s", strtotime($request->input('routine_start_time')))
-              : null,
+      $settings = ClientSettingsValueModel::where('client_id', $this->data['client_per_info']->client_id)->first();
 
-          'routine_end_time' => $request->filled('routine_end_time') 
-              ? date("H:i:s", strtotime($request->input('routine_end_time')))
-              : null,
-          'is_active'=>'y',
-          'admin_layout'   => $request->admin_layout,
-          'teacher_layout' => $request->teacher_layout,
-          'student_layout' => $request->student_layout,
-          'student_course_card_layout' => $request->student_course_card_layout,
-        ];
-        if($filename1!=''){
-          $saveData['course_default_image']=$filename1;
-        }
-        if($filename2!=''){
-          $saveData['user_profile_default_image']=$filename2;
-        }
-        $checkolddata = ClientSettingsValueModel::where('client_id',$client_id)->count();
-        
-        if(isset($checkolddata) && $checkolddata > 0)
-        {
-          $saveData['updated_by'] = Auth::User()->id;
-          
-          $insertId = ClientSettingsValueModel::where('client_id',$client_id)->update($saveData);
+      if ($request->isMethod('post')) {
 
-        
+          $rules = [
+              'course_default_image' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2000',
+              'user_profile_default_image' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2000',
+              'routine_end_time' => 'required_with:routine_start_time',
+              'admin_layout' => 'nullable|in:vertical,horizontal',
+              'teacher_layout' => 'nullable|in:vertical,horizontal',
+              'student_layout' => 'nullable|in:vertical,horizontal',
+              'student_course_card_layout' => 'nullable|in:list,grid-3,grid-4,grid-5,grid-6',
+              'student_course_show_image' => 'nullable|in:y,n',
+          ];
 
-          $updateId = ClientSettingsValueModel::where('client_id',$client_id)->pluck('settings_value_id')->first();
-          ActivityLog::create_activity_log('update', 'Client Settings Value', $updateId);
-        }
-        else
-        {
-          $saveData['created_by'] = Auth::User()->id;
-          $saveData['client_id'] = $client_id;
-          $insertId = ClientSettingsValueModel::insertGetId($saveData);
-          ActivityLog::create_activity_log('create', 'Client Settings Value', $insertId);
-        }
-        
-        if($insertId)
-        {
-          DB::commit();
-          if($request->ajax())
-          {
-            return true;
+          $messages = [
+              'routine_end_time.required_with' => 'Routine end time is required when routine start time is filled.',
+              'student_course_card_layout.in' => 'Invalid student course card layout selected.',
+              'admin_layout.in' => 'Invalid admin layout selected.',
+              'teacher_layout.in' => 'Invalid teacher layout selected.',
+              'student_layout.in' => 'Invalid student layout selected.',
+          ];
+
+          $validator = Validator::make($request->all(), $rules, $messages);
+
+          if ($validator->fails()) {
+              return back()->withErrors($validator)->withInput();
           }
-          else
-          {
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Settings')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Settings').' '.__('adminstaticword.Variable')]));
-            return redirect(Route('client.view',$client_id));            
-          }
-        }
-        else
-        {
-          Session::flash('error',trans('flash.AddError'));
-          return redirect(Route('client.settings_variable',$client_id));
-        }
 
+          DB::beginTransaction();
+
+          try {
+              $filename1 = '';
+              $filename2 = '';
+
+              if ($request->file('course_default_image')) {
+                  $file1 = $request->file('course_default_image');
+                  $oldCourseImage = $settings ? $settings->course_default_image : null;
+                  $filename1 = ImageHelper::file_upload($file1, 'course_default_image', $oldCourseImage);
+              }
+
+              if ($request->file('user_profile_default_image')) {
+                  $file2 = $request->file('user_profile_default_image');
+                  $oldUserImage = $settings ? $settings->user_profile_default_image : null;
+                  $filename2 = ImageHelper::file_upload($file2, 'user_profile_default_image', $oldUserImage);
+              }
+
+              $saveData = [
+                  'single_user_onboarding_mail' => isset($request->single_user_onboarding_mail) ? 'y' : 'n',
+                  'bulk_user_onboarding_mail' => isset($request->bulk_user_onboarding_mail) ? 'y' : 'n',
+                  'course_activation_mail' => isset($request->course_activation_mail) ? 'y' : 'n',
+                  'notification_mail' => isset($request->notification_mail) ? 'y' : 'n',
+                  'user_img_sync_with_ai' => isset($request->user_img_sync_with_ai) ? 'y' : 'n',
+                  'user_attendance_with_ai' => isset($request->user_attendance_with_ai) ? 'y' : 'n',
+                  'ai_image_proctoring' => isset($request->ai_image_proctoring) ? 'y' : 'n',
+                  'ckeditor_image_upload_as_base64' => isset($request->ckeditor_image_upload_as_base64) ? 'y' : 'n',
+                  'enable_s3_configuration' => isset($request->enable_s3_configuration) ? 'y' : 'n',
+                  'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',
+                  'activity_log_enable_with_third_party_api_enable' => isset($request->activity_log_enable_with_third_party_api_enable) ? 'y' : 'n',
+                  'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
+                  'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
+                  'is_exam_schedule_date_remove' => isset($request->is_exam_schedule_date_remove) ? 'y' : 'n',
+                  'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
+                  'examination_max_time' => $request->examination_max_time,
+                  'at_a_time_no_of_whatsapp_msg' => $request->at_a_time_no_of_whatsapp_msg,
+                  'remainder_notification_max_user' => $request->remainder_notification_max_user,
+                  'max_no_of_routine_notification' => $request->max_no_of_routine_notification,
+                  'enable_survey_feedback' => isset($request->enable_survey_feedback) ? 'y' : 'n',
+                  'minimise_exam_implementation' => isset($request->minimise_exam_implementation) ? 'y' : 'n',
+                  'is_marking_scheme_publish_by_teacher' => isset($request->is_marking_scheme_publish_by_teacher) ? 'y' : 'n',
+                  'exam_screen_name' => $request->exam_screen_name,
+                  'section_create_method' => $request->section_create_method,
+                  'is_section_order' => $request->is_section_order,
+                  'student_assign_course_section' => $request->student_assign_course_section,
+                  'password_format' => $request->password_format,
+                  'is_program_tagging' => isset($request->is_program_tagging) ? 'y' : 'n',
+                  'has_course_mentor' => isset($request->has_course_mentor) ? 'y' : 'n',
+                  'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
+                  'back_log_routine_enabled' => isset($request->back_log_routine_enabled) ? 'y' : 'n',
+                  'is_copy_prev_yr_course_structure' => isset($request->is_copy_prev_yr_course_structure) ? 'y' : 'n',
+                  'is_blooms_required' => isset($request->is_blooms_required) ? 'y' : 'n',
+                  'pre_exam_automation' => isset($request->pre_exam_automation) ? 'y' : 'n',
+                  'due_date_enable_for_quiz' => isset($request->due_date_enable_for_quiz) ? 'y' : 'n',
+                  'due_date_enable_for_assignment' => isset($request->due_date_enable_for_assignment) ? 'y' : 'n',
+                  'is_required_exam_manual_submit' => isset($request->is_required_exam_manual_submit) ? 'y' : 'n',
+                  'is_custom_marks_schedule_exam' => isset($request->is_custom_marks_schedule_exam) ? 'y' : 'n',
+                  'marking_scheme_value' => $request->marking_scheme_value,
+                  'attendance_grace_period_for_teacher' => $request->attendance_grace_period_for_teacher,
+                  'exam_paper_format' => $request->exam_paper_format,
+                  'exam_enrolment_student_method' => $request->exam_enrolment_student_method,
+                  'over_all_result_process_method' => $request->over_all_result_process_method,
+                  'student_academic_structure_method' => $request->student_academic_structure_method,
+                  'course_certificate_publish_for' => $request->course_certificate_publish_for,
+                  'admit_card_number_generate_methode' => $request->admit_card_number_generate_methode,
+                  'organization_code' => $request->organization_code,
+                  'calendar_display_type' => $request->calendar_display_type,
+                  'routine_start_time' => $request->filled('routine_start_time')
+                      ? date("H:i:s", strtotime($request->input('routine_start_time')))
+                      : null,
+                  'routine_end_time' => $request->filled('routine_end_time')
+                      ? date("H:i:s", strtotime($request->input('routine_end_time')))
+                      : null,
+                  'is_active' => 'y',
+                  'admin_layout' => $request->filled('admin_layout') ? $request->admin_layout : 'vertical',
+                  'teacher_layout' => $request->filled('teacher_layout') ? $request->teacher_layout : 'vertical',
+                  'student_layout' => $request->filled('student_layout') ? $request->student_layout : 'vertical',
+                  'student_course_card_layout' => $request->filled('student_course_card_layout')
+                      ? $request->student_course_card_layout
+                      : 'list',
+                  'student_course_show_image' => isset($request->student_course_show_image) ? 'y' : 'n',
+              ];
+
+              if ($filename1 != '') {
+                  $saveData['course_default_image'] = $filename1;
+              }
+
+              if ($filename2 != '') {
+                  $saveData['user_profile_default_image'] = $filename2;
+              }
+
+              $checkolddata = ClientSettingsValueModel::where('client_id', $client_id)->count();
+
+              if (isset($checkolddata) && $checkolddata > 0) {
+                  $saveData['updated_by'] = Auth::user()->id;
+
+                  $insertId = ClientSettingsValueModel::where('client_id', $client_id)->update($saveData);
+
+                  $updateId = ClientSettingsValueModel::where('client_id', $client_id)->pluck('settings_value_id')->first();
+                  ActivityLog::create_activity_log('update', 'Client Settings Value', $updateId);
+              } else {
+                  $saveData['created_by'] = Auth::user()->id;
+                  $saveData['client_id'] = $client_id;
+
+                  $insertId = ClientSettingsValueModel::insertGetId($saveData);
+                  ActivityLog::create_activity_log('create', 'Client Settings Value', $insertId);
+              }
+
+              if ($insertId) {
+                  DB::commit();
+
+                  if ($request->ajax()) {
+                      return true;
+                  } else {
+                      Session::flash('success', trans('flash.Updated', ['module' => __('adminstaticword.Settings')]));
+                      Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => __('adminstaticword.Settings') . ' ' . __('adminstaticword.Variable')]));
+                      return redirect(Route('client.view', $client_id));
+                  }
+              } else {
+                  DB::rollBack();
+                  Session::flash('error', trans('flash.AddError'));
+                  return redirect(Route('client.settings_variable', $client_id));
+              }
+
+          } catch (\Throwable $e) {
+              DB::rollBack();
+              \Log::error('Client settings update failed', [
+                  'client_id' => $client_id,
+                  'message' => $e->getMessage(),
+                  'line' => $e->getLine(),
+                  'file' => $e->getFile(),
+              ]);
+
+              Session::flash('error', trans('flash.AddError'));
+              return redirect()->back()->withInput();
+          }
+      } else {
+          $id = Auth::user()->id;
+          $this->data['row'] = User::findOrFail($id);
+          $this->data['settings'] = ClientSettingsValueModel::where('client_id', $this->data['client_per_info']->client_id)->first();
+          $this->data['route_list'] = route('client.index');
+          $this->data['title'] = __('adminstaticword.Settings');
+          $this->data['active_tab'] = 5;
+
+          return view('admin_new.client.settings_variable', $this->data);
       }
-      catch(\Throwable $e)
-      {
-        dd($e);
-        DB::rollback();
-        Session::flash('error',trans('flash.AddError'));
-        return redirect()->back();
-      }
-    }
-    else
-    {
-      $id = Auth::user()->id;
-      $this->data['row'] = User::findorfail($id);
-      $this->data['settings'] = ClientSettingsValueModel::where('client_id',$this->data['client_per_info']->client_id)->first();
-      $this->data['route_list'] = route('client.index');
-      $this->data['title'] = __('adminstaticword.Settings');
-      $this->data['active_tab'] = 5;
-      return view('admin_new.client.settings_variable', $this->data);
-    }
   }
     
 }

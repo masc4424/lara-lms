@@ -1002,14 +1002,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                     type="button"
                                     class="accordion-button collapsed"
                                     data-bs-toggle="collapse"
-                                    data-bs-target="#accordionLayout"
+                                    data-bs-target="#accordionTwo19"
                                     aria-expanded="false"
-                                    aria-controls="accordionLayout">
+                                    aria-controls="accordionTwo19">
                                     Layout
                                   </button>
                                 </h2>
                                 <div
-                                  id="accordionLayout"
+                                  id="accordionTwo19"
                                   class="accordion-collapse collapse"
                                   aria-labelledby="headingLayout"
                                   data-bs-parent="#accordionLayoutExample">
@@ -1058,28 +1058,44 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                     type="button"
                                     class="accordion-button collapsed"
                                     data-bs-toggle="collapse"
-                                    data-bs-target="#accordionLayout"
+                                    data-bs-target="#accordionTwo20"
                                     aria-expanded="false"
-                                    aria-controls="accordionLayout">
+                                    aria-controls="accordionTwo20">
                                     Course Card Layout
                                   </button>
                                 </h2>
                                 <div
-                                  id="accordionLayout"
+                                  id="accordionTwo20
                                   class="accordion-collapse collapse"
                                   aria-labelledby="headingLayout"
                                   data-bs-parent="#accordionLayoutExample">
                                   <div class="accordion-body">
                                     <div class="row justify-content-center1">
                                     
-                                      <div class="col-md-4">
+                                      <div class="col-md-6">
                                         <label for="student_course_card_layout">Student Course Card Layout</label>
                                         <div class="list-group">
                                           <select id="student_course_card_layout" name="student_course_card_layout" class="form-select select2" data-allow-clear="true" data-placeholder="Select Student Course Card Layout">
                                             <option value="">Select Student Course Card Layout</option>
-                                            <option value="vertical" {{(isset($settings->student_course_card_layout) && ($settings->student_course_card_layout=='vertical')) ? 'selected="selected"' : ''}}>Vertical</option>
-                                            <option value="horizontal" {{(isset($settings->student_course_card_layout) && ($settings->student_course_card_layout=='horizontal')) ? 'selected="selected"' : ''}}>Horizontal</option>
+                                            <option value="list" {{(isset($settings->student_course_card_layout) && ($settings->student_course_card_layout=='list')) ? 'selected="selected"' : ''}}>List View</option>
+                                            <option value="grid-3" {{(isset($settings->student_course_card_layout) && ($settings->student_course_card_layout=='grid-3')) ? 'selected="selected"' : ''}}>Grid View — 3 Cards per row</option>
+                                            <option value="grid-4" {{(isset($settings->student_course_card_layout) && ($settings->student_course_card_layout=='grid-4')) ? 'selected="selected"' : ''}}>Grid View — 4 Cards per row</option>
+                                            <option value="grid-5" {{(isset($settings->student_course_card_layout) && ($settings->student_course_card_layout=='grid-5')) ? 'selected="selected"' : ''}}>Grid View — 5 Cards per row</option>
+                                            <option value="grid-6" {{(isset($settings->student_course_card_layout) && ($settings->student_course_card_layout=='grid-6')) ? 'selected="selected"' : ''}}>Grid View — 6 Cards per row</option>
                                           </select>
+                                        </div>
+                                      </div>
+                                      <div class="col-md-6 mt-2">
+                                        <label class="form-label">Show Course Image</label>
+                                        <div class="form-check">
+                                          <input type="checkbox"
+                                                class="form-check-input"
+                                                name="student_course_show_image"
+                                                value="y"
+                                                {{ isset($settings->student_course_show_image) && $settings->student_course_show_image == 'y' ? 'checked' : '' }}>
+                                          <label class="form-check-label">
+                                            Enable Course Image Display
+                                          </label>
                                         </div>
                                       </div>
                                     </div>

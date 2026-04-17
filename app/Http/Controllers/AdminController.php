@@ -592,8 +592,11 @@ class AdminController extends Controller
                     ->first();
 
                 $this->data['student_course_card_layout'] = 
-                    $clientSetting->student_course_card_layout ?? 'vertical';
+                    $clientSetting->student_course_card_layout ?? 'list';
                 // dd($this->data['student_course_card_layout']);
+
+                $this->data['student_course_show_image'] =
+                    $clientSetting->student_course_show_image ?? 'y';
 
             $this->data['title'] = __('adminstaticword.Dashboard');
             return view(view_student.'.index',$this->data);

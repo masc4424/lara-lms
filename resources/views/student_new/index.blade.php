@@ -364,6 +364,27 @@ use Carbon\Carbon;
 </div>
 
 @if(isset($upcoming_course) && count($upcoming_course)>0)
+  @php
+    $cardLayout = $student_course_card_layout ?? 'list';
+
+    if ($cardLayout === 'grid-3') {
+      $cardColClass = 'col-xl-4 col-lg-4 col-md-6 col-sm-12';
+      $isListView = false;
+    } elseif ($cardLayout === 'grid-4') {
+      $cardColClass = 'col-xl-3 col-lg-4 col-md-6 col-sm-12';
+      $isListView = false;
+    } elseif ($cardLayout === 'grid-5') {
+      $cardColClass = 'col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12';
+      $isListView = false;
+    } elseif ($cardLayout === 'grid-6') {
+      $cardColClass = 'col-xl-2 col-lg-2 col-md-4 col-sm-6 col-12';
+      $isListView = false;
+    } else {
+      $cardColClass = 'col-lg-8 col-md-10 col-sm-12';
+      $isListView = true;
+    }
+  @endphp
+
   <div class="mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h5 class="mb-0">{{ __('adminstaticword.My') }} {{ __('adminstaticword.Courses') }}</h5>
@@ -372,83 +393,124 @@ use Carbon\Carbon;
     <div class="card-body pt-2">
       <div class="row gy-2">
 
-        @foreach($upcoming_course as $key=>$value)
-        <div class="col-lg-8 col-md-10 col-sm-12">
+        @foreach($upcoming_course as $key => $value)
+          <div class="{{ $cardColClass }}">
 
-          <div class="card shadow-sm mb-2">
-            <div class="d-flex align-items-center">
+            @php
+              $per = round($value->total_red_performance_percentage);
+              if($per <= 30) {
+                $bar = 'bg-danger';
+              } elseif($per <= 50) {
+                $bar = 'bg-warning';
+              } elseif($per <= 75) {
+                $bar = 'bg-info';
+              } else {
+                $bar = 'bg-success';
+              }
+            @endphp
 
-              <!-- IMAGE -->
-              <div class="flex-shrink-0"
-                  style="width: 140px; height: 140px;">
-                <a href="{{route('student.course.content',$value->id)}}">
-                  @if(!empty($value->preview_image) && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
-                    <img src="{{App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image)}}"
-                        class="w-100 h-100 rounded"
-                        alt="{{$value->title}}">
-                  @else
-                    {!! default_course_image('w-100 h-100 rounded') !!}
-                  @endif
-                </a>
-              </div>
+            @if($isListView)
+              <div class="card shadow-sm mb-2">
+                <div class="d-flex align-items-center">
 
-              <!-- CONTENT -->
-              <div class="flex-grow-1 p-3">
-
-                <!-- TITLE -->
-                <a href="{{route('student.course.content',$value->id)}}"
-                  class="fw-semibold d-block text-truncate">
-                  {{ str_limit($value->title, 100, '...') }}
-                </a>
-
-                <!-- DESCRIPTION -->
-                <p class="text-muted small mb-1 text-break">
-                  {{$value->detail}}
-                </p>
-
-                <!-- PROGRESS -->
-                @php
-                  $per = round($value->total_red_performance_percentage);
-                  if($per <= 30) $bar = 'bg-danger';
-                  elseif($per <= 50) $bar = 'bg-warning';
-                  elseif($per <= 75) $bar = 'bg-info';
-                  else $bar = 'bg-success';
-                @endphp
-
-                <div class="mt-4">
-
-                  <!-- Top Row: Progress + Button -->
-                  <div class="d-flex justify-content-between align-items-center">
-
-                    <!-- Left: Progress Label -->
-                    <div class="d-flex gap-2 align-items-center">
-                      <span class="text-muted small">Progress</span>
-                      <span class="text-muted small">{{$per}}%</span>
-                    </div>
-
-                    <!-- Right: Resume Button -->
-                    @if($per > 0 && $per < 100)
-                      <a href="{{route('student.course.content',$value->id)}}"
-                        class="btn btn-sm btn-primary">
-                        Resume
+                  @if($student_course_show_image == 'y')
+                    <div class="flex-shrink-0" style="width: 140px; height: 140px;">
+                      <a href="{{ route('student.course.content', $value->id) }}">
+                        @if(!empty($value->preview_image) && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
+                          <img src="{{ App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image) }}"
+                              class="w-100 h-100 rounded"
+                              alt="{{ $value->title }}">
+                        @else
+                          {!! default_course_image('w-100 h-100 rounded') !!}
+                        @endif
                       </a>
-                    @endif
+                    </div>
+                  @endif
 
-                  </div>
+                  <div class="flex-grow-1 p-3 {{ $student_course_show_image == 'n' ? 'w-100' : '' }}">
+                    <a href="{{ route('student.course.content', $value->id) }}"
+                       class="fw-semibold d-block text-truncate">
+                      {{ str_limit($value->title, 100, '...') }}
+                    </a>
 
-                  <!-- Progress Bar -->
-                  <div class="progress mt-1" style="height:5px;">
-                    <div class="progress-bar {{$bar}}" style="width: {{$per}}%;"></div>
+                    <p class="text-muted small mb-1 text-break">
+                      {{ $value->detail }}
+                    </p>
+
+                    <div class="mt-4">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex gap-2 align-items-center">
+                          <span class="text-muted small">Progress</span>
+                          <span class="text-muted small">{{ $per }}%</span>
+                        </div>
+
+                        @if($per > 0 && $per < 100)
+                          <a href="{{ route('student.course.content', $value->id) }}"
+                             class="btn btn-sm btn-primary">
+                            Resume
+                          </a>
+                        @endif
+                      </div>
+
+                      <div class="progress mt-1" style="height:5px;">
+                        <div class="progress-bar {{ $bar }}" style="width: {{ $per }}%;"></div>
+                      </div>
+                    </div>
                   </div>
 
                 </div>
-
               </div>
+            @else
+              <div class="card shadow-sm h-100">
+                @if($student_course_show_image == 'y')
+                  <div class="position-relative">
+                    <a href="{{ route('student.course.content', $value->id) }}">
+                      @if(!empty($value->preview_image) && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
+                        <img src="{{ App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image) }}"
+                            class="w-100 rounded-top"
+                            alt="{{ $value->title }}"
+                            style="height: 180px; object-fit: cover;">
+                      @else
+                        {!! default_course_image('w-100 rounded-top') !!}
+                      @endif
+                    </a>
+                  </div>
+                @endif
 
-            </div>
+                <div class="card-body d-flex flex-column">
+                  <a href="{{ route('student.course.content', $value->id) }}"
+                     class="fw-semibold d-block text-truncate mb-2">
+                    {{ str_limit($value->title, 80, '...') }}
+                  </a>
+
+                  <p class="text-muted small text-break mb-3">
+                    {{ str_limit(strip_tags($value->detail), 100, '...') }}
+                  </p>
+
+                  <div class="mt-auto">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div class="d-flex gap-2 align-items-center">
+                        <span class="text-muted small">Progress</span>
+                        <span class="text-muted small">{{ $per }}%</span>
+                      </div>
+
+                      @if($per > 0 && $per < 100)
+                        <a href="{{ route('student.course.content', $value->id) }}"
+                           class="btn btn-sm btn-primary">
+                          Resume
+                        </a>
+                      @endif
+                    </div>
+
+                    <div class="progress mt-1" style="height:5px;">
+                      <div class="progress-bar {{ $bar }}" style="width: {{ $per }}%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            @endif
+
           </div>
-
-        </div>
         @endforeach
 
       </div>
