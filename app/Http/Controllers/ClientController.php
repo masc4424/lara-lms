@@ -1362,6 +1362,7 @@ class ClientController extends Controller
               'student_layout' => 'nullable|in:vertical,horizontal',
               'student_course_card_layout' => 'nullable|in:list,grid-3,grid-4,grid-5,grid-6',
               'student_course_show_image' => 'nullable|in:y,n',
+              'student_course_filter_enable' => 'nullable|in:y,n',
           ];
 
           $messages = [
@@ -1459,6 +1460,7 @@ class ClientController extends Controller
                       ? $request->student_course_card_layout
                       : 'list',
                   'student_course_show_image' => isset($request->student_course_show_image) ? 'y' : 'n',
+                  'student_course_filter_enable' => isset($request->student_course_filter_enable) ? 'y' : 'n',
               ];
 
               if ($filename1 != '') {

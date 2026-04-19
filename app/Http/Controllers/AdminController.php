@@ -598,6 +598,9 @@ class AdminController extends Controller
                 $this->data['student_course_show_image'] =
                     $clientSetting->student_course_show_image ?? 'y';
 
+                $this->data['student_course_filter_enable'] =
+                    $clientSetting->student_course_filter_enable ?? 'y';
+
             $this->data['title'] = __('adminstaticword.Dashboard');
             return view(view_student.'.index',$this->data);
         }

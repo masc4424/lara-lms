@@ -197,7 +197,7 @@
                          class="sidebar col-12 col-lg-3 border rounded bg-light overflow-auto p-2"
                          style="height: 70vh;"></aside>
 
-                  <section class="stage col-12 col-lg-9">
+                  <section class="stage col-12 col-lg-12">
 
                     <div id="singleView" class="single-view hidden">
                       <div id="slideViewport" class="slide-viewport border rounded bg-light p-2">

@@ -1098,6 +1098,19 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                           </label>
                                         </div>
                                       </div>
+                                      <div class="col-md-6 mt-2">
+                                        <label class="form-label">Enable Course Search & Filter</label>
+                                        <div class="form-check">
+                                          <input type="checkbox"
+                                                class="form-check-input"
+                                                name="student_course_filter_enable"
+                                                value="y"
+                                                {{ isset($settings->student_course_filter_enable) && $settings->student_course_filter_enable == 'y' ? 'checked' : '' }}>
+                                          <label class="form-check-label">
+                                            Enable Search & Filter
+                                          </label>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
                                 </div>

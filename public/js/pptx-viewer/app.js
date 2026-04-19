@@ -2,21 +2,22 @@
   const state = {
     deck: null,
     current: 0,
-    mode: "single",
-    zoom: 1,
-    sidebarVisible: true
+    zoom: 1
   };
 
   const el = {
     input: document.getElementById("pptxInput"),
     openBundledBtn: document.getElementById("openBundledBtn"),
-    toggleSidebarBtn: document.getElementById("toggleSidebarBtn"),
-    singleModeBtn: document.getElementById("singleModeBtn"),
-    scrollModeBtn: document.getElementById("scrollModeBtn"),
+
+    // controls to KEEP
     zoomOutBtn: document.getElementById("zoomOutBtn"),
     zoomInBtn: document.getElementById("zoomInBtn"),
     zoomLabel: document.getElementById("zoomLabel"),
     counter: document.getElementById("counter"),
+    prevBtn: document.getElementById("prevBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+
+    // containers
     progressBar: document.getElementById("progressBar"),
     sidebar: document.getElementById("sidebar"),
     statusBox: document.getElementById("statusBox"),
@@ -24,8 +25,11 @@
     singleView: document.getElementById("singleView"),
     scrollView: document.getElementById("scrollView"),
     slideHost: document.getElementById("slideHost"),
-    prevBtn: document.getElementById("prevBtn"),
-    nextBtn: document.getElementById("nextBtn")
+
+    // controls to HIDE
+    toggleSidebarBtn: document.getElementById("toggleSidebarBtn"),
+    singleModeBtn: document.getElementById("singleModeBtn"),
+    scrollModeBtn: document.getElementById("scrollModeBtn")
   };
 
   function log(message) {
@@ -36,25 +40,43 @@
     return Math.min(Math.max(num, min), max);
   }
 
-  function setMode(mode) {
-    state.mode = mode;
+  function hideUnusedUI() {
+    // hide sidebar + sidebar button
+    if (el.sidebar) {
+      el.sidebar.classList.add("d-none");
+      el.sidebar.style.display = "none";
+    }
+    if (el.toggleSidebarBtn) {
+      el.toggleSidebarBtn.classList.add("d-none");
+      el.toggleSidebarBtn.style.display = "none";
+    }
 
+    // hide slide/scroll mode buttons
     if (el.singleModeBtn) {
-      el.singleModeBtn.classList.toggle("active", mode === "single");
-      el.singleModeBtn.classList.toggle("btn-primary", mode === "single");
-      el.singleModeBtn.classList.toggle("btn-outline-primary", mode !== "single");
+      el.singleModeBtn.classList.add("d-none");
+      el.singleModeBtn.style.display = "none";
     }
-
     if (el.scrollModeBtn) {
-      el.scrollModeBtn.classList.toggle("active", mode === "scroll");
-      el.scrollModeBtn.classList.toggle("btn-primary", mode === "scroll");
-      el.scrollModeBtn.classList.toggle("btn-outline-primary", mode !== "scroll");
+      el.scrollModeBtn.classList.add("d-none");
+      el.scrollModeBtn.style.display = "none";
     }
 
-    if (el.singleView) el.singleView.classList.toggle("hidden", mode !== "single");
-    if (el.scrollView) el.scrollView.classList.toggle("hidden", mode !== "scroll");
+    // hide scroll view fully
+    if (el.scrollView) {
+      el.scrollView.classList.add("hidden", "d-none");
+      el.scrollView.style.display = "none";
+    }
 
-    render();
+    // keep only single view
+    if (el.singleView) {
+      el.singleView.classList.remove("hidden", "d-none");
+      el.singleView.style.display = "";
+    }
+
+    // hide progress bar if you don't want it
+    if (el.progressBar && el.progressBar.parentElement) {
+      el.progressBar.parentElement.style.display = "none";
+    }
   }
 
   function updateTopbar() {
@@ -62,10 +84,6 @@
 
     if (el.counter) {
       el.counter.textContent = total ? `${state.current + 1} / ${total}` : "0 / 0";
-    }
-
-    if (el.progressBar) {
-      el.progressBar.style.width = total ? `${((state.current + 1) / total) * 100}%` : "0%";
     }
 
     if (el.zoomLabel) {
@@ -81,76 +99,28 @@
     }
   }
 
-  function renderSidebar() {
-    if (!el.sidebar) return;
-    el.sidebar.innerHTML = "";
-    if (!state.deck) return;
-
-    state.deck.slides.forEach((slide, index) => {
-      const item = document.createElement("div");
-      item.className = "thumb" + (index === state.current ? " active" : "") + " border rounded bg-white p-2 mb-2 cursor-pointer";
-      item.style.cursor = "pointer";
-
-      item.addEventListener("click", () => {
-        state.current = index;
-        render();
-      });
-
-      const thumbCanvas = PptxPhase1.renderThumbnail(slide, 160);
-      thumbCanvas.classList.add("img-fluid", "d-block", "mx-auto");
-
-      const label = document.createElement("div");
-      label.className = "thumb-label text-center small mt-2";
-      label.textContent = index + 1;
-
-      item.appendChild(thumbCanvas);
-      item.appendChild(label);
-      el.sidebar.appendChild(item);
-    });
-  }
-
   function renderSingle() {
     if (!state.deck || !el.slideHost) return;
+
     const slide = state.deck.slides[state.current];
+
+    el.slideHost.innerHTML = "";
+    el.slideHost.style.overflow = "auto";
+    el.slideHost.style.width = "100%";
+    el.slideHost.style.height = "100%";
+    el.slideHost.style.display = "flex";
+    el.slideHost.style.justifyContent = "center";
+    el.slideHost.style.alignItems = "flex-start";
+
     PptxPhase1.renderSlide(slide, el.slideHost, { scale: state.zoom });
   }
 
-  function renderScroll() {
-    if (!state.deck || !el.scrollView) return;
-
-    el.scrollView.innerHTML = "";
-
-    state.deck.slides.forEach((slide, index) => {
-      const card = document.createElement("div");
-      card.className = "scroll-card border rounded bg-white p-2 mb-3";
-      card.style.cursor = "pointer";
-
-      card.addEventListener("click", () => {
-        state.current = index;
-        setMode("single");
-      });
-
-      PptxPhase1.renderSlide(
-        slide,
-        card,
-        { scale: Math.min(1, Math.max(0.5, window.innerWidth / (slide.width + 100))) }
-      );
-
-      el.scrollView.appendChild(card);
-    });
-  }
-
   function render() {
+    hideUnusedUI();
     updateTopbar();
-    renderSidebar();
 
     if (!state.deck) return;
-
-    if (state.mode === "single") {
-      renderSingle();
-    } else {
-      renderScroll();
-    }
+    renderSingle();
   }
 
   async function openArrayBuffer(arrayBuffer, label) {
@@ -163,8 +133,14 @@
       state.zoom = 1;
 
       if (el.statusBox) el.statusBox.classList.add("hidden");
-      if (el.singleView) el.singleView.classList.remove("hidden");
-      if (el.scrollView) el.scrollView.classList.add("hidden");
+      if (el.singleView) {
+        el.singleView.classList.remove("hidden", "d-none");
+        el.singleView.style.display = "";
+      }
+      if (el.scrollView) {
+        el.scrollView.classList.add("hidden", "d-none");
+        el.scrollView.style.display = "none";
+      }
 
       render();
       log(`Loaded ${deck.slides.length} slides from ${label}.`);
@@ -191,7 +167,9 @@
     el.openBundledBtn.addEventListener("click", async () => {
       try {
         const res = await fetch("./presentation.pptx");
-        if (!res.ok) throw new Error("Bundled presentation.pptx could not be fetched. Open from a local server or use the file picker.");
+        if (!res.ok) {
+          throw new Error("Bundled presentation.pptx could not be fetched. Open from a local server or use the file picker.");
+        }
         await openArrayBuffer(await res.arrayBuffer(), "presentation.pptx");
       } catch (error) {
         log(error.message);
@@ -219,32 +197,16 @@
     window.PptxViewer.loadFromUrl(autoUrl);
   }
 
-  if (el.toggleSidebarBtn && el.sidebar) {
-    el.toggleSidebarBtn.addEventListener("click", () => {
-      state.sidebarVisible = !state.sidebarVisible;
-      el.sidebar.classList.toggle("collapsed", !state.sidebarVisible);
-      el.sidebar.classList.toggle("d-none", !state.sidebarVisible);
-    });
-  }
-
-  if (el.singleModeBtn) {
-    el.singleModeBtn.addEventListener("click", () => setMode("single"));
-  }
-
-  if (el.scrollModeBtn) {
-    el.scrollModeBtn.addEventListener("click", () => setMode("scroll"));
-  }
-
   if (el.zoomOutBtn) {
     el.zoomOutBtn.addEventListener("click", () => {
-      state.zoom = clamp(Number((state.zoom - 0.1).toFixed(2)), 0.4, 2);
+      state.zoom = clamp(Number((state.zoom - 0.1).toFixed(2)), 0.2, 3);
       render();
     });
   }
 
   if (el.zoomInBtn) {
     el.zoomInBtn.addEventListener("click", () => {
-      state.zoom = clamp(Number((state.zoom + 0.1).toFixed(2)), 0.4, 2);
+      state.zoom = clamp(Number((state.zoom + 0.1).toFixed(2)), 0.2, 3);
       render();
     });
   }
@@ -265,6 +227,14 @@
     });
   }
 
+  if (el.zoomLabel) {
+    el.zoomLabel.style.cursor = "pointer";
+    el.zoomLabel.addEventListener("click", () => {
+      state.zoom = 1;
+      render();
+    });
+  }
+
   document.addEventListener("keydown", (event) => {
     if (!state.deck) return;
 
@@ -277,5 +247,6 @@
     }
   });
 
+  hideUnusedUI();
   log("Ready. Choose a .pptx file to start.");
 })();

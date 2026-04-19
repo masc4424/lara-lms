@@ -386,28 +386,48 @@ use Carbon\Carbon;
   @endphp
 
   <div class="mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
       <h5 class="mb-0">{{ __('adminstaticword.My') }} {{ __('adminstaticword.Courses') }}</h5>
+
+      @if($student_course_filter_enable == 'y')
+        <div class="d-flex align-items-center gap-2">
+          <input type="text"
+                 id="courseSearch"
+                 class="form-control form-control-sm border-0 shadow-none"
+                 placeholder="Search..."
+                 style="width: 160px;">
+
+          <select id="courseFilter"
+                  class="form-select form-select-sm border-0 shadow-none select2"
+                  style="width: 140px;">
+            <option value="all">All</option>
+            <option value="inprogress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      @endif
     </div>
 
-    <div class="card-body pt-2">
+    <div class="card-body pt-2 px-0">
       <div class="row gy-2">
 
         @foreach($upcoming_course as $key => $value)
-          <div class="{{ $cardColClass }}">
+          @php
+            $per = round($value->total_red_performance_percentage);
+            if($per <= 30) {
+              $bar = 'bg-danger';
+            } elseif($per <= 50) {
+              $bar = 'bg-warning';
+            } elseif($per <= 75) {
+              $bar = 'bg-info';
+            } else {
+              $bar = 'bg-success';
+            }
+          @endphp
 
-            @php
-              $per = round($value->total_red_performance_percentage);
-              if($per <= 30) {
-                $bar = 'bg-danger';
-              } elseif($per <= 50) {
-                $bar = 'bg-warning';
-              } elseif($per <= 75) {
-                $bar = 'bg-info';
-              } else {
-                $bar = 'bg-success';
-              }
-            @endphp
+          <div class="{{ $cardColClass }} course-item"
+               data-title="{{ strtolower($value->title) }}"
+               data-progress="{{ $per }}">
 
             @if($isListView)
               <div class="card shadow-sm mb-2">
@@ -418,8 +438,8 @@ use Carbon\Carbon;
                       <a href="{{ route('student.course.content', $value->id) }}">
                         @if(!empty($value->preview_image) && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
                           <img src="{{ App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image) }}"
-                              class="w-100 h-100 rounded"
-                              alt="{{ $value->title }}">
+                               class="w-100 h-100 rounded"
+                               alt="{{ $value->title }}">
                         @else
                           {!! default_course_image('w-100 h-100 rounded') !!}
                         @endif
@@ -467,9 +487,9 @@ use Carbon\Carbon;
                     <a href="{{ route('student.course.content', $value->id) }}">
                       @if(!empty($value->preview_image) && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
                         <img src="{{ App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image) }}"
-                            class="w-100 rounded-top"
-                            alt="{{ $value->title }}"
-                            style="height: 180px; object-fit: cover;">
+                             class="w-100 rounded-top"
+                             alt="{{ $value->title }}"
+                             style="height: 180px; object-fit: cover;">
                       @else
                         {!! default_course_image('w-100 rounded-top') !!}
                       @endif
@@ -484,7 +504,7 @@ use Carbon\Carbon;
                   </a>
 
                   <p class="text-muted small text-break mb-3">
-                    {{ str_limit(strip_tags($value->detail), 100, '...') }}
+                    {{ str_limit(strip_tags($value->detail), 50, '...') }}
                   </p>
 
                   <div class="mt-auto">
@@ -493,17 +513,25 @@ use Carbon\Carbon;
                         <span class="text-muted small">Progress</span>
                         <span class="text-muted small">{{ $per }}%</span>
                       </div>
-
-                      @if($per > 0 && $per < 100)
-                        <a href="{{ route('student.course.content', $value->id) }}"
-                           class="btn btn-sm btn-primary">
-                          Resume
-                        </a>
-                      @endif
                     </div>
 
                     <div class="progress mt-1" style="height:5px;">
                       <div class="progress-bar {{ $bar }}" style="width: {{ $per }}%;"></div>
+                    </div>
+                      <div class="text-center mt-2">
+                        @if($per == 0)
+                          <a href="{{ route('student.course.content', $value->id) }}"
+                            class="btn btn-sm btn-primary">
+                            Start
+                          </a>
+
+                        @elseif($per > 0 && $per < 100)
+                          <a href="{{ route('student.course.content', $value->id) }}"
+                            class="btn btn-sm btn-primary">
+                            Resume
+                          </a>
+                        @endif
+
                     </div>
                   </div>
                 </div>
@@ -585,6 +613,40 @@ use Carbon\Carbon;
         console.log("Error:", error.responseJSON);
       }
     });
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("courseSearch");
+    const filterSelect = document.getElementById("courseFilter");
+
+    function filterCourses() {
+      const searchValue = searchInput ? searchInput.value.toLowerCase() : '';
+      const filterValue = filterSelect ? filterSelect.value : 'all';
+
+      document.querySelectorAll(".course-item").forEach(card => {
+        const title = card.getAttribute("data-title") || '';
+        const progress = parseInt(card.getAttribute("data-progress") || '0');
+
+        let matchSearch = title.includes(searchValue);
+        let matchFilter = true;
+
+        if (filterValue === "inprogress") {
+          matchFilter = (progress > 0 && progress < 100);
+        } else if (filterValue === "completed") {
+          matchFilter = (progress === 100);
+        }
+
+        card.style.display = (matchSearch && matchFilter) ? "" : "none";
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", filterCourses);
+    }
+
+    if (filterSelect) {
+      filterSelect.addEventListener("change", filterCourses);
+    }
   });
 </script>
 @endsection
