@@ -411,7 +411,39 @@ use Carbon\Carbon;
     <div class="card-body pt-2 px-0">
       <div class="row gy-2">
 
-        @foreach($upcoming_course as $key => $value)
+        @php
+          $sortLogic = $student_course_arrangement_logic ?? 'display_order';
+
+          $sortedUpcomingCourse = collect($upcoming_course);
+
+          if ($sortLogic === 'display_order') {
+              $sortedUpcomingCourse = $sortedUpcomingCourse
+                  ->sortBy(function ($course) {
+                      return (int) (optional($course->course_info)->course_display_order ?? 999999);
+                  })
+                  ->values();
+          } elseif ($sortLogic === 'due_date') {
+              $sortedUpcomingCourse = $sortedUpcomingCourse
+                  ->sortBy(function ($course) {
+                      $progress = round($course->total_red_performance_percentage);
+
+                      if ($progress >= 100) {
+                          return '9999-12-31';
+                      }
+
+                      $dueDate = optional($course->course_info)->course_due_date;
+
+                      return $dueDate
+                          ? \Carbon\Carbon::parse($dueDate)->format('Y-m-d')
+                          : '9999-12-31';
+                  })
+                  ->values();
+          } else {
+              $sortedUpcomingCourse = $sortedUpcomingCourse->values();
+          }
+        @endphp
+
+        @foreach($sortedUpcomingCourse as $key => $value)
           @php
             $per = round($value->total_red_performance_percentage);
             if($per <= 30) {
@@ -457,18 +489,91 @@ use Carbon\Carbon;
                       {{ $value->detail }}
                     </p>
 
+                    <div class="d-flex justify-content-between small text-muted mt-2">
+                      @if(optional($value->course_info)->course_duration)
+                        <span>
+                          ⏱ {{ $value->course_info->course_duration }} min
+                        </span>
+                      @endif
+
+                      @if(optional($value->course_info)->course_due_date)
+                        <span>
+                          📅 {{ \Carbon\Carbon::parse($value->course_info->course_due_date)->format('d M') }}
+                        </span>
+                      @endif
+                    </div>
+
+                    @php
+                      $buttonClass = 'btn-primary';
+
+                      $buttonColorEnabled = ($student_course_button_color_enable ?? 'n') === 'y';
+                      $buttonColorLogic = $student_course_button_color_logic ?? 'no_color';
+
+                      if ($buttonColorEnabled) {
+                          if ($buttonColorLogic === 'due_date') {
+                              if ($per >= 100) {
+                                  $buttonClass = 'btn-success';
+                              } elseif (optional($value->course_info)->course_due_date) {
+
+                                  $today = \Carbon\Carbon::today();
+                                  $due = \Carbon\Carbon::parse($value->course_info->course_due_date);
+                                  $monthsLeft = $today->diffInMonths($due, false);
+                                  if ($monthsLeft <= 1) {
+                                      $buttonClass = 'btn-danger';
+                                  } elseif ($monthsLeft <= 6) {
+                                      $buttonClass = 'btn-warning';
+                                  } elseif ($monthsLeft <= 12) {
+                                      $buttonClass = 'btn-secondary';
+                                  } else {
+                                      $buttonClass = 'btn-dark';
+                                  }
+                              }
+                          } elseif ($buttonColorLogic === 'progress') {
+                              if ($per >= 100) {
+                                  $buttonClass = 'btn-success';
+                              } elseif ($per > 0) {
+                                  $buttonClass = 'btn-warning';
+                              } else {
+                                  $buttonClass = 'btn-primary';
+                              }
+                          } else {
+                              $buttonClass = 'btn-primary';
+                          }
+                      }
+                    @endphp
+
                     <div class="mt-4">
                       <div class="d-flex justify-content-between align-items-center">
                         <div class="d-flex gap-2 align-items-center">
                           <span class="text-muted small">Progress</span>
                           <span class="text-muted small">{{ $per }}%</span>
                         </div>
-
-                        @if($per > 0 && $per < 100)
+                        @if($per == 0)
                           <a href="{{ route('student.course.content', $value->id) }}"
-                             class="btn btn-sm btn-primary">
+                            class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
+                            Start
+                          </a>
+                        @elseif($per > 0 && $per < 100)
+                          <a href="{{ route('student.course.content', $value->id) }}"
+                            class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
                             Resume
                           </a>
+                        @elseif($per >= 100)
+                          @php
+                            $cert = $course_certificate_map[$value->id] ?? null;
+                          @endphp
+
+                          @if($cert && !empty($cert['view_url']))
+                            <a href="{{ $cert['view_url'] }}"
+                              target="_blank"
+                              class="btn btn-sm btn-success">
+                              Certificate
+                            </a>
+                          @else
+                            <button class="btn btn-sm btn-secondary disabled">
+                              Certificate
+                            </button>
+                          @endif
                         @endif
                       </div>
 
@@ -481,7 +586,52 @@ use Carbon\Carbon;
                 </div>
               </div>
             @else
-              <div class="card shadow-sm h-100">
+              @php
+                $showBorder = ($student_course_display_border ?? 'y') === 'y';
+                $logic = $student_course_border_color_logic ?? 'due_date';
+
+                $progress = round($value->total_red_performance_percentage);
+                $dueDate = optional($value->course_info)->course_due_date;
+
+                $borderClass = 'border-dark';
+
+                if ($showBorder) {
+
+                    if ($logic === 'due_date') {
+
+                        if ($progress >= 100) {
+                            $borderClass = 'border-success';
+                        } elseif ($dueDate) {
+                            $today = \Carbon\Carbon::today();
+                            $due = \Carbon\Carbon::parse($dueDate);
+                            $monthsLeft = $today->diffInMonths($due, false);
+
+                            if ($monthsLeft <= 1) {
+                                $borderClass = 'border-danger';
+                            } elseif ($monthsLeft <= 6) {
+                                $borderClass = 'border-warning';
+                            } elseif ($monthsLeft <= 12) {
+                                $borderClass = 'border-secondary';
+                            }
+                        }
+
+                    } else {
+
+                        // Progress logic
+                        if ($progress >= 100) {
+                            $borderClass = 'border-success';
+                        } elseif ($progress > 0) {
+                            $borderClass = 'border-warning';
+                        }
+                    }
+
+                } else {
+                    $borderClass = ''; // no border
+                }
+              @endphp
+
+              <div class="card shadow-none h-100 {{ $borderClass }}"
+                  style="{{ $showBorder ? 'border-left-width: 4px;' : '' }}">
                 @if($student_course_show_image == 'y')
                   <div class="position-relative">
                     <a href="{{ route('student.course.content', $value->id) }}">
@@ -507,6 +657,22 @@ use Carbon\Carbon;
                     {{ str_limit(strip_tags($value->detail), 50, '...') }}
                   </p>
 
+                  <div class="small text-muted mb-2">
+                    @php
+                      $dueDate = optional($value->course_info)->course_due_date;
+                    @endphp
+                    @if($dueDate)
+                      <div class="mb-2">
+                        📅 Due {{ \Carbon\Carbon::parse($dueDate)->format('d F, Y') }}
+                      </div>
+                    @endif
+                    @if(optional($value->course_info)->course_duration)
+                      <div>
+                        ⏱ {{ $value->course_info->course_duration }} min
+                      </div>
+                    @endif
+                  </div>
+
                   <div class="mt-auto">
                     <div class="d-flex justify-content-between align-items-center">
                       <div class="d-flex gap-2 align-items-center">
@@ -518,20 +684,74 @@ use Carbon\Carbon;
                     <div class="progress mt-1" style="height:5px;">
                       <div class="progress-bar {{ $bar }}" style="width: {{ $per }}%;"></div>
                     </div>
-                      <div class="text-center mt-2">
-                        @if($per == 0)
-                          <a href="{{ route('student.course.content', $value->id) }}"
-                            class="btn btn-sm btn-primary">
-                            Start
-                          </a>
 
-                        @elseif($per > 0 && $per < 100)
-                          <a href="{{ route('student.course.content', $value->id) }}"
-                            class="btn btn-sm btn-primary">
-                            Resume
+                    @php
+                      $buttonClass = 'btn-primary';
+
+                      $buttonColorEnabled = ($student_course_button_color_enable ?? 'n') === 'y';
+                      $buttonColorLogic = $student_course_button_color_logic ?? 'no_color';
+
+                      if ($buttonColorEnabled) {
+                          if ($buttonColorLogic === 'due_date') {
+                              if ($per >= 100) {
+                                  $buttonClass = 'btn-success';
+                              } elseif (optional($value->course_info)->course_due_date) {
+
+                                  $today = \Carbon\Carbon::today();
+                                  $due = \Carbon\Carbon::parse($value->course_info->course_due_date);
+                                  $monthsLeft = $today->diffInMonths($due, false);
+                                  if ($monthsLeft <= 1) {
+                                      $buttonClass = 'btn-danger';
+                                  } elseif ($monthsLeft <= 6) {
+                                      $buttonClass = 'btn-warning';
+                                  } elseif ($monthsLeft <= 12) {
+                                      $buttonClass = 'btn-secondary';
+                                  } else {
+                                      $buttonClass = 'btn-dark';
+                                  }
+                              }
+                          } elseif ($buttonColorLogic === 'progress') {
+                              if ($per >= 100) {
+                                  $buttonClass = 'btn-success';
+                              } elseif ($per > 0) {
+                                  $buttonClass = 'btn-warning';
+                              } else {
+                                  $buttonClass = 'btn-primary';
+                              }
+                          } else {
+                              $buttonClass = 'btn-primary';
+                          }
+                      }
+                    @endphp
+
+                    <div class="text-center mt-2">
+                      @if($per == 0)
+                        <a href="{{ route('student.course.content', $value->id) }}"
+                          class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
+                          Start
+                        </a>
+                      @elseif($per > 0 && $per < 100)
+                        <a href="{{ route('student.course.content', $value->id) }}"
+                          class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
+                          Resume
+                        </a>
+                      @elseif($per >= 100)
+                        @php
+                          $cert = $course_certificate_map[$value->id] ?? null;
+                        @endphp
+
+                        @if($cert && !empty($cert['view_url']))
+                          <a href="{{ $cert['view_url'] }}"
+                            target="_blank"
+                            class="btn btn-sm btn-success">
+                            Certificate
                           </a>
+                        @else
+                          <button class="btn btn-sm btn-secondary disabled">
+                            Certificate
+                          </button>
                         @endif
-
+                      @endif
                     </div>
                   </div>
                 </div>

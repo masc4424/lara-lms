@@ -1111,6 +1111,95 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                           </label>
                                         </div>
                                       </div>
+                                      <div class="row mt-3">
+                                        <div class="col-md-4">
+                                          <label class="form-label">Display Border</label>
+                                          <div class="form-check mt-2">
+                                            <input
+                                              class="form-check-input"
+                                              type="checkbox"
+                                              name="student_course_display_border"
+                                              value="y"
+                                              id="student_course_display_border"
+                                              {{ (isset($settings->student_course_display_border) && $settings->student_course_display_border == 'y') ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="student_course_display_border">
+                                              Enable Card Border
+                                            </label>
+                                          </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                          <label for="student_course_border_color_logic">Border Color Logic</label>
+                                          <select
+                                            id="student_course_border_color_logic"
+                                            name="student_course_border_color_logic"
+                                            class="form-select select2"
+                                            data-allow-clear="true"
+                                            data-placeholder="Select Border Color Logic">
+                                            <option value="">Select Border Color Logic</option>
+                                            <option value="due_date" {{ (isset($settings->student_course_border_color_logic) && $settings->student_course_border_color_logic == 'due_date') ? 'selected' : '' }}>
+                                              Due Date
+                                            </option>
+                                            <option value="progress" {{ (isset($settings->student_course_border_color_logic) && $settings->student_course_border_color_logic == 'progress') ? 'selected' : '' }}>
+                                              Progress
+                                            </option>
+                                          </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                          <label for="student_course_arrangement_logic">Card Arrangement</label>
+                                          <select
+                                            id="student_course_arrangement_logic"
+                                            name="student_course_arrangement_logic"
+                                            class="form-select select2"
+                                            data-allow-clear="true"
+                                            data-placeholder="Select Card Arrangement">
+                                            <option value="">Select Card Arrangement</option>
+                                            <option value="display_order" {{ (isset($settings->student_course_arrangement_logic) && $settings->student_course_arrangement_logic == 'display_order') ? 'selected' : '' }}>
+                                              Card Order
+                                            </option>
+                                            <option value="due_date" {{ (isset($settings->student_course_arrangement_logic) && $settings->student_course_arrangement_logic == 'due_date') ? 'selected' : '' }}>
+                                              Due Date
+                                            </option>
+                                            <option value="no_order" 
+                                              {{ (isset($settings->student_course_arrangement_logic) && $settings->student_course_arrangement_logic == 'no_order') ? 'selected' : '' }}>
+                                              No Order
+                                            </option>
+                                          </select>
+                                        </div>
+                                      </div>
+                                      <div class="row mt-3">
+                                        <div class="col-md-6">
+                                          <label class="form-label">Enable Button Color</label>
+                                          <div class="form-check mt-2">
+                                            <input
+                                              class="form-check-input"
+                                              type="checkbox"
+                                              name="student_course_button_color_enable"
+                                              value="y"
+                                              id="student_course_button_color_enable"
+                                              {{ (isset($settings->student_course_button_color_enable) && $settings->student_course_button_color_enable == 'y') ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="student_course_button_color_enable">
+                                              Enable Start / Resume Button Color
+                                            </label>
+                                          </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                          <label for="student_course_button_color_logic">Button Color Logic</label>
+                                          <select
+                                            id="student_course_button_color_logic"
+                                            name="student_course_button_color_logic"
+                                            class="form-select select2">
+                                            <option value="no_color" {{ (isset($settings->student_course_button_color_logic) && $settings->student_course_button_color_logic == 'no_color') ? 'selected' : '' }}>
+                                              No Color
+                                            </option>
+                                            <option value="due_date" {{ (isset($settings->student_course_button_color_logic) && $settings->student_course_button_color_logic == 'due_date') ? 'selected' : '' }}>
+                                              Due Date
+                                            </option>
+                                            <option value="progress" {{ (isset($settings->student_course_button_color_logic) && $settings->student_course_button_color_logic == 'progress') ? 'selected' : '' }}>
+                                              Progress
+                                            </option>
+                                          </select>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
                                 </div>

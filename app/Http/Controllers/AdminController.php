@@ -508,11 +508,19 @@ class AdminController extends Controller
                 $per_formance = DB::select('call test_student_course_performance_course_id('.$value->id.','.Auth::User()->id.')');
                 $value->total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage;
 
+                $courseInfo = DB::table('adm_mst_courses')
+                    ->where('mst_courses_id', $value->mst_courses_id)
+                    ->select('course_duration', 'course_due_date', 'course_display_order')
+                    ->first();
+
+                $value->course_info = $courseInfo;
+
+                $this->data['upcoming_course'][] = $value;
                 // Only add courses that are not 100% complete
-                if(round($value->total_red_performance_percentage) < 100)
-                {
-                    $this->data['upcoming_course'][] = $value;
-                }
+                // if(round($value->total_red_performance_percentage) < 100)
+                // {
+                //     $this->data['upcoming_course'][] = $value;
+                // }
             }
 
             
@@ -587,6 +595,21 @@ class AdminController extends Controller
                 $this->data['published_certificates_map'] = $this->data['certificates']
                     ->pluck('ind_student_certification_id', 'course_id')
                     ->toArray();
+
+                $this->data['course_certificate_map'] = StudentCertification::from('adm_mst_ind_course_student_certification as isc')
+                    ->where('isc.is_publish', 'y')
+                    ->where('isc.client_id', Auth::user()->client_id)
+                    ->where('isc.student_id', Auth::user()->id)
+                    ->select(
+                        'isc.course_id',
+                        'isc.view_url',
+                        'isc.download_url',
+                        'isc.publish_date'
+                    )
+                    ->get()
+                    ->keyBy('course_id')
+                    ->toArray();
+
                 $clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
                     ->where('is_active','y')
                     ->first();
@@ -600,6 +623,21 @@ class AdminController extends Controller
 
                 $this->data['student_course_filter_enable'] =
                     $clientSetting->student_course_filter_enable ?? 'y';
+                
+                $this->data['student_course_display_border'] =
+                    $clientSetting->student_course_display_border ?? 'y';
+
+                $this->data['student_course_border_color_logic'] =
+                    $clientSetting->student_course_border_color_logic ?? 'progress';
+
+                $this->data['student_course_arrangement_logic'] =
+                    $clientSetting->student_course_arrangement_logic ?? 'no_order';
+
+                $this->data['student_course_button_color_enable'] =
+                    $clientSetting->student_course_button_color_enable ?? 'n';
+
+                $this->data['student_course_button_color_logic'] =
+                    $clientSetting->student_course_button_color_logic ?? 'no_color';
 
             $this->data['title'] = __('adminstaticword.Dashboard');
             return view(view_student.'.index',$this->data);
