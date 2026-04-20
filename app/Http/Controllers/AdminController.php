@@ -508,11 +508,19 @@ class AdminController extends Controller
                 $per_formance = DB::select('call test_student_course_performance_course_id('.$value->id.','.Auth::User()->id.')');
                 $value->total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage;
 
+                $courseInfo = DB::table('adm_mst_courses')
+                    ->where('mst_courses_id', $value->mst_courses_id)
+                    ->select('course_duration', 'course_due_date', 'course_display_order')
+                    ->first();
+
+                $value->course_info = $courseInfo;
+
+                $this->data['upcoming_course'][] = $value;
                 // Only add courses that are not 100% complete
-                if(round($value->total_red_performance_percentage) < 100)
-                {
-                    $this->data['upcoming_course'][] = $value;
-                }
+                // if(round($value->total_red_performance_percentage) < 100)
+                // {
+                //     $this->data['upcoming_course'][] = $value;
+                // }
             }
 
             
@@ -600,6 +608,15 @@ class AdminController extends Controller
 
                 $this->data['student_course_filter_enable'] =
                     $clientSetting->student_course_filter_enable ?? 'y';
+                
+                $this->data['student_course_display_border'] =
+                    $clientSetting->student_course_display_border ?? 'y';
+
+                $this->data['student_course_border_color_logic'] =
+                    $clientSetting->student_course_border_color_logic ?? 'progress';
+
+                $this->data['student_course_arrangement_logic'] =
+                    $clientSetting->student_course_arrangement_logic ?? 'no_order';
 
             $this->data['title'] = __('adminstaticword.Dashboard');
             return view(view_student.'.index',$this->data);

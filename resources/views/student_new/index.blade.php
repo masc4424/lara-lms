@@ -411,7 +411,39 @@ use Carbon\Carbon;
     <div class="card-body pt-2 px-0">
       <div class="row gy-2">
 
-        @foreach($upcoming_course as $key => $value)
+        @php
+          $sortLogic = $student_course_arrangement_logic ?? 'display_order';
+
+          $sortedUpcomingCourse = collect($upcoming_course);
+
+          if ($sortLogic === 'display_order') {
+              $sortedUpcomingCourse = $sortedUpcomingCourse
+                  ->sortBy(function ($course) {
+                      return (int) (optional($course->course_info)->course_display_order ?? 999999);
+                  })
+                  ->values();
+          } elseif ($sortLogic === 'due_date') {
+              $sortedUpcomingCourse = $sortedUpcomingCourse
+                  ->sortBy(function ($course) {
+                      $progress = round($course->total_red_performance_percentage);
+
+                      if ($progress >= 100) {
+                          return '9999-12-31';
+                      }
+
+                      $dueDate = optional($course->course_info)->course_due_date;
+
+                      return $dueDate
+                          ? \Carbon\Carbon::parse($dueDate)->format('Y-m-d')
+                          : '9999-12-31';
+                  })
+                  ->values();
+          } else {
+              $sortedUpcomingCourse = $sortedUpcomingCourse->values();
+          }
+        @endphp
+
+        @foreach($sortedUpcomingCourse as $key => $value)
           @php
             $per = round($value->total_red_performance_percentage);
             if($per <= 30) {
@@ -457,6 +489,20 @@ use Carbon\Carbon;
                       {{ $value->detail }}
                     </p>
 
+                    <div class="d-flex justify-content-between small text-muted mt-2">
+                      @if(optional($value->course_info)->course_duration)
+                        <span>
+                          ⏱ {{ $value->course_info->course_duration }} min
+                        </span>
+                      @endif
+
+                      @if(optional($value->course_info)->course_due_date)
+                        <span>
+                          📅 {{ \Carbon\Carbon::parse($value->course_info->course_due_date)->format('d M') }}
+                        </span>
+                      @endif
+                    </div>
+
                     <div class="mt-4">
                       <div class="d-flex justify-content-between align-items-center">
                         <div class="d-flex gap-2 align-items-center">
@@ -481,7 +527,52 @@ use Carbon\Carbon;
                 </div>
               </div>
             @else
-              <div class="card shadow-sm h-100">
+              @php
+                $showBorder = ($student_course_display_border ?? 'y') === 'y';
+                $logic = $student_course_border_color_logic ?? 'due_date';
+
+                $progress = round($value->total_red_performance_percentage);
+                $dueDate = optional($value->course_info)->course_due_date;
+
+                $borderClass = 'border-dark';
+
+                if ($showBorder) {
+
+                    if ($logic === 'due_date') {
+
+                        if ($progress >= 100) {
+                            $borderClass = 'border-success';
+                        } elseif ($dueDate) {
+                            $today = \Carbon\Carbon::today();
+                            $due = \Carbon\Carbon::parse($dueDate);
+                            $monthsLeft = $today->diffInMonths($due, false);
+
+                            if ($monthsLeft <= 1) {
+                                $borderClass = 'border-danger';
+                            } elseif ($monthsLeft <= 6) {
+                                $borderClass = 'border-warning';
+                            } elseif ($monthsLeft <= 12) {
+                                $borderClass = 'border-secondary';
+                            }
+                        }
+
+                    } else {
+
+                        // Progress logic
+                        if ($progress >= 100) {
+                            $borderClass = 'border-success';
+                        } elseif ($progress > 0) {
+                            $borderClass = 'border-warning';
+                        }
+                    }
+
+                } else {
+                    $borderClass = ''; // no border
+                }
+              @endphp
+
+              <div class="card shadow-none h-100 {{ $borderClass }}"
+                  style="{{ $showBorder ? 'border-left-width: 4px;' : '' }}">
                 @if($student_course_show_image == 'y')
                   <div class="position-relative">
                     <a href="{{ route('student.course.content', $value->id) }}">
@@ -506,6 +597,22 @@ use Carbon\Carbon;
                   <p class="text-muted small text-break mb-3">
                     {{ str_limit(strip_tags($value->detail), 50, '...') }}
                   </p>
+
+                  <div class="small text-muted mb-2">
+                    @php
+                      $dueDate = optional($value->course_info)->course_due_date;
+                    @endphp
+                    @if($dueDate)
+                      <div class="mb-2">
+                        📅 Due {{ \Carbon\Carbon::parse($dueDate)->format('d M') }}
+                      </div>
+                    @endif
+                    @if(optional($value->course_info)->course_duration)
+                      <div>
+                        ⏱ {{ $value->course_info->course_duration }} min
+                      </div>
+                    @endif
+                  </div>
 
                   <div class="mt-auto">
                     <div class="d-flex justify-content-between align-items-center">
