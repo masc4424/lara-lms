@@ -503,18 +503,77 @@ use Carbon\Carbon;
                       @endif
                     </div>
 
+                    @php
+                      $buttonClass = 'btn-primary';
+
+                      $buttonColorEnabled = ($student_course_button_color_enable ?? 'n') === 'y';
+                      $buttonColorLogic = $student_course_button_color_logic ?? 'no_color';
+
+                      if ($buttonColorEnabled) {
+                          if ($buttonColorLogic === 'due_date') {
+                              if ($per >= 100) {
+                                  $buttonClass = 'btn-success';
+                              } elseif (optional($value->course_info)->course_due_date) {
+
+                                  $today = \Carbon\Carbon::today();
+                                  $due = \Carbon\Carbon::parse($value->course_info->course_due_date);
+                                  $monthsLeft = $today->diffInMonths($due, false);
+                                  if ($monthsLeft <= 1) {
+                                      $buttonClass = 'btn-danger';
+                                  } elseif ($monthsLeft <= 6) {
+                                      $buttonClass = 'btn-warning';
+                                  } elseif ($monthsLeft <= 12) {
+                                      $buttonClass = 'btn-secondary';
+                                  } else {
+                                      $buttonClass = 'btn-dark';
+                                  }
+                              }
+                          } elseif ($buttonColorLogic === 'progress') {
+                              if ($per >= 100) {
+                                  $buttonClass = 'btn-success';
+                              } elseif ($per > 0) {
+                                  $buttonClass = 'btn-warning';
+                              } else {
+                                  $buttonClass = 'btn-primary';
+                              }
+                          } else {
+                              $buttonClass = 'btn-primary';
+                          }
+                      }
+                    @endphp
+
                     <div class="mt-4">
                       <div class="d-flex justify-content-between align-items-center">
                         <div class="d-flex gap-2 align-items-center">
                           <span class="text-muted small">Progress</span>
                           <span class="text-muted small">{{ $per }}%</span>
                         </div>
-
-                        @if($per > 0 && $per < 100)
+                        @if($per == 0)
                           <a href="{{ route('student.course.content', $value->id) }}"
-                             class="btn btn-sm btn-primary">
+                            class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
+                            Start
+                          </a>
+                        @elseif($per > 0 && $per < 100)
+                          <a href="{{ route('student.course.content', $value->id) }}"
+                            class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
                             Resume
                           </a>
+                        @elseif($per >= 100)
+                          @php
+                            $cert = $course_certificate_map[$value->id] ?? null;
+                          @endphp
+
+                          @if($cert && !empty($cert['view_url']))
+                            <a href="{{ $cert['view_url'] }}"
+                              target="_blank"
+                              class="btn btn-sm btn-success">
+                              Certificate
+                            </a>
+                          @else
+                            <button class="btn btn-sm btn-secondary disabled">
+                              Certificate
+                            </button>
+                          @endif
                         @endif
                       </div>
 
@@ -604,7 +663,7 @@ use Carbon\Carbon;
                     @endphp
                     @if($dueDate)
                       <div class="mb-2">
-                        📅 Due {{ \Carbon\Carbon::parse($dueDate)->format('d M') }}
+                        📅 Due {{ \Carbon\Carbon::parse($dueDate)->format('d F, Y') }}
                       </div>
                     @endif
                     @if(optional($value->course_info)->course_duration)
@@ -625,20 +684,74 @@ use Carbon\Carbon;
                     <div class="progress mt-1" style="height:5px;">
                       <div class="progress-bar {{ $bar }}" style="width: {{ $per }}%;"></div>
                     </div>
-                      <div class="text-center mt-2">
-                        @if($per == 0)
-                          <a href="{{ route('student.course.content', $value->id) }}"
-                            class="btn btn-sm btn-primary">
-                            Start
-                          </a>
 
-                        @elseif($per > 0 && $per < 100)
-                          <a href="{{ route('student.course.content', $value->id) }}"
-                            class="btn btn-sm btn-primary">
-                            Resume
+                    @php
+                      $buttonClass = 'btn-primary';
+
+                      $buttonColorEnabled = ($student_course_button_color_enable ?? 'n') === 'y';
+                      $buttonColorLogic = $student_course_button_color_logic ?? 'no_color';
+
+                      if ($buttonColorEnabled) {
+                          if ($buttonColorLogic === 'due_date') {
+                              if ($per >= 100) {
+                                  $buttonClass = 'btn-success';
+                              } elseif (optional($value->course_info)->course_due_date) {
+
+                                  $today = \Carbon\Carbon::today();
+                                  $due = \Carbon\Carbon::parse($value->course_info->course_due_date);
+                                  $monthsLeft = $today->diffInMonths($due, false);
+                                  if ($monthsLeft <= 1) {
+                                      $buttonClass = 'btn-danger';
+                                  } elseif ($monthsLeft <= 6) {
+                                      $buttonClass = 'btn-warning';
+                                  } elseif ($monthsLeft <= 12) {
+                                      $buttonClass = 'btn-secondary';
+                                  } else {
+                                      $buttonClass = 'btn-dark';
+                                  }
+                              }
+                          } elseif ($buttonColorLogic === 'progress') {
+                              if ($per >= 100) {
+                                  $buttonClass = 'btn-success';
+                              } elseif ($per > 0) {
+                                  $buttonClass = 'btn-warning';
+                              } else {
+                                  $buttonClass = 'btn-primary';
+                              }
+                          } else {
+                              $buttonClass = 'btn-primary';
+                          }
+                      }
+                    @endphp
+
+                    <div class="text-center mt-2">
+                      @if($per == 0)
+                        <a href="{{ route('student.course.content', $value->id) }}"
+                          class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
+                          Start
+                        </a>
+                      @elseif($per > 0 && $per < 100)
+                        <a href="{{ route('student.course.content', $value->id) }}"
+                          class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
+                          Resume
+                        </a>
+                      @elseif($per >= 100)
+                        @php
+                          $cert = $course_certificate_map[$value->id] ?? null;
+                        @endphp
+
+                        @if($cert && !empty($cert['view_url']))
+                          <a href="{{ $cert['view_url'] }}"
+                            target="_blank"
+                            class="btn btn-sm btn-success">
+                            Certificate
                           </a>
+                        @else
+                          <button class="btn btn-sm btn-secondary disabled">
+                            Certificate
+                          </button>
                         @endif
-
+                      @endif
                     </div>
                   </div>
                 </div>

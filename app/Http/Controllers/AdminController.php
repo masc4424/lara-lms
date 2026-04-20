@@ -595,6 +595,21 @@ class AdminController extends Controller
                 $this->data['published_certificates_map'] = $this->data['certificates']
                     ->pluck('ind_student_certification_id', 'course_id')
                     ->toArray();
+                $this->data['course_certificate_map'] = StudentCertification::from('adm_mst_ind_course_student_certification as isc')
+                    ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
+                    ->where('isc.is_publish', 'y')
+                    ->where('isc.client_id', Auth::user()->client_id)
+                    ->where('cs.user_id', Auth::user()->id)
+                    ->select(
+                        'cs.course_id',
+                        'isc.view_url',
+                        'isc.download_url',
+                        'isc.publish_date'
+                    )
+                    ->get()
+                    ->keyBy('course_id')
+                    ->toArray();
+
                 $clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
                     ->where('is_active','y')
                     ->first();
@@ -617,6 +632,12 @@ class AdminController extends Controller
 
                 $this->data['student_course_arrangement_logic'] =
                     $clientSetting->student_course_arrangement_logic ?? 'no_order';
+
+                $this->data['student_course_button_color_enable'] =
+                    $clientSetting->student_course_button_color_enable ?? 'n';
+
+                $this->data['student_course_button_color_logic'] =
+                    $clientSetting->student_course_button_color_logic ?? 'no_color';
 
             $this->data['title'] = __('adminstaticword.Dashboard');
             return view(view_student.'.index',$this->data);

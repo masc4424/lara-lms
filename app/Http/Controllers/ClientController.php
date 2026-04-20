@@ -1366,6 +1366,8 @@ class ClientController extends Controller
               'student_course_display_border' => 'nullable|in:y,n',
               'student_course_border_color_logic' => 'nullable|in:due_date,progress',
               'student_course_arrangement_logic' => 'nullable|in:display_order,due_date,no_order',
+              'student_course_button_color_enable' => 'nullable|in:y,n',
+              'student_course_button_color_logic' => 'nullable|in:due_date,progress,no_color',
           ];
 
           $messages = [
@@ -1471,6 +1473,10 @@ class ClientController extends Controller
                   'student_course_arrangement_logic' => $request->filled('student_course_arrangement_logic')
                       ? $request->student_course_arrangement_logic
                       : 'no_order',
+                  'student_course_button_color_enable' => isset($request->student_course_button_color_enable) ? 'y' : 'n',
+                  'student_course_button_color_logic' => $request->filled('student_course_button_color_logic')
+                      ? $request->student_course_button_color_logic
+                      : 'no_color',
               ];
 
               if ($filename1 != '') {
