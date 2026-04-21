@@ -343,6 +343,10 @@ class CourseStructureController extends Controller
             // 'media_content' => $media_content,
             'updated_by' => Auth::user()->id
         ];
+        // Only update media_content for Page type
+        if ($media_type->code == 'page') {
+            $input_content['media_content'] = $media_content;
+        }
         $course_content->update($input_content);
 
         if ($request->file('media_path')) {
