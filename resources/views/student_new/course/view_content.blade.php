@@ -102,6 +102,51 @@
               {!!$course_structure_content_session->media_content!!}
             </div>
           @endif
+        @elseif($course_structure_content_session->code == 'image')
+          @php $content_images = $content_images ?? collect(); @endphp
+            @if($content_images->count() > 0)
+            <div class="mt-4 card academy-content shadow-none border p-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-semibold text-muted">Image Slideshow</span>
+                <span class="badge bg-label-primary fs-6" id="imgCounter">1 / {{ $content_images->count() }}</span>
+              </div>
+              <div class="position-relative text-center bg-light rounded" style="min-height:400px; display:flex; align-items:center; justify-content:center;">
+                @foreach($content_images as $i => $img)
+                  <img id="slide-{{ $i }}"
+                      src="{{ \App\Helpers\ImageHelper::file_get_path($img->image_path) }}"
+                      class="img-fluid rounded {{ $i === 0 ? '' : 'd-none' }}"
+                      style="max-height:450px; object-fit:contain;">
+                @endforeach
+              </div>
+              <div class="d-flex justify-content-center align-items-center gap-3 mt-3">
+                <button class="btn btn-outline-primary btn-sm px-4" id="imgPrevBtn" onclick="changeSlide(-1)" disabled>
+                  ← Previous
+                </button>
+                <span class="text-muted" id="imgCounterBottom">1 / {{ $content_images->count() }}</span>
+                <button class="btn btn-outline-primary btn-sm px-4" id="imgNextBtn" onclick="changeSlide(1)" {{ $content_images->count() <= 1 ? 'disabled' : '' }}>
+                  Next →
+                </button>
+              </div>
+            </div>
+            <script>
+              (function() {
+                const total = {{ $content_images->count() }};
+                let current = 0;
+                window.changeSlide = function(dir) {
+                  document.getElementById('slide-' + current).classList.add('d-none');
+                  current = Math.min(Math.max(current + dir, 0), total - 1);
+                  document.getElementById('slide-' + current).classList.remove('d-none');
+                  const label = (current + 1) + ' / ' + total;
+                  document.getElementById('imgCounter').innerText = label;
+                  document.getElementById('imgCounterBottom').innerText = label;
+                  document.getElementById('imgPrevBtn').disabled = (current === 0);
+                  document.getElementById('imgNextBtn').disabled = (current === total - 1);
+                };
+              })();
+            </script>
+            @else
+              <p class="text-center text-muted mt-4">No images found.</p>
+            @endif
         @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
           @php
             $media_path = basename($course_structure_content_session->media_path); // To get file name

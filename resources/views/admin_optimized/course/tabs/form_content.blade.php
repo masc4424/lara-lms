@@ -200,5 +200,44 @@
       </div>
     </div>
   </div>
+  @elseif($media_types->code == 'image')
+    <div class="row g-2">
+      <div class="col-12">
+        <div class="form-group mb-3">
+          <label for="imageFiles" class="form-label">
+            Upload Images: <span class="text-danger">*</span>
+            (File types allowed: JPG, JPEG, PNG | Hold Ctrl/Shift to select multiple in order | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB each)
+          </label>
+          {{-- Hidden input to store selection order --}}
+          <input type="hidden" name="image_files_order" id="imageFilesOrder" value="">
+          <input class="form-control" type="file" id="imageFiles" name="image_files[]"
+              accept="image/png,image/jpg,image/jpeg"
+              multiple>
+        </div>
+      </div>
+    </div>
+
+    {{-- Preview Grid --}}
+    <div id="imgPrevBox" class="row g-2 mt-1">
+      @if(isset($row->course_content_id))
+        @php
+          $existing_images = \App\CourseContentImageModel::where('course_content_id', $row->course_content_id)
+                              ->where('is_active','y')
+                              ->orderBy('ordering','asc')
+                              ->get();
+        @endphp
+        @foreach($existing_images as $img)
+          <div class="col-6 col-md-3">
+            <div class="card h-100 shadow-sm">
+              <img src="{{ \App\Helpers\ImageHelper::file_get_path($img->image_path) }}"
+                  class="card-img-top" style="height:120px;object-fit:cover;">
+              <div class="card-body p-1 text-center">
+                <small class="text-muted d-block text-truncate">Order: {{ $img->ordering }}</small>
+              </div>
+            </div>
+          </div>
+        @endforeach
+      @endif
+    </div>
   @endif
 @endif

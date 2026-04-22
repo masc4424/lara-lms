@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 use Auth;
 use Session;
@@ -21,6 +22,7 @@ use App\CourseStructureContentSessionModel;
 use App\MediaTypeModel;
 use App\Models\ActivityLog;
 use App\Models\CourseStructureCoMapping;
+use App\Models\CourseContentImageModel;
 use App\Helpers\ImageHelper;
 
 class CourseStructureController extends Controller
@@ -376,6 +378,56 @@ class CourseStructureController extends Controller
         }
 
         $course_content->update($input_content);
+        // Handle image slide upload (UPDATE)
+        if ($media_type->code == 'image' && $request->hasFile('image_files')) {
+            $files = $request->file('image_files');
+            $folder_name = Str::slug($request->media_title) . '_' . $course_content->course_content_id;
+            $folder_path = 'course_content/' . $folder_name;
+            $location = public_path('lms_media') . '/' . $folder_path . '/';
+
+            if (!\File::exists($location)) {
+                \File::makeDirectory($location, 0777, true, true);
+            }
+
+            $max_order = CourseContentImageModel::where('course_content_id', $course_content->course_content_id)->max('ordering') ?? 0;
+
+            // ✅ Get user's selection order
+            $order_input = $request->input('image_files_order', '');
+            $order_names = $order_input ? explode('||', $order_input) : [];
+
+            // ✅ Re-index files by selection order
+            $ordered_files = [];
+            if (!empty($order_names)) {
+                $files_by_name = [];
+                foreach ($files as $file) {
+                    $files_by_name[$file->getClientOriginalName()] = $file;
+                }
+                foreach ($order_names as $name) {
+                    if (isset($files_by_name[$name])) {
+                        $ordered_files[] = $files_by_name[$name];
+                    }
+                }
+            }
+
+            // Fallback to original if order not captured
+            if (empty($ordered_files)) {
+                $ordered_files = $files;
+            }
+
+            foreach ($ordered_files as $index => $file) {
+                $ext = $file->getClientOriginalExtension();
+                $unique_filename = time() . '_' . ($max_order + $index + 1) . '_' . uniqid() . '.' . $ext;
+                $file->move($location, $unique_filename);
+
+                CourseContentImageModel::create([
+                    'course_content_id' => $course_content->course_content_id,
+                    'image_path'        => $folder_path . '/' . $unique_filename,
+                    'ordering'          => $max_order + $index + 1,
+                    'created_by'        => Auth::user()->id,
+                    'updated_by'        => Auth::user()->id,
+                ]);
+            }
+        }
         CourseStructureContentSessionModel::updateFirstContent($request->course_structure_content_session_id);
         ActivityLog::create_activity_log('update', 'Course Content', $course_structure_content_session->course_content_id);
 
@@ -423,7 +475,59 @@ class CourseStructureController extends Controller
            
             CourseContentModel::where('course_content_id', '=', $course_content_id)->update($update_data);
         }
+        // Handle image slide upload (CREATE)
+        if ($media_type->code == 'image' && $request->hasFile('image_files')) {
+            // dd([
+            //     'image_files_order_raw' => $request->input('image_files_order'),
+            //     'files_received' => array_map(fn($f) => $f->getClientOriginalName(), $request->file('image_files')),
+            //     'order_exploded' => $request->input('image_files_order') ? explode('||', $request->input('image_files_order')) : 'EMPTY - hidden input not submitted'
+            // ]);
+            $files = $request->file('image_files');
+            $folder_name = Str::slug($request->media_title) . '_' . $course_content_id;
+            $folder_path = 'course_content/' . $folder_name;
+            $location = public_path('lms_media') . '/' . $folder_path . '/';
 
+            if (!\File::exists($location)) {
+                \File::makeDirectory($location, 0777, true, true);
+            }
+
+            // ✅ Get user's selection order
+            $order_input = $request->input('image_files_order', '');
+            $order_names = $order_input ? explode('||', $order_input) : [];
+
+            // ✅ Re-index files by selection order
+            $ordered_files = [];
+            if (!empty($order_names)) {
+                // Map filename => file object
+                $files_by_name = [];
+                foreach ($files as $file) {
+                    $files_by_name[$file->getClientOriginalName()] = $file;
+                }
+                foreach ($order_names as $name) {
+                    if (isset($files_by_name[$name])) {
+                        $ordered_files[] = $files_by_name[$name];
+                    }
+                }
+            }
+
+            // Fallback to original if order not captured
+            if (empty($ordered_files)) {
+                $ordered_files = $files;
+            }
+
+            foreach ($ordered_files as $ordering => $file) {
+                $ext = $file->getClientOriginalExtension();
+                $unique_filename = time() . '_' . ($ordering + 1) . '_' . uniqid() . '.' . $ext;
+                $file->move($location, $unique_filename);
+
+                CourseContentImageModel::create([
+                    'course_content_id' => $course_content_id,
+                    'image_path'        => $folder_path . '/' . $unique_filename,
+                    'ordering'          => $ordering + 1,
+                    'created_by'        => Auth::user()->id,
+                ]);
+            }
+        }
         ActivityLog::create_activity_log('create', 'Course Content', $course_content_id);
 
         $input_content_session = [
