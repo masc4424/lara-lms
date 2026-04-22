@@ -35,6 +35,7 @@ use Carbon\Carbon;
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
 use App\Models\ExaminationLessonPlanSchedule;
+use App\Models\CourseContentImageModel;
 use App\Helpers\ImageHelper;
 class CourseContentController extends Controller
 {
@@ -653,6 +654,14 @@ class CourseContentController extends Controller
 
     $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
     $this->data['scorm_version'] = $scormVersion; 
+    // Add this for ALL content types that reach view_content
+    if($course_structure_content_session->code == 'image') {
+        $this->data['content_images'] = CourseContentImageModel::where('course_content_id', $course_structure_content_session->course_content_id)
+            ->where('is_active', 'y')
+            ->orderBy('ordering', 'asc')
+            ->get();
+        return view(theme_admin.'.course.view_content', $this->data);
+    }
     if($course_structure_content_session->code == 'scorm') {
         $scormItem = ScormItems::where('course_content_id', $course_structure_content_session->course_content_id)
             ->whereNotNull('launch_url')

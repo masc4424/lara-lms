@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 use Auth;
 use Session;
@@ -21,6 +22,7 @@ use App\CourseStructureContentSessionModel;
 use App\MediaTypeModel;
 use App\Models\ActivityLog;
 use App\Models\CourseStructureCoMapping;
+use App\Models\CourseContentImageModel;
 use App\Helpers\ImageHelper;
 
 class CourseStructureController extends Controller
@@ -448,14 +450,23 @@ class CourseStructureController extends Controller
       $media_content = $request->media_content ?? $request->media_content_url ?? null;
 
       if (isset($request->course_structure_content_session_id)) {
+          // ============================================================
+          // UPDATE BRANCH
+          // ============================================================
           $course_structure_content_session = CourseStructureContentSessionModel::findOrFail($request->course_structure_content_session_id);
           $course_content = CourseContentModel::findOrFail($course_structure_content_session->course_content_id);
           $media_file = $course_content->media_path;
 
           $input_content = [
               'media_title' => $request->media_title,
-              'updated_by' => Auth::user()->id
+              'updated_by'  => Auth::user()->id
           ];
+
+          // Only update media_content for Page type
+          if ($media_type->code == 'page') {
+              $input_content['media_content'] = $media_content;
+          }
+
           $course_content->update($input_content);
 
           if ($request->file('media_path')) {
@@ -468,11 +479,10 @@ class CourseStructureController extends Controller
 
                   $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
                   $scormData = $scormImporter->import($subfolder_name, $course_structure_content_session->course_content_id);
-                  $input_content['scorm_version'] = $scormData['scormVersion'];
+                  $input_content['scorm_version']   = $scormData['scormVersion'];
                   $input_content['organization_id'] = $scormData['organizationId'];
-                  $input_content['launch_url'] = $scormData['launchUrl'];
+                  $input_content['launch_url']      = $scormData['launchUrl'];
               } else {
-                  // ✅ PPT conversion before passing to ImageHelper
                   $tempConvertedPath = null;
                   $extension = strtolower($file->getClientOriginalExtension());
 
@@ -482,11 +492,10 @@ class CourseStructureController extends Controller
                       if (!$tempConvertedPath || !file_exists($tempConvertedPath)) {
                           return response()->json([
                               'status' => 'false',
-                              'error' => 'PPT to PPTX conversion failed.'
+                              'error'  => 'PPT to PPTX conversion failed.'
                           ], 422);
                       }
 
-                      // ✅ UploadedFile so getClientOriginalExtension() works in ImageHelper
                       $file = new \Illuminate\Http\UploadedFile(
                           $tempConvertedPath,
                           pathinfo($tempConvertedPath, PATHINFO_BASENAME),
@@ -507,22 +516,75 @@ class CourseStructureController extends Controller
           }
 
           $course_content->update($input_content);
+
+          // Handle image slide upload (UPDATE)
+          if ($media_type->code == 'image' && $request->hasFile('image_files')) {
+              $files = $request->file('image_files');
+              $folder_name = Str::slug($request->media_title) . '_' . $course_content->course_content_id;
+              $folder_path = 'course_content/' . $folder_name;
+              $location = public_path('lms_media') . '/' . $folder_path . '/';
+
+              if (!\File::exists($location)) {
+                  \File::makeDirectory($location, 0777, true, true);
+              }
+
+              $max_order = CourseContentImageModel::where('course_content_id', $course_content->course_content_id)->max('ordering') ?? 0;
+
+              $order_input = $request->input('image_files_order', '');
+              $order_names = $order_input ? explode('||', $order_input) : [];
+
+              $ordered_files = [];
+              if (!empty($order_names)) {
+                  $files_by_name = [];
+                  foreach ($files as $file) {
+                      $files_by_name[$file->getClientOriginalName()] = $file;
+                  }
+                  foreach ($order_names as $name) {
+                      if (isset($files_by_name[$name])) {
+                          $ordered_files[] = $files_by_name[$name];
+                      }
+                  }
+              }
+
+              if (empty($ordered_files)) {
+                  $ordered_files = $files;
+              }
+
+              foreach ($ordered_files as $index => $file) {
+                  $ext = $file->getClientOriginalExtension();
+                  $unique_filename = time() . '_' . ($max_order + $index + 1) . '_' . uniqid() . '.' . $ext;
+                  $file->move($location, $unique_filename);
+
+                  CourseContentImageModel::create([
+                      'course_content_id' => $course_content->course_content_id,
+                      'image_path'        => $folder_path . '/' . $unique_filename,
+                      'ordering'          => $max_order + $index + 1,
+                      'created_by'        => Auth::user()->id,
+                      'updated_by'        => Auth::user()->id,
+                  ]);
+              }
+          }
+
           CourseStructureContentSessionModel::updateFirstContent($request->course_structure_content_session_id);
           ActivityLog::create_activity_log('update', 'Course Content', $course_structure_content_session->course_content_id);
 
           if ($course_content->course_content_id) {
               return response()->json([
-                  'status' => 'true',
-                  'success' => trans('flash.Updated', ['module' => $media_type->name]),
+                  'status'          => 'true',
+                  'success'         => trans('flash.Updated', ['module' => $media_type->name]),
                   'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $request->media_title])
               ]);
           }
+
       } else {
+          // ============================================================
+          // CREATE BRANCH
+          // ============================================================
           $input_content = [
               'media_type_id' => $request->media_type_id,
-              'media_title' => $request->media_title,
+              'media_title'   => $request->media_title,
               'media_content' => $media_content,
-              'created_by' => Auth::user()->id
+              'created_by'    => Auth::user()->id
           ];
           $course_content_id = CourseContentModel::insertGetId($input_content);
 
@@ -536,14 +598,13 @@ class CourseStructureController extends Controller
                   $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
                   $scormData = $scormImporter->import($subfolder_name, $course_content_id);
                   $update_data = [
-                      'media_path' => $filename,
-                      'scorm_version' => $scormData['scormVersion'],
+                      'media_path'      => $filename,
+                      'scorm_version'   => $scormData['scormVersion'],
                       'organization_id' => $scormData['organizationId'],
-                      'launch_url' => $scormData['launchUrl'],
-                      'updated_by' => Auth::user()->id
+                      'launch_url'      => $scormData['launchUrl'],
+                      'updated_by'      => Auth::user()->id
                   ];
               } else {
-                  // ✅ PPT conversion before passing to ImageHelper
                   $tempConvertedPath = null;
                   $extension = strtolower($file->getClientOriginalExtension());
 
@@ -553,11 +614,10 @@ class CourseStructureController extends Controller
                       if (!$tempConvertedPath || !file_exists($tempConvertedPath)) {
                           return response()->json([
                               'status' => 'false',
-                              'error' => 'PPT to PPTX conversion failed.'
+                              'error'  => 'PPT to PPTX conversion failed.'
                           ], 422);
                       }
 
-                      // ✅ UploadedFile so getClientOriginalExtension() works in ImageHelper
                       $file = new \Illuminate\Http\UploadedFile(
                           $tempConvertedPath,
                           pathinfo($tempConvertedPath, PATHINFO_BASENAME),
@@ -582,21 +642,66 @@ class CourseStructureController extends Controller
               CourseContentModel::where('course_content_id', '=', $course_content_id)->update($update_data);
           }
 
+          // Handle image slide upload (CREATE)
+          if ($media_type->code == 'image' && $request->hasFile('image_files')) {
+              $files = $request->file('image_files');
+              $folder_name = Str::slug($request->media_title) . '_' . $course_content_id;
+              $folder_path = 'course_content/' . $folder_name;
+              $location = public_path('lms_media') . '/' . $folder_path . '/';
+
+              if (!\File::exists($location)) {
+                  \File::makeDirectory($location, 0777, true, true);
+              }
+
+              $order_input = $request->input('image_files_order', '');
+              $order_names = $order_input ? explode('||', $order_input) : [];
+
+              $ordered_files = [];
+              if (!empty($order_names)) {
+                  $files_by_name = [];
+                  foreach ($files as $file) {
+                      $files_by_name[$file->getClientOriginalName()] = $file;
+                  }
+                  foreach ($order_names as $name) {
+                      if (isset($files_by_name[$name])) {
+                          $ordered_files[] = $files_by_name[$name];
+                      }
+                  }
+              }
+
+              if (empty($ordered_files)) {
+                  $ordered_files = $files;
+              }
+
+              foreach ($ordered_files as $ordering => $file) {
+                  $ext = $file->getClientOriginalExtension();
+                  $unique_filename = time() . '_' . ($ordering + 1) . '_' . uniqid() . '.' . $ext;
+                  $file->move($location, $unique_filename);
+
+                  CourseContentImageModel::create([
+                      'course_content_id' => $course_content_id,
+                      'image_path'        => $folder_path . '/' . $unique_filename,
+                      'ordering'          => $ordering + 1,
+                      'created_by'        => Auth::user()->id,
+                  ]);
+              }
+          }
+
           ActivityLog::create_activity_log('create', 'Course Content', $course_content_id);
 
           $input_content_session = [
               'course_structure_id' => $request->course_structure_id,
-              'course_content_id' => $course_content_id,
-              'term_id' => $course->term_id,
-              'created_by' => Auth::user()->id
+              'course_content_id'   => $course_content_id,
+              'term_id'             => $course->term_id,
+              'created_by'          => Auth::user()->id
           ];
           $course_structure_content_session_id = CourseStructureContentSessionModel::insertGetId($input_content_session);
           CourseStructureContentSessionModel::updateFirstContent($course_structure_content_session_id);
           ActivityLog::create_activity_log('create', 'Course Structure Content Session', $course_structure_content_session_id);
 
           return response()->json([
-              'status' => 'true',
-              'success' => trans('flash.Added', ['module' => $media_type->name]),
+              'status'          => 'true',
+              'success'         => trans('flash.Added', ['module' => $media_type->name]),
               'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->media_title])
           ]);
       }

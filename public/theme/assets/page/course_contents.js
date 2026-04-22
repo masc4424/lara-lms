@@ -1,7 +1,7 @@
   'use strict';
     loadDateTimePicker();
 var globalCourseId, globalTemplateId=0, globalStructId=0;
-
+var globalImageFilesOrder = '';
 $(function () {
   loadSelect2();
   loadDateTimePicker();
@@ -31,6 +31,18 @@ $(function () {
         CKEDITOR.instances[ instanceName ].updateElement();
       }
       var formData = new FormData(document.getElementById("validation-form"));
+
+      // ✅ DEBUG
+      console.log('globalImageFilesOrder (local var):', globalImageFilesOrder);
+      console.log('window.globalImageFilesOrder:', window.globalImageFilesOrder);
+
+      // ✅ Use window.globalImageFilesOrder — NOT local variable
+      var imageOrder = window.globalImageFilesOrder || globalImageFilesOrder || '';
+      if (imageOrder) {
+          formData.delete('image_files_order');
+          formData.append('image_files_order', imageOrder);
+      }
+      console.log('imageOrder appended:', imageOrder);
       $.ajax({
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -333,7 +345,127 @@ $(function () {
   $('#move_multiple_content').on('click', function() {
     alert('move');
   })
+  function renderImagePreviews(filesArray) {
+      var container = document.getElementById('imgPrevBox');
+      if (!container) return;
 
+      document.querySelectorAll('.new-img-preview').forEach(function(el) { el.remove(); });
+
+      var wrapper = document.createElement('div');
+      wrapper.className = 'col-12 mt-2 new-img-preview';
+
+      var label = document.createElement('label');
+      label.className = 'form-label d-block mb-2';
+      label.innerText = 'Selected Images — Drag cards to reorder:';
+      wrapper.appendChild(label);
+
+      var row = document.createElement('div');
+      row.id = 'imageSortableRow';
+      row.className = 'd-flex flex-wrap gap-2';
+      wrapper.appendChild(row);
+
+      container.appendChild(wrapper);
+
+      filesArray.forEach(function(file, index) {
+          var col = document.createElement('div');
+          col.className = 'text-center image-sort-item';
+          col.style.width = '120px';
+          col.style.cursor = 'grab';
+          col.dataset.filename = file.name;
+
+          var card = document.createElement('div');
+          card.className = 'card h-100 shadow-sm';
+
+          var img = document.createElement('img');
+          img.className = 'card-img-top';
+          img.style.height = '90px';
+          img.style.objectFit = 'cover';
+
+          var body = document.createElement('div');
+          body.className = 'card-body p-1 text-center';
+
+          var nameLine = document.createElement('small');
+          nameLine.className = 'text-muted d-block text-truncate';
+          nameLine.style.maxWidth = '110px';
+          nameLine.title = file.name;
+          nameLine.innerText = file.name;
+
+          var sizeLine = document.createElement('small');
+          sizeLine.className = 'text-muted d-block';
+          sizeLine.innerText = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+
+          var orderBadge = document.createElement('span');
+          orderBadge.className = 'badge bg-label-primary d-block mt-1 order-badge';
+          orderBadge.innerText = 'Order: ' + (index + 1);
+
+          body.appendChild(nameLine);
+          body.appendChild(sizeLine);
+          body.appendChild(orderBadge);
+          card.appendChild(img);
+          card.appendChild(body);
+          col.appendChild(card);
+          row.appendChild(col);
+
+          var reader = new FileReader();
+          reader.onload = function(e) { img.src = e.target.result; };
+          reader.readAsDataURL(file);
+      });
+
+      // Init Sortable for drag reorder
+      if (typeof Sortable !== 'undefined') {
+          Sortable.create(row, {
+              animation: 150,
+              onEnd: function() {
+                  updateImageOrder();
+              }
+          });
+      }
+
+      updateImageOrder();
+  }
+
+  function updateImageOrder() {
+      var items = document.querySelectorAll('#imageSortableRow .image-sort-item');
+      var orderNames = [];
+      items.forEach(function(item, index) {
+          orderNames.push(item.dataset.filename);
+          var badge = item.querySelector('.order-badge');
+          if (badge) badge.innerText = 'Order: ' + (index + 1);
+      });
+
+      var orderVal = orderNames.join('||');
+      window.globalImageFilesOrder = orderVal;
+      globalImageFilesOrder = orderVal;
+
+      var orderInput = document.getElementById('imageFilesOrder');
+      if (orderInput) orderInput.value = orderVal;
+
+      console.log('order updated:', orderVal);
+  }
+
+  // Image file change handler
+  $(document).on('change', '#imageFiles', function() {
+      var files = this.files;
+      if (!files || files.length === 0) return;
+
+      window.globalImageFiles = Array.from(files);
+
+      var initialOrder = Array.from(files).map(function(f) { return f.name; }).join('||');
+      window.globalImageFilesOrder = initialOrder;
+      globalImageFilesOrder = initialOrder;
+      console.log('image order set on change:', globalImageFilesOrder);
+
+      renderImagePreviews(window.globalImageFiles);
+
+      // ✅ Scroll modal body down to show previews
+      setTimeout(function() {
+          var modalBody = document.querySelector('.modal[data-id="commonModal"] .modal-body');
+          if (modalBody) modalBody.scrollTop = modalBody.scrollHeight;
+          console.log('imgPrevBox:', document.getElementById('imgPrevBox'));
+          console.log('imageSortableRow:', document.getElementById('imageSortableRow'));
+      }, 200);
+  });
+  
 
   $(document).on('change', '#question_type_id', function() {
     //var role=$(this).val();
@@ -401,10 +533,9 @@ $(document).on('click', '.form-open', function() {
         console.log(data);
         // Set id attribute to the form
         var formHtml = data.html;
-        var $form = $(formHtml).attr('id', 'validate-form');
         $('.modal[data-id="commonModal"] form').attr('action',data.action)
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-        $('.modal[data-id="commonModal"] .modal-body').html($form);
+        $('.modal[data-id="commonModal"] .modal-body').html('<div id="validate-form">' + formHtml + '</div>');
         $('.modal[data-id="commonModal"]').modal('show');
         if(data.type=='all') {
           $('.modal[data-id="commonModal"] .modal-footer').addClass('d-none');

@@ -469,6 +469,7 @@
     state.fitZoom = newFit;
     render();
   });
+  window._pptxAppState = state;
 
   hideUnusedUI();
   log("Ready. Choose a .pptx file to start.");

@@ -102,6 +102,51 @@
               {!!$course_structure_content_session->media_content!!}
             </div>
           @endif
+        @elseif($course_structure_content_session->code == 'image')
+          @php $content_images = $content_images ?? collect(); @endphp
+            @if($content_images->count() > 0)
+            <div class="mt-4 card academy-content shadow-none border p-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-semibold text-muted">Image Slideshow</span>
+                <span class="badge bg-label-primary fs-6" id="imgCounter">1 / {{ $content_images->count() }}</span>
+              </div>
+              <div class="position-relative text-center bg-light rounded" style="min-height:400px; display:flex; align-items:center; justify-content:center;">
+                @foreach($content_images as $i => $img)
+                  <img id="slide-{{ $i }}"
+                      src="{{ \App\Helpers\ImageHelper::file_get_path($img->image_path) }}"
+                      class="img-fluid rounded {{ $i === 0 ? '' : 'd-none' }}"
+                      style="max-height:450px; object-fit:contain;">
+                @endforeach
+              </div>
+              <div class="d-flex justify-content-center align-items-center gap-3 mt-3">
+                <button class="btn btn-outline-primary btn-sm px-4" id="imgPrevBtn" onclick="changeSlide(-1)" disabled>
+                  ← Previous
+                </button>
+                <span class="text-muted" id="imgCounterBottom">1 / {{ $content_images->count() }}</span>
+                <button class="btn btn-outline-primary btn-sm px-4" id="imgNextBtn" onclick="changeSlide(1)" {{ $content_images->count() <= 1 ? 'disabled' : '' }}>
+                  Next →
+                </button>
+              </div>
+            </div>
+            <script>
+              (function() {
+                const total = {{ $content_images->count() }};
+                let current = 0;
+                window.changeSlide = function(dir) {
+                  document.getElementById('slide-' + current).classList.add('d-none');
+                  current = Math.min(Math.max(current + dir, 0), total - 1);
+                  document.getElementById('slide-' + current).classList.remove('d-none');
+                  const label = (current + 1) + ' / ' + total;
+                  document.getElementById('imgCounter').innerText = label;
+                  document.getElementById('imgCounterBottom').innerText = label;
+                  document.getElementById('imgPrevBtn').disabled = (current === 0);
+                  document.getElementById('imgNextBtn').disabled = (current === total - 1);
+                };
+              })();
+            </script>
+            @else
+              <p class="text-center text-muted mt-4">No images found.</p>
+            @endif
         @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
           @php
             $media_path = basename($course_structure_content_session->media_path); // To get file name
@@ -181,6 +226,193 @@
               @endforeach
               </table>
             </div>
+
+          @elseif(in_array($ext,['pptx']))
+            @php
+              $filePath = App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path);
+            @endphp
+
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              <div id="app" data-pptx-url="{{ $filePath }}" class="w-100">
+
+                <header class="topbar d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fw-semibold">Presentation Viewer</span>
+                    <button id="openFullscreenBtn" class="btn btn-sm btn-outline-secondary" type="button" title="Fullscreen">
+                      <i class="ti ti-arrows-maximize"></i>
+                    </button>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <label class="file-picker d-none">
+                      <input type="file" id="pptxInput" accept=".pptx" />
+                      <span>Choose .pptx</span>
+                    </label>
+
+                    <button id="openBundledBtn" class="btn ghost d-none" type="button">Open bundled</button>
+                    <button id="toggleSidebarBtn" class="btn ghost btn-sm btn-outline-primary" type="button">Sidebar</button>
+                    <button id="singleModeBtn" class="btn active btn-sm btn-primary" type="button">Slide view</button>
+                    <button id="scrollModeBtn" class="btn btn-sm btn-outline-primary" type="button">Scroll view</button>
+                    <button id="zoomOutBtn" class="btn ghost btn-sm btn-outline-secondary" type="button">−</button>
+                    <div id="zoomLabel" class="pill badge bg-label-secondary text-dark">100%</div>
+                    <button id="zoomInBtn" class="btn ghost btn-sm btn-outline-secondary" type="button">+</button>
+                    <div id="counter" class="pill badge bg-label-primary">0 / 0</div>
+                  </div>
+                </header>
+
+                <div class="progress mb-3">
+                  <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                </div>
+
+                <main class="layout row g-3 align-items-start">
+                  <aside id="sidebar"
+                         class="sidebar col-12 col-lg-3 border rounded bg-light overflow-auto p-2"
+                         style="height: 70vh;"></aside>
+
+                  <section class="stage col-12 col-lg-12">
+
+                    <div id="singleView" class="single-view hidden">
+                      <div id="slideViewport" class="slide-viewport border rounded bg-light p-2">
+                        <div id="slideHost"
+                             class="slide-host w-100 bg-white rounded overflow-auto d-flex justify-content-center align-items-start p-2"
+                             style="min-height: 65vh; max-height: 70vh;"></div>
+
+                        <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                          <button id="prevBtn" class="nav-btn prev btn btn-sm btn-outline-primary" type="button">← Previous</button>
+                          <button id="nextBtn" class="nav-btn next btn btn-sm btn-outline-primary" type="button">Next →</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="scrollView"
+                         class="scroll-view hidden border rounded bg-light p-2 overflow-auto"
+                         style="max-height: 70vh;"></div>
+                  </section>
+                </main>
+              </div>
+            </div>
+
+            <div id="pptxFsWrapper" style="display:none; position:fixed; inset:0; z-index:99999; background:#111; flex-direction:column;">
+              <div id="pptxFsBar" style="display:flex; align-items:center; justify-content:space-between; padding:8px 16px; background:#1a1a2e; flex-shrink:0; border-bottom:1px solid #333;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  
+                  <span id="fsCounter" style="color:#aaa; font-size:13px;">1 / 1</span>
+                </div>
+                <span style="color:#fff; font-weight:600; font-size:14px;">{{ $course_structure_content_session->media_title }}</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <button id="fsZoomOut" class="btn btn-sm btn-outline-light" type="button">−</button>
+                  <span id="fsZoomLabel" style="color:#aaa; font-size:13px; min-width:40px; text-align:center;">100%</span>
+                  <button id="fsZoomIn" class="btn btn-sm btn-outline-light" type="button">+</button>
+                  <button id="closeFullscreenBtn" class="btn btn-sm btn-danger" type="button">✕ Exit</button>
+                </div>
+              </div>
+              <div id="fsSlideHost" style="flex:1; overflow:auto; display:flex; justify-content:center; align-items:flex-start; padding:24px;"></div>
+              <div style="text-align:center; padding:8px; flex-shrink:0; background:#1a1a2e; border-top:1px solid #333;">
+                <button id="fsPrevBtn2" class="btn btn-sm btn-outline-light me-2" type="button">← Previous</button>
+                <button id="fsNextBtn2" class="btn btn-sm btn-outline-light" type="button">Next →</button>
+              </div>
+            </div>
+
+            <script src="{{ asset('js/pptx-viewer/zip-reader.js') }}"></script>
+            <script src="{{ asset('js/pptx-viewer/pptx-parser.js') }}"></script>
+            <script src="{{ asset('js/pptx-viewer/app.js') }}"></script>
+            <script>
+                (function () {
+                  const openBtn = document.getElementById('openFullscreenBtn');
+                  const fsHost  = document.getElementById('fsSlideHost');
+                  const fsCtr   = document.getElementById('fsCounter');
+                  const fsZoomL = document.getElementById('fsZoomLabel');
+                  const fsWrap  = document.getElementById('pptxFsWrapper');
+
+                  let fsCurrent = 0;
+                  let fsZoom    = 1;
+                  let isFs      = false;
+
+                  const hideSelectors = [
+                    '.navbar', '.layout-navbar', '.layout-menu', '.menu',
+                    '.layout-footer', 'footer', '.content-header',
+                    '.breadcrumb-wrapper', '.col-3', 'header.topbar'
+                  ];
+
+                  function getFsDeck() { return window._pptxAppState?.deck || null; }
+                  function fsClamp(n, mn, mx) { return Math.min(Math.max(n, mn), mx); }
+
+                  function fsComputeZoom(deck) {
+                    const avail = fsHost.clientWidth - 48;
+                    const raw   = avail / deck.slideWidth;
+                    return Math.min(2, Math.max(0.2, Math.round(raw * 20) / 20));
+                  }
+
+                  function fsRender() {
+                    const deck = getFsDeck(); if (!deck) return;
+                    fsHost.innerHTML = '';
+                    PptxPhase1.renderSlide(deck.slides[fsCurrent], fsHost, { scale: fsZoom });
+                    fsCtr.textContent   = `${fsCurrent + 1} / ${deck.slides.length}`;
+                    fsZoomL.textContent = `${Math.round(fsZoom * 100)}%`;
+                  }
+
+                  function enterFullscreen() {
+                    const deck = getFsDeck();
+                    if (!deck) { alert('Presentation not loaded yet.'); return; }
+                    fsCurrent = window._pptxAppState?.current || 0;
+                    isFs = true;
+
+                    fsWrap.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+
+                    // Request native browser fullscreen (same as F11)
+                    const el = document.documentElement;
+                    if (el.requestFullscreen) el.requestFullscreen();
+                    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+                    else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+                    else if (el.msRequestFullscreen) el.msRequestFullscreen();
+
+                    setTimeout(() => { fsZoom = fsComputeZoom(deck); fsRender(); }, 200);
+                  }
+
+                  function exitFullscreen() {
+                    isFs = false;
+                    fsWrap.style.display = 'none';
+                    document.body.style.overflow = '';
+
+                    // Exit native fullscreen
+                    if (document.exitFullscreen) document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                    else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+                    else if (document.msExitFullscreen) document.msExitFullscreen();
+                  }
+                  // Sync exit if user presses F11 or browser's own Esc
+                  document.addEventListener('fullscreenchange', function() {
+                    if (!document.fullscreenElement && isFs) {
+                      isFs = false;
+                      fsWrap.style.display = 'none';
+                      document.body.style.overflow = '';
+                    }
+                  });
+
+                  openBtn.addEventListener('click', enterFullscreen);
+                  document.getElementById('closeFullscreenBtn').addEventListener('click', exitFullscreen);
+
+                  document.addEventListener('keydown', function(e) {
+                    if (!isFs) return;
+                    if (e.key === 'Escape')      exitFullscreen();
+                    if (e.key === 'ArrowRight')  { const d = getFsDeck(); if(d){ fsCurrent = fsClamp(fsCurrent+1,0,d.slides.length-1); fsRender(); } }
+                    if (e.key === 'ArrowLeft')   { const d = getFsDeck(); if(d){ fsCurrent = fsClamp(fsCurrent-1,0,d.slides.length-1); fsRender(); } }
+                  });
+
+                  ['fsPrevBtn','fsPrevBtn2'].forEach(id => document.getElementById(id).addEventListener('click', () => { const d=getFsDeck(); if(d){ fsCurrent=fsClamp(fsCurrent-1,0,d.slides.length-1); fsRender(); } }));
+                  ['fsNextBtn','fsNextBtn2'].forEach(id => document.getElementById(id).addEventListener('click', () => { const d=getFsDeck(); if(d){ fsCurrent=fsClamp(fsCurrent+1,0,d.slides.length-1); fsRender(); } }));
+
+                  document.getElementById('fsZoomOut').addEventListener('click', () => { fsZoom = fsClamp(+(fsZoom-0.1).toFixed(2),0.2,3); fsRender(); });
+                  document.getElementById('fsZoomIn').addEventListener('click',  () => { fsZoom = fsClamp(+(fsZoom+0.1).toFixed(2),0.2,3); fsRender(); });
+
+                  window.addEventListener('resize', () => {
+                    if (!isFs) return;
+                    const deck = getFsDeck(); if (deck) { fsZoom = fsComputeZoom(deck); fsRender(); }
+                  });
+                })();
+                </script>
+
           @elseif(in_array($ext,['xls','ppt','xlsm','doc','docx','xlsx']))
             @php        
             $filePath = App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path);

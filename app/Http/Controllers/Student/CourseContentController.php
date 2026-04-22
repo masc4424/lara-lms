@@ -36,6 +36,7 @@ use App\ClientSettingsValueModel;
 use App\Helpers\ImageHelper;
 use App\Models\StudentCertification;
 use App\Models\CourseStudentCertification;
+use App\Models\CourseContentImageModel;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -555,6 +556,13 @@ class CourseContentController extends Controller
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
     $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('s', $id, $section_id);
     $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 's');
+    if($course_structure_content_session->code == 'image') {
+        $this->data['content_images'] = CourseContentImageModel::where('course_content_id', $course_structure_content_session->course_content_id)
+            ->where('is_active', 'y')
+            ->orderBy('ordering', 'asc')
+            ->get();
+        return view(theme_admin.'.course.view_content', $this->data);
+    }
     $scormContent = CourseContentModel::where('course_content_id', $course_structure_content_session->course_content_id)
               ->first();
 
