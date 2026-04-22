@@ -514,6 +514,7 @@ class AdminController extends Controller
                     ->first();
 
                 $value->course_info = $courseInfo;
+                $value->resume_url = $this->getResumeUrl($value->id, $userId);
 
                 $this->data['upcoming_course'][] = $value;
                 // Only add courses that are not 100% complete
@@ -1155,5 +1156,32 @@ class AdminController extends Controller
                 'msg' => 'Valid key!',
                 'status' => '1'
             );
+    }
+
+    private function getResumeUrl($courseId, $userId)
+    {
+        $lastSession = DB::table('adm_tran_course_student_performance as p')
+            ->join(
+                'adm_tran_course_structure_content_session as s',
+                'p.course_structure_content_session_id',
+                '=',
+                's.course_structure_content_session_id'
+            )
+            ->where('p.course_id', $courseId)
+            ->where('p.student_id', $userId)
+            ->whereNotNull('p.course_structure_content_session_id')
+            ->orderByRaw('COALESCE(p.updated_at, p.created_at) DESC')
+            ->orderByDesc('p.course_student_performance_id')
+            ->select('p.course_structure_content_session_id')
+            ->first();
+
+        if ($lastSession && $lastSession->course_structure_content_session_id) {
+            return route('student.course.view_content', [
+                'id' => $courseId,
+                'content_session_id' => $lastSession->course_structure_content_session_id,
+            ]);
+        }
+
+        return route('student.course.content', $courseId);
     }
 }

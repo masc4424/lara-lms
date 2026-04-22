@@ -326,120 +326,338 @@ class CourseStructureController extends Controller
     return view('admin.course_structure.cms_content_view',compact('course','breadcrumb','course_structure_content_session'));
   }
 
+  // public function store_content(Request $request, $id)
+  // {
+  //   $course = Course::find($id);
+    
+  //   $media_type = MediaTypeModel::where('media_type_id', '=', $request->media_type_id)->first();
+  //   $media_content = $request->media_content ?? $request->media_content_url ?? null;
+
+  //   if (isset($request->course_structure_content_session_id)) {
+  //       $course_structure_content_session = CourseStructureContentSessionModel::findOrFail($request->course_structure_content_session_id);
+  //       $course_content = CourseContentModel::findOrFail($course_structure_content_session->course_content_id);
+  //       $media_file = $course_content->media_path;
+
+  //       $input_content = [
+  //           'media_title' => $request->media_title,
+  //           // 'media_content' => $media_content,
+  //           'updated_by' => Auth::user()->id
+  //       ];
+  //       $course_content->update($input_content);
+
+  //       if ($request->file('media_path')) {
+  //           $file = $request->file('media_path');
+  //           $old_filename = basename($media_file);
+
+  //           if ($media_type->code == 'scorm') {
+  //               $subfolder_name = 'SCORM'.rand();
+  //               $filename = ImageHelper::extractCourseContent($file, $subfolder_name, $media_file);
+                
+  //               $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
+  //               $scormData = $scormImporter->import($subfolder_name, $course_structure_content_session->course_content_id);
+  //               $input_content['scorm_version'] = $scormData['scormVersion'];
+  //               $input_content['organization_id'] = $scormData['organizationId'];
+  //               $input_content['launch_url'] = $scormData['launchUrl'];
+  //           } else {
+  //               $filename = ImageHelper::file_upload($file, 'course_content', $old_filename);
+  //           }
+
+  //           $input_content['media_path'] = $filename;
+
+  //           // $update_data = [
+  //           //     'media_path' => $filename,
+  //           //     'updated_by' => Auth::user()->id
+  //           // ];
+  //           // CourseContentModel::where('course_content_id', $course_structure_content_session->course_content_id)->update($update_data);
+  //       }
+
+  //       $course_content->update($input_content);
+  //       CourseStructureContentSessionModel::updateFirstContent($request->course_structure_content_session_id);
+  //       ActivityLog::create_activity_log('update', 'Course Content', $course_structure_content_session->course_content_id);
+
+  //       if($course_content->course_content_id){
+  //         return response()->json([
+  //           'status' => 'true',
+  //           'success' => trans('flash.Updated', ['module' => $media_type->name]),
+  //           'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $request->media_title])
+  //         ]);
+  //       }
+  //   } else {
+  //       $input_content = [
+  //           'media_type_id' => $request->media_type_id,
+  //           'media_title' => $request->media_title,
+  //           'media_content' => $media_content,
+  //           'created_by' => Auth::user()->id
+  //       ];
+  //       $course_content_id = CourseContentModel::insertGetId($input_content);
+
+  //       if ($request->file('media_path')) {
+  //           $file = $request->file('media_path');
+
+  //           if ($media_type->code == 'scorm') {
+  //               $subfolder_name = 'SCORM'.rand();
+  //               $filename = ImageHelper::extractCourseContent($file, $subfolder_name);
+
+  //               // Import SCORM data
+  //               $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
+  //               $scormData = $scormImporter->import($subfolder_name, $course_content_id);
+  //               // Update course content with SCORM data
+  //               $update_data = [
+  //                   'media_path' => $filename,
+  //                   'scorm_version' => $scormData['scormVersion'],
+  //                   'organization_id' => $scormData['organizationId'],
+  //                   'launch_url' => $scormData['launchUrl'],
+  //                   'updated_by' => Auth::user()->id
+  //               ];
+  //           } else {
+  //               $filename = ImageHelper::file_upload($file, 'course_content');
+  //               $update_data = [
+  //               'media_path' => $filename,
+  //               'updated_by' => Auth::user()->id
+  //             ];
+  //           }
+           
+  //           CourseContentModel::where('course_content_id', '=', $course_content_id)->update($update_data);
+  //       }
+
+  //       ActivityLog::create_activity_log('create', 'Course Content', $course_content_id);
+
+  //       $input_content_session = [
+  //           'course_structure_id' => $request->course_structure_id,
+  //           'course_content_id' => $course_content_id,
+  //           'term_id' => $course->term_id,
+  //           'created_by' => Auth::user()->id
+  //       ];
+  //       $course_structure_content_session_id = CourseStructureContentSessionModel::insertGetId($input_content_session);
+  //       CourseStructureContentSessionModel::updateFirstContent($course_structure_content_session_id);
+  //       ActivityLog::create_activity_log('create', 'Course Structure Content Session', $course_structure_content_session_id);
+
+  //       return response()->json([
+  //           'status' => 'true',
+  //           'success' => trans('flash.Added', ['module' => $media_type->name]),
+  //           'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->media_title])
+  //       ]);
+  //   }
+  // }
+
   public function store_content(Request $request, $id)
   {
-    $course = Course::find($id);
-    
-    $media_type = MediaTypeModel::where('media_type_id', '=', $request->media_type_id)->first();
-    $media_content = $request->media_content ?? $request->media_content_url ?? null;
+      $course = Course::find($id);
 
-    if (isset($request->course_structure_content_session_id)) {
-        $course_structure_content_session = CourseStructureContentSessionModel::findOrFail($request->course_structure_content_session_id);
-        $course_content = CourseContentModel::findOrFail($course_structure_content_session->course_content_id);
-        $media_file = $course_content->media_path;
+      $media_type = MediaTypeModel::where('media_type_id', '=', $request->media_type_id)->first();
+      $media_content = $request->media_content ?? $request->media_content_url ?? null;
 
-        $input_content = [
-            'media_title' => $request->media_title,
-            // 'media_content' => $media_content,
-            'updated_by' => Auth::user()->id
-        ];
-        $course_content->update($input_content);
+      if (isset($request->course_structure_content_session_id)) {
+          $course_structure_content_session = CourseStructureContentSessionModel::findOrFail($request->course_structure_content_session_id);
+          $course_content = CourseContentModel::findOrFail($course_structure_content_session->course_content_id);
+          $media_file = $course_content->media_path;
 
-        if ($request->file('media_path')) {
-            $file = $request->file('media_path');
-            $old_filename = basename($media_file);
+          $input_content = [
+              'media_title' => $request->media_title,
+              'updated_by' => Auth::user()->id
+          ];
+          $course_content->update($input_content);
 
-            if ($media_type->code == 'scorm') {
-                $subfolder_name = 'SCORM'.rand();
-                $filename = ImageHelper::extractCourseContent($file, $subfolder_name, $media_file);
-                
-                $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
-                $scormData = $scormImporter->import($subfolder_name, $course_structure_content_session->course_content_id);
-                $input_content['scorm_version'] = $scormData['scormVersion'];
-                $input_content['organization_id'] = $scormData['organizationId'];
-                $input_content['launch_url'] = $scormData['launchUrl'];
-            } else {
-                $filename = ImageHelper::file_upload($file, 'course_content', $old_filename);
-            }
+          if ($request->file('media_path')) {
+              $file = $request->file('media_path');
+              $old_filename = basename($media_file);
 
-            $input_content['media_path'] = $filename;
+              if ($media_type->code == 'scorm') {
+                  $subfolder_name = 'SCORM' . rand();
+                  $filename = ImageHelper::extractCourseContent($file, $subfolder_name, $media_file);
 
-            // $update_data = [
-            //     'media_path' => $filename,
-            //     'updated_by' => Auth::user()->id
-            // ];
-            // CourseContentModel::where('course_content_id', $course_structure_content_session->course_content_id)->update($update_data);
-        }
+                  $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
+                  $scormData = $scormImporter->import($subfolder_name, $course_structure_content_session->course_content_id);
+                  $input_content['scorm_version'] = $scormData['scormVersion'];
+                  $input_content['organization_id'] = $scormData['organizationId'];
+                  $input_content['launch_url'] = $scormData['launchUrl'];
+              } else {
+                  // ✅ PPT conversion before passing to ImageHelper
+                  $tempConvertedPath = null;
+                  $extension = strtolower($file->getClientOriginalExtension());
 
-        $course_content->update($input_content);
-        CourseStructureContentSessionModel::updateFirstContent($request->course_structure_content_session_id);
-        ActivityLog::create_activity_log('update', 'Course Content', $course_structure_content_session->course_content_id);
+                  if ($extension === 'ppt') {
+                      $tempConvertedPath = $this->convertPptToPptx($file);
 
-        if($course_content->course_content_id){
+                      if (!$tempConvertedPath || !file_exists($tempConvertedPath)) {
+                          return response()->json([
+                              'status' => 'false',
+                              'error' => 'PPT to PPTX conversion failed.'
+                          ], 422);
+                      }
+
+                      // ✅ UploadedFile so getClientOriginalExtension() works in ImageHelper
+                      $file = new \Illuminate\Http\UploadedFile(
+                          $tempConvertedPath,
+                          pathinfo($tempConvertedPath, PATHINFO_BASENAME),
+                          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                          null,
+                          true
+                      );
+                  }
+
+                  $filename = ImageHelper::file_upload($file, 'course_content', $old_filename);
+
+                  if ($tempConvertedPath && file_exists($tempConvertedPath)) {
+                      @unlink($tempConvertedPath);
+                  }
+              }
+
+              $input_content['media_path'] = $filename;
+          }
+
+          $course_content->update($input_content);
+          CourseStructureContentSessionModel::updateFirstContent($request->course_structure_content_session_id);
+          ActivityLog::create_activity_log('update', 'Course Content', $course_structure_content_session->course_content_id);
+
+          if ($course_content->course_content_id) {
+              return response()->json([
+                  'status' => 'true',
+                  'success' => trans('flash.Updated', ['module' => $media_type->name]),
+                  'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $request->media_title])
+              ]);
+          }
+      } else {
+          $input_content = [
+              'media_type_id' => $request->media_type_id,
+              'media_title' => $request->media_title,
+              'media_content' => $media_content,
+              'created_by' => Auth::user()->id
+          ];
+          $course_content_id = CourseContentModel::insertGetId($input_content);
+
+          if ($request->file('media_path')) {
+              $file = $request->file('media_path');
+
+              if ($media_type->code == 'scorm') {
+                  $subfolder_name = 'SCORM' . rand();
+                  $filename = ImageHelper::extractCourseContent($file, $subfolder_name);
+
+                  $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
+                  $scormData = $scormImporter->import($subfolder_name, $course_content_id);
+                  $update_data = [
+                      'media_path' => $filename,
+                      'scorm_version' => $scormData['scormVersion'],
+                      'organization_id' => $scormData['organizationId'],
+                      'launch_url' => $scormData['launchUrl'],
+                      'updated_by' => Auth::user()->id
+                  ];
+              } else {
+                  // ✅ PPT conversion before passing to ImageHelper
+                  $tempConvertedPath = null;
+                  $extension = strtolower($file->getClientOriginalExtension());
+
+                  if ($extension === 'ppt') {
+                      $tempConvertedPath = $this->convertPptToPptx($file);
+
+                      if (!$tempConvertedPath || !file_exists($tempConvertedPath)) {
+                          return response()->json([
+                              'status' => 'false',
+                              'error' => 'PPT to PPTX conversion failed.'
+                          ], 422);
+                      }
+
+                      // ✅ UploadedFile so getClientOriginalExtension() works in ImageHelper
+                      $file = new \Illuminate\Http\UploadedFile(
+                          $tempConvertedPath,
+                          pathinfo($tempConvertedPath, PATHINFO_BASENAME),
+                          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                          null,
+                          true
+                      );
+                  }
+
+                  $filename = ImageHelper::file_upload($file, 'course_content');
+
+                  if ($tempConvertedPath && file_exists($tempConvertedPath)) {
+                      @unlink($tempConvertedPath);
+                  }
+
+                  $update_data = [
+                      'media_path' => $filename,
+                      'updated_by' => Auth::user()->id
+                  ];
+              }
+
+              CourseContentModel::where('course_content_id', '=', $course_content_id)->update($update_data);
+          }
+
+          ActivityLog::create_activity_log('create', 'Course Content', $course_content_id);
+
+          $input_content_session = [
+              'course_structure_id' => $request->course_structure_id,
+              'course_content_id' => $course_content_id,
+              'term_id' => $course->term_id,
+              'created_by' => Auth::user()->id
+          ];
+          $course_structure_content_session_id = CourseStructureContentSessionModel::insertGetId($input_content_session);
+          CourseStructureContentSessionModel::updateFirstContent($course_structure_content_session_id);
+          ActivityLog::create_activity_log('create', 'Course Structure Content Session', $course_structure_content_session_id);
+
           return response()->json([
-            'status' => 'true',
-            'success' => trans('flash.Updated', ['module' => $media_type->name]),
-            'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $request->media_title])
+              'status' => 'true',
+              'success' => trans('flash.Added', ['module' => $media_type->name]),
+              'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->media_title])
           ]);
-        }
-    } else {
-        $input_content = [
-            'media_type_id' => $request->media_type_id,
-            'media_title' => $request->media_title,
-            'media_content' => $media_content,
-            'created_by' => Auth::user()->id
-        ];
-        $course_content_id = CourseContentModel::insertGetId($input_content);
-
-        if ($request->file('media_path')) {
-            $file = $request->file('media_path');
-
-            if ($media_type->code == 'scorm') {
-                $subfolder_name = 'SCORM'.rand();
-                $filename = ImageHelper::extractCourseContent($file, $subfolder_name);
-
-                // Import SCORM data
-                $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
-                $scormData = $scormImporter->import($subfolder_name, $course_content_id);
-                // Update course content with SCORM data
-                $update_data = [
-                    'media_path' => $filename,
-                    'scorm_version' => $scormData['scormVersion'],
-                    'organization_id' => $scormData['organizationId'],
-                    'launch_url' => $scormData['launchUrl'],
-                    'updated_by' => Auth::user()->id
-                ];
-            } else {
-                $filename = ImageHelper::file_upload($file, 'course_content');
-                $update_data = [
-                'media_path' => $filename,
-                'updated_by' => Auth::user()->id
-              ];
-            }
-           
-            CourseContentModel::where('course_content_id', '=', $course_content_id)->update($update_data);
-        }
-
-        ActivityLog::create_activity_log('create', 'Course Content', $course_content_id);
-
-        $input_content_session = [
-            'course_structure_id' => $request->course_structure_id,
-            'course_content_id' => $course_content_id,
-            'term_id' => $course->term_id,
-            'created_by' => Auth::user()->id
-        ];
-        $course_structure_content_session_id = CourseStructureContentSessionModel::insertGetId($input_content_session);
-        CourseStructureContentSessionModel::updateFirstContent($course_structure_content_session_id);
-        ActivityLog::create_activity_log('create', 'Course Structure Content Session', $course_structure_content_session_id);
-
-        return response()->json([
-            'status' => 'true',
-            'success' => trans('flash.Added', ['module' => $media_type->name]),
-            'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->media_title])
-        ]);
-    }
+      }
   }
 
+
+  private function convertPptToPptx($file)
+  {
+      $tempDir = storage_path('app/temp_ppt_conversion');
+
+      if (!file_exists($tempDir)) {
+          mkdir($tempDir, 0777, true);
+      }
+
+      $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+      $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $originalName);
+      $uniqueName = $safeName . '_' . time();
+      $inputPath = $tempDir . '/' . $uniqueName . '.ppt';
+
+      copy($file->getRealPath(), $inputPath);
+
+      $libreOfficeBinary = '/usr/bin/libreoffice';
+
+      // Use a unique profile dir to avoid lock conflicts
+      $profileDir = $tempDir . '/lo_profile_' . uniqid();
+      @mkdir($profileDir, 0777, true);
+
+      $command = $libreOfficeBinary
+          . ' --headless'
+          . ' -env:UserInstallation=file://' . escapeshellarg($profileDir)
+          . ' --convert-to pptx'
+          . ' --outdir ' . escapeshellarg($tempDir)
+          . ' ' . escapeshellarg($inputPath)
+          . ' 2>&1';
+
+      $output = [];
+      $returnCode = null;
+      exec($command, $output, $returnCode);
+
+      \Log::info('PPT conversion', compact('command', 'output', 'returnCode'));
+
+      // ✅ Search for the actual output file instead of assuming the name
+      $convertedFiles = glob($tempDir . '/' . $safeName . '*.pptx');
+      $convertedPath = !empty($convertedFiles) ? $convertedFiles[0] : null;
+
+      // Cleanup input and profile dir
+      if (file_exists($inputPath)) @unlink($inputPath);
+      if (is_dir($profileDir)) exec('rm -rf ' . escapeshellarg($profileDir));
+
+      if (!$convertedPath || !file_exists($convertedPath)) {
+          \Log::error('PPT to PPTX conversion failed', [
+              'inputPath' => $inputPath,
+              'output' => $output,
+              'returnCode' => $returnCode,
+              'globPattern' => $tempDir . '/' . $safeName . '*.pptx',
+          ]);
+          return null;
+      }
+
+      return $convertedPath;
+  }
 
 //   public function store_content(Request $request, $id)
 // {

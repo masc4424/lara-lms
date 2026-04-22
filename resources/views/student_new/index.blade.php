@@ -554,7 +554,7 @@ use Carbon\Carbon;
                             Start
                           </a>
                         @elseif($per > 0 && $per < 100)
-                          <a href="{{ route('student.course.content', $value->id) }}"
+                          <a href="{{ $value->resume_url }}"
                             class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
                             Resume
                           </a>
@@ -731,7 +731,7 @@ use Carbon\Carbon;
                           Start
                         </a>
                       @elseif($per > 0 && $per < 100)
-                        <a href="{{ route('student.course.content', $value->id) }}"
+                        <a href="{{ $value->resume_url }}"
                           class="btn btn-sm {{ $buttonClass ?? 'btn-primary' }}">
                           Resume
                         </a>
