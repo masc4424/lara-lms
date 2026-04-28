@@ -108,7 +108,15 @@
             <div class="mt-4 card academy-content shadow-none border p-3">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="fw-semibold text-muted">Image Slideshow</span>
-                <span class="badge bg-label-primary fs-6" id="imgCounter">1 / {{ $content_images->count() }}</span>
+
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge bg-label-primary fs-6" id="imgCounter">1 / {{ $content_images->count() }}</span>
+
+                  <!-- 🔥 Fullscreen Button -->
+                  <button id="imgFullscreenBtn" class="btn btn-sm btn-outline-dark" type="button">
+                    <i class="ti ti-arrows-maximize"></i>
+                  </button>
+                </div>
               </div>
               <div class="position-relative text-center bg-light rounded" style="min-height:400px; display:flex; align-items:center; justify-content:center;">
                 @foreach($content_images as $i => $img)
@@ -128,21 +136,123 @@
                 </button>
               </div>
             </div>
+            <!-- 🔥 Fullscreen Image Viewer -->
+            <div id="imgFsWrapper" class="position-fixed top-0 start-0 w-100 h-100 bg-light d-none flex-column z-3">
+
+              <div class="d-flex justify-content-between align-items-center p-2 bg-dark border-bottom">
+                <span id="imgFsCounter" class="text-white">
+                  1 / {{ $content_images->count() }}
+                </span>
+
+                <button id="imgExitFs" class="btn btn-sm btn-danger" type="button">
+                  ✕ Exit
+                </button>
+              </div>
+
+              <div class="flex-grow-1 d-flex align-items-center justify-content-center p-3 overflow-auto">
+                <img id="imgFsImage" class="img-fluid rounded">
+              </div>
+
+              <div class="text-center p-2 bg-dark border-top">
+                <button class="btn btn-sm btn-outline-light me-2" type="button" onclick="fsChangeSlide(-1)">
+                  ← Previous
+                </button>
+                <button class="btn btn-sm btn-outline-light" type="button" onclick="fsChangeSlide(1)">
+                  Next →
+                </button>
+              </div>
+
+            </div>
             <script>
-              (function() {
-                const total = {{ $content_images->count() }};
-                let current = 0;
-                window.changeSlide = function(dir) {
-                  document.getElementById('slide-' + current).classList.add('d-none');
-                  current = Math.min(Math.max(current + dir, 0), total - 1);
-                  document.getElementById('slide-' + current).classList.remove('d-none');
-                  const label = (current + 1) + ' / ' + total;
-                  document.getElementById('imgCounter').innerText = label;
-                  document.getElementById('imgCounterBottom').innerText = label;
-                  document.getElementById('imgPrevBtn').disabled = (current === 0);
-                  document.getElementById('imgNextBtn').disabled = (current === total - 1);
-                };
-              })();
+            (function() {
+              const total = {{ $content_images->count() }};
+              let current = 0;
+
+              const images = [
+                @foreach($content_images as $img)
+                  "{{ \App\Helpers\ImageHelper::file_get_path($img->image_path) }}",
+                @endforeach
+              ];
+
+              // NORMAL SLIDER
+              window.changeSlide = function(dir) {
+                document.getElementById('slide-' + current).classList.add('d-none');
+
+                current = Math.min(Math.max(current + dir, 0), total - 1);
+
+                document.getElementById('slide-' + current).classList.remove('d-none');
+
+                updateCounter();
+              };
+
+              function updateCounter() {
+                const label = (current + 1) + ' / ' + total;
+
+                document.getElementById('imgCounter').innerText = label;
+                document.getElementById('imgCounterBottom').innerText = label;
+
+                document.getElementById('imgPrevBtn').disabled = (current === 0);
+                document.getElementById('imgNextBtn').disabled = (current === total - 1);
+              }
+
+              // 🔥 FULLSCREEN
+              const fsWrapper = document.getElementById('imgFsWrapper');
+              const fsImage = document.getElementById('imgFsImage');
+              const fsCounter = document.getElementById('imgFsCounter');
+
+              document.addEventListener('fullscreenchange', function() {
+                if (!document.fullscreenElement) {
+                  fsWrapper.classList.add('d-none');
+                  fsWrapper.classList.remove('d-flex');
+                  document.body.style.overflow = '';
+                }
+              });
+
+              document.getElementById('imgFullscreenBtn').addEventListener('click', function() {
+                fsWrapper.classList.remove('d-none');
+                fsWrapper.classList.add('d-flex');
+
+                document.body.style.overflow = 'hidden';
+
+                updateFs();
+
+                if (fsWrapper.requestFullscreen) {
+                  fsWrapper.requestFullscreen();
+                } else if (fsWrapper.webkitRequestFullscreen) {
+                  fsWrapper.webkitRequestFullscreen();
+                } else if (fsWrapper.msRequestFullscreen) {
+                  fsWrapper.msRequestFullscreen();
+                }
+              });
+
+              document.getElementById('imgExitFs').addEventListener('click', exitFs);
+
+              function exitFs() {
+                fsWrapper.classList.add('d-none');
+                fsWrapper.classList.remove('d-flex');
+                document.body.style.overflow = '';
+
+                if (document.fullscreenElement) {
+                  document.exitFullscreen();
+                } else if (document.webkitFullscreenElement) {
+                  document.webkitExitFullscreen();
+                } else if (document.msFullscreenElement) {
+                  document.msExitFullscreen();
+                }
+              }
+
+              window.fsChangeSlide = function(dir) {
+                current = Math.min(Math.max(current + dir, 0), total - 1);
+                updateFs();
+                updateCounter();
+              };
+
+              function updateFs() {
+                fsImage.src = images[current];
+                fsCounter.innerText = (current + 1) + ' / ' + total;
+              }
+
+            })();
             </script>
             @else
               <p class="text-center text-muted mt-4">No images found.</p>

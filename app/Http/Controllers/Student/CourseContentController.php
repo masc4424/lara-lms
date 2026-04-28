@@ -561,14 +561,15 @@ class CourseContentController extends Controller
             ->where('is_active', 'y')
             ->orderBy('ordering', 'asc')
             ->get();
-        return view(theme_admin.'.course.view_content', $this->data);
+        return view(view_student.'.course.view_content', $this->data);
     }
     $scormContent = CourseContentModel::where('course_content_id', $course_structure_content_session->course_content_id)
               ->first();
 
     $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
     $this->data['scorm_version'] = $scormVersion; 
-     if($course_structure_content_session->code == 'scorm') {
+    if($course_structure_content_session->code == 'scorm') 
+    {
         $scormItem = ScormItems::where('course_content_id', $course_structure_content_session->course_content_id) 
             ->whereNotNull('launch_url')
             ->orderBy('scorm_items_id', 'asc')

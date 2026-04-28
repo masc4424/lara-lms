@@ -115,7 +115,6 @@ class UserController extends BaseController
                 return $this->sendError($validator->errors()->first(), 422);
             }
 
-            // 🔴 EMAIL DUPLICATE CHECK
             if (User::where('email', $request->email)->exists()) {
                 return response()->json([
                     'success' => false,
@@ -123,7 +122,6 @@ class UserController extends BaseController
                 ], 409);
             }
 
-            // 🔴 USERNAME DUPLICATE CHECK
             if (User::where('username', $request->username)->exists()) {
 
                 $suggestions = [];
@@ -148,12 +146,12 @@ class UserController extends BaseController
             $client_id = $request->client_id;
 
             $university_program_id = $request->university_program_id
-                ?? DB::table('adm_mst_university_program')
+                ?: DB::table('adm_mst_university_program')
                     ->where('client_id', $client_id)
                     ->value('university_program_id');
 
             $term_id = $request->term_id
-                ?? DB::table('adm_trn_term')
+                ?: DB::table('adm_trn_term')
                     ->where('client_id', $client_id)
                     ->where('is_active', 'y')
                     ->whereDate('start_date', '<=', now())
@@ -162,36 +160,63 @@ class UserController extends BaseController
                     ->value('term_id');
 
             $section_id = $request->section_id
-                ?? DB::table('adm_mst_section')
+                ?: DB::table('adm_mst_section')
                     ->where('client_id', $client_id)
                     ->value('section_id');
 
             $academic_struct_id = $request->academic_struct_id
-                ?? DB::table('adm_tran_academic_struct')
+                ?: DB::table('adm_tran_academic_struct')
                     ->where('client_id', $client_id)
                     ->value('academic_struct_id');
 
             $program_id = $request->semester_id
-                ?? DB::table('adm_mst_program')
+                ?: DB::table('adm_mst_program')
                     ->where('client_id', $client_id)
                     ->value('program_id');
 
+            if ($request->user_type === 's') {
+                if (empty($university_program_id)) {
+                    DB::rollBack();
+                    return $this->sendError('University program not found. Please pass university_program_id.', 422);
+                }
+
+                if (empty($term_id)) {
+                    DB::rollBack();
+                    return $this->sendError('Active term not found. Please pass term_id.', 422);
+                }
+
+                if (empty($section_id)) {
+                    DB::rollBack();
+                    return $this->sendError('Section not found. Please pass section_id.', 422);
+                }
+
+                if (empty($academic_struct_id)) {
+                    DB::rollBack();
+                    return $this->sendError('Academic structure not found. Please pass academic_struct_id.', 422);
+                }
+
+                if (empty($program_id)) {
+                    DB::rollBack();
+                    return $this->sendError('Program/Semester not found. Please pass semester_id.', 422);
+                }
+            }
+
             $role = DB::table('roles')
-                        ->where('client_id', $client_id)
-                        ->where('is_dafult_student_role', 'y')
-                        ->first();
+                ->where('client_id', $client_id)
+                ->where('is_dafult_student_role', 'y')
+                ->first();
 
             $academic_group_id = DB::table('adm_tran_academic_struct')
-                                    ->where('academic_struct_id', $academic_struct_id)
-                                    ->value('academic_group_id');
+                ->where('academic_struct_id', $academic_struct_id)
+                ->value('academic_group_id');
 
             $signaturePath = null;
 
             if ($request->hasFile('signature_img')) {
                 $file = $request->file('signature_img');
-                $filename = time().'_'.$file->getClientOriginalName();
+                $filename = time() . '_' . $file->getClientOriginalName();
                 $file->move(public_path('lms_media/signature_img'), $filename);
-                $signaturePath = 'lms_media/signature_img/'.$filename;
+                $signaturePath = 'lms_media/signature_img/' . $filename;
             }
 
             $insertData = [
@@ -225,6 +250,20 @@ class UserController extends BaseController
 
             $user = User::create($insertData);
 
+            if ($request->user_type === 's') {
+                DB::table('adm_tran_program_student')->insert([
+                    'user_id'               => $user->id,
+                    'client_id'             => $client_id,
+                    'university_program_id' => $university_program_id,
+                    'program_id'            => $program_id,
+                    'term_id'               => $term_id,
+                    'section_id'            => $section_id,
+                    'is_active'             => 'y',
+                    'created_by'            => Auth::id() ?? $user->id,
+                    'created_at'            => now(),
+                ]);
+            }
+
             DB::commit();
 
             return $this->sendResponse([
@@ -234,7 +273,7 @@ class UserController extends BaseController
             ], 'User created successfully');
 
         } catch (\Exception $e) {
-            DB::rollback();
+            DB::rollBack();
             return $this->sendError($e->getMessage(), 500);
         }
     }
