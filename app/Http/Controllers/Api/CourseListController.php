@@ -62,7 +62,7 @@ class CourseListController extends Controller
         $results = $courses->map(function ($course) use ($baseUrl, $clientId) {
 
             $imageUri = $course->preview_image
-                ? "/storage/{$course->preview_image}"
+                ? "/lms_media/course/{$course->preview_image}"
                 : null;
             $imageAbsolute = $imageUri ? "{$baseUrl}{$imageUri}" : null;
 
