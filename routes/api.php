@@ -157,6 +157,10 @@ Route::prefix('arivoo-ai')->group(function () {
 	Route::post('proctoringResponse', 'Api\Auth\ProctoringController@proctoringResponse');
 });
 
+Route::prefix('v1')->group(function () {
+    Route::get('/courses', [App\Http\Controllers\Api\CourseListController::class, 'index']);
+});
+
 Route::prefix('arivoo-testguard')->group(function (){
   /* Authendication */
 	Route::post('login', 'TestGuardApi\Auth\LoginController@login');
