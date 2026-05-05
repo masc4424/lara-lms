@@ -27,7 +27,7 @@ class ResetCourseController extends Controller
 
         // Find user by identification_number
         $user = DB::table('users')
-            ->where('identification_number', $username)
+            ->where('username', $username)
             ->where('is_deleted', 'n')
             ->first();
 
