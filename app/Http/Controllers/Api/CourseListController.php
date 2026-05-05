@@ -18,6 +18,25 @@ class CourseListController extends Controller
             ], 400);
         }
 
+        // Get latest active term for this client (same logic as existing course listing)
+        $latestTerm = DB::table('adm_trn_term')
+            ->where('client_id', $clientId)
+            ->where('is_active', 'y')
+            ->orderBy('ordering_key', 'DESC')
+            ->first();
+
+        if (!$latestTerm) {
+            return response()->json([
+                'results'    => [],
+                'pagination' => [
+                    'next'      => null,
+                    'previous'  => null,
+                    'count'     => 0,
+                    'num_pages' => 1,
+                ],
+            ]);
+        }
+
         $courses = DB::table('adm_mst_courses as mc')
             ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
             ->select(
@@ -33,6 +52,8 @@ class CourseListController extends Controller
             )
             ->where('mc.client_id', $clientId)
             ->where('mc.is_active', 'y')
+            ->where('c.is_active', 'y')
+            ->where('c.term_id', $latestTerm->term_id)
             ->groupBy('mc.mst_courses_id')
             ->get();
 
