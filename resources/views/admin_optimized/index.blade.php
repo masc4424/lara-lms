@@ -203,31 +203,105 @@ use Carbon\Carbon;
       @endif  
     </div>
     <div class="row g-3 mt-0">
-      <div class="col-md-4">
-          <div class="card border-danger text-center p-3">
-              <h5 class="text-danger">{{ $due_in_30_days }}</h5>
-              <p class="mb-0 small text-muted">Courses due in 30 Days</p>
+
+      <!-- Courses Due in 30 Days -->
+      @if(permissionCheck(['dashboard_due_in_30_days_widget','All Permission']))
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start card-widget-1">
+              <div>
+                <h4 class="mb-2 text-danger">{{ $due_in_30_days }}</h4>
+                <p class="mb-0 fw-medium text-body">
+                  Courses due in 30 Days
+                </p>
+              </div>
+
+              <span class="avatar">
+                <span class="avatar-initial bg-label-danger rounded-pill">
+                  <i class="ti ti-alert-circle ti-sm"></i>
+                </span>
+              </span>
+            </div>
           </div>
-      </div>
-      <div class="col-md-4">
-          <div class="card border-warning text-center p-3">
-              <h5 class="text-warning">{{ $due_in_6_months }}</h5>
-              <p class="mb-0 small text-muted">Courses due in 6 Months</p>
-          </div>
-      </div>
-      <div class="col-md-4">
-          <div class="card border-secondary text-center p-3">
-              <h5 class="text-secondary">{{ $due_in_1_year }}</h5>
-              <p class="mb-0 small text-muted">Courses due in 1 Year</p>
-          </div>
-      </div>
-      <div class="col-md-4">
-        <div class="card border-success text-center p-3">
-          <h5 class="text-success">{{ $students_completed_all_courses }}</h5>
-          <p class="mb-0 small text-muted">Students Completed All Courses</p>
         </div>
       </div>
+      @endif
+
+      <!-- Courses Due in 6 Months -->
+      @if(permissionCheck(['dashboard_due_in_6_months_widget','All Permission']))
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start card-widget-1">
+              <div>
+                <h4 class="mb-2 text-warning">{{ $due_in_6_months }}</h4>
+                <p class="mb-0 fw-medium text-body">
+                  Courses due in 6 Months
+                </p>
+              </div>
+
+              <span class="avatar">
+                <span class="avatar-initial bg-label-warning rounded-pill">
+                  <i class="ti ti-calendar-time ti-sm"></i>
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      @endif
+
+      <!-- Courses Due in 1 Year -->
+      @if(permissionCheck(['dashboard_due_in_1_year_widget','All Permission']))
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start card-widget-1">
+              <div>
+                <h4 class="mb-2 text-secondary">{{ $due_in_1_year }}</h4>
+                <p class="mb-0 fw-medium text-body">
+                  Courses due in 1 Year
+                </p>
+              </div>
+
+              <span class="avatar">
+                <span class="avatar-initial bg-label-secondary rounded-pill">
+                  <i class="ti ti-calendar-event ti-sm"></i>
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      @endif
+
+      <!-- Students Completed All Courses -->
+      @if(permissionCheck(['dashboard_students_completed_all_courses_widget','All Permission']))
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start card-widget-1">
+              <div>
+                <h4 class="mb-2 text-success">{{ $students_completed_all_courses }}</h4>
+                <p class="mb-0 fw-medium text-body">
+                  Students Completed All Courses
+                </p>
+              </div>
+
+              <span class="avatar">
+                  <span class="avatar-initial bg-label-success rounded-pill">
+                    <i class="ti ti-circle-check ti-sm"></i>
+                  </span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      @endif
+
     </div>
+
     @if(permissionCheck(['dashboard_student_engagement','All Permission']))
     <!-- Line Chart -->
     <div class="col-12 mt-3">
