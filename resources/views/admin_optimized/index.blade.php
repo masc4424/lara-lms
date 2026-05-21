@@ -211,7 +211,7 @@ use Carbon\Carbon;
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-start card-widget-1">
               <div>
-                <h4 class="mb-2 text-danger">{{ $due_in_30_days }}</h4>
+                <h4 class="mb-2">{{ $due_in_30_days }}</h4>
                 <p class="mb-0 fw-medium text-body">
                   Courses due in 30 Days
                 </p>
@@ -235,7 +235,7 @@ use Carbon\Carbon;
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-start card-widget-1">
               <div>
-                <h4 class="mb-2 text-warning">{{ $due_in_6_months }}</h4>
+                <h4 class="mb-2">{{ $due_in_6_months }}</h4>
                 <p class="mb-0 fw-medium text-body">
                   Courses due in 6 Months
                 </p>
@@ -259,7 +259,7 @@ use Carbon\Carbon;
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-start card-widget-1">
               <div>
-                <h4 class="mb-2 text-secondary">{{ $due_in_1_year }}</h4>
+                <h4 class="mb-2">{{ $due_in_1_year }}</h4>
                 <p class="mb-0 fw-medium text-body">
                   Courses due in 1 Year
                 </p>
@@ -283,7 +283,7 @@ use Carbon\Carbon;
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-start card-widget-1">
               <div>
-                <h4 class="mb-2 text-success">{{ $students_completed_all_courses }}</h4>
+                <h4 class="mb-2">{{ $students_completed_all_courses }}</h4>
                 <p class="mb-0 fw-medium text-body">
                   Students Completed All Courses
                 </p>
