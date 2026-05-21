@@ -54,7 +54,7 @@ use Carbon\Carbon;
             <a href="{{route('student.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$student}}</h4>
-                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Students') }}</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Learners') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
@@ -201,6 +201,32 @@ use Carbon\Carbon;
         </div>
       </div>
       @endif  
+    </div>
+    <div class="row g-3 mt-0">
+      <div class="col-md-4">
+          <div class="card border-danger text-center p-3">
+              <h5 class="text-danger">{{ $due_in_30_days }}</h5>
+              <p class="mb-0 small text-muted">Courses due in 30 Days</p>
+          </div>
+      </div>
+      <div class="col-md-4">
+          <div class="card border-warning text-center p-3">
+              <h5 class="text-warning">{{ $due_in_6_months }}</h5>
+              <p class="mb-0 small text-muted">Courses due in 6 Months</p>
+          </div>
+      </div>
+      <div class="col-md-4">
+          <div class="card border-secondary text-center p-3">
+              <h5 class="text-secondary">{{ $due_in_1_year }}</h5>
+              <p class="mb-0 small text-muted">Courses due in 1 Year</p>
+          </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-success text-center p-3">
+          <h5 class="text-success">{{ $students_completed_all_courses }}</h5>
+          <p class="mb-0 small text-muted">Students Completed All Courses</p>
+        </div>
+      </div>
     </div>
     @if(permissionCheck(['dashboard_student_engagement','All Permission']))
     <!-- Line Chart -->

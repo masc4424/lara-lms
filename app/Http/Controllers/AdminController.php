@@ -1061,6 +1061,51 @@ class AdminController extends Controller
                 ->get();
                 $this->data['today_list'] = $query;
                 $this->data['chart_date'] = [];
+
+                $today = \Carbon\Carbon::today();
+
+                $coursesDueSummary = DB::table('adm_mst_courses')
+                    ->where('course_due_date', '!=', null)
+                    ->where('client_id', '=', Auth::User()->client_id)
+                    ->whereNotNull('course_due_date')
+                    ->select(
+                        DB::raw("SUM(CASE WHEN course_due_date <= '{$today->copy()->addDays(30)->format('Y-m-d')}' AND course_due_date >= '{$today->format('Y-m-d')}' THEN 1 ELSE 0 END) as due_in_30_days"),
+                        DB::raw("SUM(CASE WHEN course_due_date <= '{$today->copy()->addMonths(6)->format('Y-m-d')}' AND course_due_date >= '{$today->format('Y-m-d')}' THEN 1 ELSE 0 END) as due_in_6_months"),
+                        DB::raw("SUM(CASE WHEN course_due_date <= '{$today->copy()->addYear()->format('Y-m-d')}' AND course_due_date >= '{$today->format('Y-m-d')}' THEN 1 ELSE 0 END) as due_in_1_year")
+                    )
+                    ->first();
+
+                $this->data['due_in_30_days']  = $coursesDueSummary->due_in_30_days  ?? 0;
+                $this->data['due_in_6_months'] = $coursesDueSummary->due_in_6_months ?? 0;
+                $this->data['due_in_1_year']   = $coursesDueSummary->due_in_1_year   ?? 0;
+
+                $totalStudents = DB::table('adm_tran_course_student as cs')
+                    ->join('courses as c', 'c.id', 'cs.course_id')
+                    ->join('adm_trn_term as t', 't.term_id', 'c.term_id')
+                    ->where('c.is_active', 'y')
+                    ->where('t.is_active', 'y')
+                    ->where('c.client_id', Auth::user()->client_id)
+                    ->distinct()
+                    ->count('cs.user_id');
+
+                $studentsWithIncomplete = DB::table(function($query) {
+                    $query->from('adm_tran_course_student as cs')
+                        ->join('courses as c', 'c.id', 'cs.course_id')
+                        ->join('adm_trn_term as t', 't.term_id', 'c.term_id')
+                        ->leftJoin('adm_tran_course_student_performance as csp', function($join) {
+                            $join->on('csp.student_id', '=', 'cs.user_id')
+                                ->on('csp.course_id', '=', 'cs.course_id');
+                        })
+                        ->where('c.is_active', 'y')
+                        ->where('t.is_active', 'y')
+                        ->where('c.client_id', Auth::user()->client_id)
+                        ->groupBy('cs.user_id')
+                        ->havingRaw('ROUND(SUM(csp.performance_percentage) / NULLIF(COUNT(csp.course_structure_content_session_id), 0)) < 100')
+                        ->select('cs.user_id');
+                }, 'incomplete')
+                ->count();
+
+                $this->data['students_completed_all_courses'] = $totalStudents - $studentsWithIncomplete;
             
                 return view(theme_admin.'.index',$this->data);
 

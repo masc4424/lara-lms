@@ -1805,5 +1805,6 @@ return [
     'Sectional' => 'Sectional',
     'marks' => 'marks',
     'CourseContent' => 'Course Material',
+    'Learners' => 'Learners',
 
 ];
