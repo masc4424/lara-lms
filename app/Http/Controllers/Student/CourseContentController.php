@@ -520,6 +520,66 @@ class CourseContentController extends Controller
                   'error' => $e->getMessage()
               ]);
           }
+
+            // ── INSERT REACTIVATION RECORD ────────────────────────────────
+            try {
+                // Get mst_courses_id and reactivate_course_yr
+                $mstCourse = DB::table('adm_mst_courses as mc')
+                    ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+                    ->where('c.id', $id)
+                    ->select('mc.mst_courses_id', 'mc.reactivate_course_yr')
+                    ->first();
+
+                if ($mstCourse && $mstCourse->reactivate_course_yr > 0) {
+
+                    // Get course_student_id
+                    $courseStudent = DB::table('adm_tran_course_student')
+                        ->where('course_id', $id)
+                        ->where('user_id', Auth::user()->id)
+                        ->first();
+
+                    if ($courseStudent) {
+                        $completionDate     = now()->toDateString();
+                        $reactivateDate     = now()
+                            ->addMonths((int) ($mstCourse->reactivate_course_yr * 12))
+                            ->toDateString();
+
+                        // Use updateOrInsert to avoid duplicates
+                        DB::table('adm_tran_course_student_reactive')->updateOrInsert(
+                            [
+                                'course_student_id' => $courseStudent->course_student_id,
+                                'mst_course_id'     => $mstCourse->mst_courses_id,
+                                'student_id'        => Auth::user()->id,
+                            ],
+                            [
+                                'calculated_reactivate_date' => $reactivateDate,
+                                'completion_date'            => $completionDate,
+                                'reactivate_course_yr'       => $mstCourse->reactivate_course_yr,
+                                'is_reactivated'             => 'n',
+                                'reactivated_at'             => null,
+                                'client_id'                  => Auth::user()->client_id,
+                                'created_by'                 => Auth::user()->id,
+                                'created_at'                 => now(),
+                                'updated_at'                 => now(),
+                            ]
+                        );
+
+                        Log::info('[Reactivation] Record saved', [
+                            'student_id'          => Auth::user()->id,
+                            'course_id'           => $id,
+                            'mst_course_id'       => $mstCourse->mst_courses_id,
+                            'reactivate_date'     => $reactivateDate,
+                            'reactivate_course_yr'=> $mstCourse->reactivate_course_yr,
+                        ]);
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('[Reactivation] Failed to save record', [
+                    'error'      => $e->getMessage(),
+                    'student_id' => Auth::user()->id,
+                    'course_id'  => $id,
+                ]);
+            }
       }
     }
 

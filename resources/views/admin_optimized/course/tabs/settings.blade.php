@@ -130,6 +130,56 @@
             </div>
           </div>
         </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <div class="form-group">
+              <label for="course_due_date" class="form-label">Course Due Date</label>
+              <input 
+                type="date" 
+                id="course_due_date" 
+                name="course_due_date" 
+                class="form-control" 
+                value="{{ !empty($row->course_due_date) ? date('Y-m-d', strtotime($row->course_due_date)) : '' }}"
+              >
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <div class="form-group">
+              <label for="course_duration" class="form-label">
+                Course Duration <small class="text-muted">(in minutes)</small>
+              </label>
+              <input 
+                type="number" 
+                id="course_duration" 
+                name="course_duration" 
+                class="form-control" 
+                placeholder="Example: 60"
+                min="0"
+                step="1"
+                value="{{ isset($row->course_duration) ? $row->course_duration : '' }}"
+              >
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <div class="form-group">
+              <label for="reactivate_course_yr" class="form-label">Reactivate Course After Years</label>
+              <input 
+                type="number" 
+                id="reactivate_course_yr" 
+                name="reactivate_course_yr" 
+                class="form-control" 
+                placeholder="Example: 1.0"
+                min="0"
+                step="0.1"
+                value="{{ isset($row->reactivate_course_yr) ? $row->reactivate_course_yr : '' }}"
+              >
+            </div>
+          </div>
+        </div>
+
         <div class="row">
           <div class="col-md-12 col-xs-12">
             <div class="card m-1">

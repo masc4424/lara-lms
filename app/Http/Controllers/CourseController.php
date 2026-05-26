@@ -938,6 +938,19 @@ class CourseController extends Controller
           DB::beginTransaction();
           try {
             $input = $request->all();
+            $mstCourseInput = [
+                'course_due_date'      => $request->input('course_due_date') ?: null,
+                'course_duration'      => $request->input('course_duration') ?: null,
+                'reactivate_course_yr' => $request->input('reactivate_course_yr') ?: null,
+                'updated_by'           => Auth::User()->id,
+                'updated_at'           => now(),
+            ];
+
+            unset(
+                $input['course_due_date'],
+                $input['course_duration'],
+                $input['reactivate_course_yr']
+            );
             $input['client_id'] = Auth::User()->client_id;
             if(!isset($request->featured)) {
               $input['featured'] = 0;
@@ -973,6 +986,11 @@ class CourseController extends Controller
             //dd($input);
             //$data = Course::findOrFail($id);
             $data->update($input);
+
+            $mstCourseId = $data->mst_courses_id ?? $id;
+
+            MstCourse::where('mst_courses_id', $mstCourseId)->update($mstCourseInput);
+
             ActivityLog::create_activity_log('update', 'Active Course', $id);
 
             // ✅ Certificate mapping update/insert
@@ -1022,6 +1040,17 @@ class CourseController extends Controller
 
         $this->data['id'] = $id;
         $cor = Course::find($id);
+        if ($cor) {
+            $mstCourseId = $cor->mst_courses_id ?? $id;
+
+            $mstCourse = MstCourse::where('mst_courses_id', $mstCourseId)->first();
+
+            if ($mstCourse) {
+                $cor->course_due_date = $mstCourse->course_due_date;
+                $cor->course_duration = $mstCourse->course_duration;
+                $cor->reactivate_course_yr = $mstCourse->reactivate_course_yr;
+            }
+        }
 
      
         $this->data['row'] = $cor;

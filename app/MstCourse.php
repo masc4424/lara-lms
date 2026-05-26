@@ -55,6 +55,7 @@ class MstCourse extends Model
       'course_display_order',
       'course_duration',
       'course_due_date',
+      'reactivate_course_yr',
       'type',
       'duration',
       'course_credits',
