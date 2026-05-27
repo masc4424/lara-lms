@@ -586,10 +586,10 @@ class ExamSetupController extends Controller
                     //           <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';    
                     if($exam_ended) {
                         $btn .= '<div class="dropdown-divider"></div>
-                                <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';
+                                <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Learner Result</a>';
                     } else {
                         $btn .= '<div class="dropdown-divider"></div>
-                                <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Student Result</a>';
+                                <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Learner Result</a>';
                     }                
                   
                   }
@@ -2989,7 +2989,7 @@ class ExamSetupController extends Controller
 
                   if ($existing_assignment) {
                       $student = User::where('id', $student_id)->first();
-                      $already_assigned[] = $student->full_name ?? 'Student ID: ' . $student_id;
+                      $already_assigned[] = $student->full_name ?? 'Learner ID: ' . $student_id;
                       continue;
                   }
 
@@ -5631,7 +5631,7 @@ class ExamSetupController extends Controller
       {
         if($total_assign_student < $teacher_student_intrgrate)
         {
-          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Student Not Matching on count of Assigned Student');   
+          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Learner Not Matching on count of Assigned Learner');   
         }
          
       });
@@ -6593,7 +6593,7 @@ class ExamSetupController extends Controller
         }
         else
         {
-          return \Response::json(['errors'=>'Please check atleast one student']);
+          return \Response::json(['errors'=>'Please check atleast one learner']);
         }
       }
       catch(Exception $e) {
@@ -6628,7 +6628,7 @@ class ExamSetupController extends Controller
         if($counter>0) {
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Students'])]);
         } else {
-          return \Response::json(['errors'=>'Please uncheck atleast one student']);
+          return \Response::json(['errors'=>'Please uncheck atleast one learner']);
         }
       }
       catch(Exception $e) {
@@ -6967,7 +6967,7 @@ class ExamSetupController extends Controller
 
    
                     $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Learner Result</a>';                    
                   
 
 
@@ -7628,7 +7628,7 @@ class ExamSetupController extends Controller
         } else {
           //return \Response::json(['errors'=>'Please uncheck atleast one student']);
 
-            Session::flash('error',trans('Please uncheck atleast one student'));
+            Session::flash('error',trans('Please uncheck atleast one learner'));
             return redirect()->route('exam_setup.RemoveAttendanceInCenterNew',$examination_id);
 
 
@@ -7747,7 +7747,7 @@ class ExamSetupController extends Controller
         {
           //return \Response::json(['errors'=>'Please check atleast one student']);
 
-          Session::flash('error',trans('Please check atleast one student'));
+          Session::flash('error',trans('Please check atleast one learner'));
           return redirect()->route('exam_setup.AttendanceInCenterNew',$examination_id);
         }
       }
@@ -7949,7 +7949,7 @@ class ExamSetupController extends Controller
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? ''.$row->total_student.' '.__('adminstaticword.Assigned').'' : '0 Student');
+                  $btn = ($row->total_student ? ''.$row->total_student.' '.__('adminstaticword.Assigned').'' : '0 Learner');
                 }
                 return $btn;
               })

@@ -3229,7 +3229,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
       {
         if($total_assign_student < $teacher_student_intrgrate)
         {
-          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Student Not Matching on count of Assigned Student');   
+          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Learner Not Matching on count of Assigned Learner');   
         }
          
       });
@@ -4145,7 +4145,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
         }
         else
         {
-          return \Response::json(['errors'=>'Please check atleast one student']);
+          return \Response::json(['errors'=>'Please check atleast one learner']);
         }
       }
       catch(Exception $e) {
@@ -4180,7 +4180,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
         if($counter>0) {
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Students'])]);
         } else {
-          return \Response::json(['errors'=>'Please uncheck atleast one student']);
+          return \Response::json(['errors'=>'Please uncheck atleast one learner']);
         }
       }
       catch(Exception $e) {
@@ -4508,7 +4508,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
 
    
                     $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Learner Result</a>';                    
                   
 
 
@@ -5153,7 +5153,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
         } else {
           //return \Response::json(['errors'=>'Please uncheck atleast one student']);
 
-            Session::flash('error',trans('Please uncheck atleast one student'));
+            Session::flash('error',trans('Please uncheck atleast one learner'));
             return redirect()->route('testGuard.RemoveAttendanceInCenterNew',$examination_id);
 
 
@@ -5272,7 +5272,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
         {
           //return \Response::json(['errors'=>'Please check atleast one student']);
 
-          Session::flash('error',trans('Please check atleast one student'));
+          Session::flash('error',trans('Please check atleast one learner'));
           return redirect()->route('testGuard.AttendanceInCenterNew',$examination_id);
         }
       }
@@ -5464,7 +5464,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? ''.$row->total_student.' '.__('adminstaticword.Assigned').'' : '0 Student');
+                  $btn = ($row->total_student ? ''.$row->total_student.' '.__('adminstaticword.Assigned').'' : '0 Learner');
                 }
                 return $btn;
               })

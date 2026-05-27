@@ -57,7 +57,7 @@ class RapaslotController extends Controller
                   })
 
                 ->addColumn('student', function ($row) {
-                    return '<a href="'.route('testGuard.exam_series.slot.student', $row->examination_id).'" class="btn btn-primary " data-title="' . __('adminstaticword.view') . ' ' . __('adminstaticword.slot') . '"> <i class="ti ti-eye"></i> Student</a>';
+                    return '<a href="'.route('testGuard.exam_series.slot.student', $row->examination_id).'" class="btn btn-primary " data-title="' . __('adminstaticword.view') . ' ' . __('adminstaticword.slot') . '"> <i class="ti ti-eye"></i> Learner</a>';
                 })
 
 

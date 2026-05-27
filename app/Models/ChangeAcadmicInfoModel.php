@@ -63,7 +63,7 @@ class ChangeAcadmicInfoModel extends Model
                     DB::rollBack();
                     return [
                         'success' => false,
-                        'message' => 'Program student record not found.'
+                        'message' => 'Program Learner record not found.'
                     ];
                 }
 
@@ -105,7 +105,7 @@ class ChangeAcadmicInfoModel extends Model
                 ->first();
                 
             if ($existingProgramStudent) {
-                $messages[] = "Program data already exists for student {$userFullName} in program ID {$programId}.";
+                $messages[] = "Program data already exists for learner {$userFullName} in program ID {$programId}.";
             } else {
                 $allDataExist = false;
                 
@@ -126,7 +126,7 @@ class ChangeAcadmicInfoModel extends Model
                             'updated_at' => now(),
                             'updated_by' => $currentUserId
                         ]);
-                    $messages[] = "Program info updated successfully for student {$userFullName}.";
+                    $messages[] = "Program info updated successfully for learner {$userFullName}.";
                 } else {
                     DB::table('adm_tran_program_student')->insert([
                         'user_id' => $userId,
@@ -142,7 +142,7 @@ class ChangeAcadmicInfoModel extends Model
                         'created_by' => $currentUserId,
                         'updated_by' => $currentUserId
                     ]);
-                    $messages[] = "New program enrollment created for student {$userFullName}.";
+                    $messages[] = "New program enrollment created for learner {$userFullName}.";
                 }
             }
             
@@ -157,7 +157,7 @@ class ChangeAcadmicInfoModel extends Model
                         ->first();
                         
                     if ($existingCourse && $existingCourse->is_active === 'y') {
-                        $courseMessages[] = "Course ID {$courseId} already assigned to student {$userFullName}.";
+                        $courseMessages[] = "Course ID {$courseId} already assigned to learner {$userFullName}.";
                     } else {
                         $allDataExist = false;
                         if ($existingCourse) {
@@ -169,7 +169,7 @@ class ChangeAcadmicInfoModel extends Model
                                     'updated_at' => now(),
                                     'updated_by' => $currentUserId
                                 ]);
-                            $courseMessages[] = "Course ID {$courseId} reactivated for student {$userFullName}.";
+                            $courseMessages[] = "Course ID {$courseId} reactivated for learner {$userFullName}.";
                         } else {
                             DB::table('adm_tran_course_student')->insert([
                                 'user_id' => $userId,
@@ -184,7 +184,7 @@ class ChangeAcadmicInfoModel extends Model
                                 'created_by' => $currentUserId,
                                 'updated_by' => $currentUserId
                             ]);
-                            $courseMessages[] = "Course ID {$courseId} assigned to student {$userFullName}.";
+                            $courseMessages[] = "Course ID {$courseId} assigned to learner {$userFullName}.";
                         }
                     }
                 }
@@ -202,7 +202,7 @@ class ChangeAcadmicInfoModel extends Model
                     
                 if ($deactivatedCount > 0) {
                     $allDataExist = false;
-                    $courseMessages[] = "{$deactivatedCount} course(s) deactivated for student {$userFullName}.";
+                    $courseMessages[] = "{$deactivatedCount} course(s) deactivated for learner {$userFullName}.";
                 }
             } else {
                 // Neither section_id nor courses provided - skip course updates
@@ -217,7 +217,7 @@ class ChangeAcadmicInfoModel extends Model
             
             return [
                 'success' => true,
-                'message' => $allDataExist ? "All program and course data already exist for student {$userFullName}." : 'Academic information updated successfully.',
+                'message' => $allDataExist ? "All program and course data already exist for learner {$userFullName}." : 'Academic information updated successfully.',
                 'details' => $messages,
                 'academic_struct_ids' => $academicStructIds
             ];
@@ -277,7 +277,7 @@ class ChangeAcadmicInfoModel extends Model
                 DB::rollBack();
                 return [
                     'success' => false,
-                    'error' => 'Program student record not found or already inactive.',
+                    'error' => 'Program learner record not found or already inactive.',
                     'http_status' => 404
                 ];
             }
@@ -327,7 +327,7 @@ class ChangeAcadmicInfoModel extends Model
                 DB::rollBack();
                 return [
                     'success' => false,
-                    'error' => 'Failed to delete program student record.',
+                    'error' => 'Failed to delete program learner record.',
                     'http_status' => 500
                 ];
             }

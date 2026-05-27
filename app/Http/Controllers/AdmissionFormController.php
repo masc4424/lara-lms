@@ -140,7 +140,7 @@ class AdmissionFormController extends Controller
                         return $row->full_name;
                     })
                     ->addColumn('is_teacher', function ($row) {
-                        return $row->is_teacher === 'y' ? 'Teacher' : 'Student';
+                        return $row->is_teacher === 'y' ? 'Instructor' : 'Learner';
                     })
                     ->addColumn('email', function ($row) {
                         return $row->email;

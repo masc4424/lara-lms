@@ -533,7 +533,7 @@ class LiveExamController extends Controller
             return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
 
-        $this->data['title'] = "Student Attendance Log";
+        $this->data['title'] = "Learner Attendance Log";
         $this->data['examination_id'] = $examination_id;
 
         // Debug: Check if examination_id exists

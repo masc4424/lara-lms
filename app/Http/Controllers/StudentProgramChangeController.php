@@ -216,11 +216,11 @@ class StudentProgramChangeController extends Controller
 
           }
 
-          return redirect()->route('student-program-swapping.index')->with('success', 'Student moved one program to another program successfully.');
+          return redirect()->route('student-program-swapping.index')->with('success', 'Learner moved one program to another program successfully.');
           
         } else {
 
-          return redirect()->back()->with('error', 'Please select atleast one student.');
+          return redirect()->back()->with('error', 'Please select atleast one learner.');
         }       
         }
         catch(Exception $e)

@@ -310,7 +310,7 @@ class ExaminationController extends BaseController
             return $this->sendResponse([],'Answers Submitted Successfully', 'object');
           }
         } else {
-          return $this->sendError('No Student Response Found', 404);
+          return $this->sendError('No Learner Response Found', 404);
         }
 			}
 		}

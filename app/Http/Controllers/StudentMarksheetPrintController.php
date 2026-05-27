@@ -184,7 +184,7 @@ class StudentMarksheetPrintController extends Controller
           ->addColumn('action', function($row){
              // $btn = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("result_formate_marks_division.update",$row->examination_schedule_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.marks_division').' ('.$row->schedule_title.')"><i class="text-primary ti ti-pencil"></i></a>';
 
-            $btn = '<a href="'.route('student_marksheet_print.marksheet_print',[$row->examination_schedule_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance">Print</a>';
+            $btn = '<a href="'.route('student_marksheet_print.marksheet_print',[$row->examination_schedule_id]).'" class="btn btn-sm btn-icon " data-title="Learner Attendance">Print</a>';
 
 
             return $btn;

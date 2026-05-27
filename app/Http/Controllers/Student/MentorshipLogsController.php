@@ -367,7 +367,7 @@ class MentorshipLogsController extends Controller
             ActivityLog::create_activity_log(
                 'update',
                 'Change Mentor',
-                "Student mentor change request sent"
+                "Learner mentor change request sent"
             );
 
             DB::commit();
@@ -411,7 +411,7 @@ class MentorshipLogsController extends Controller
           ActivityLog::create_activity_log(
               'update',
               'Request Mentor',
-              "Student mentor request sent"
+              "Learner mentor request sent"
           );
 
           DB::commit();

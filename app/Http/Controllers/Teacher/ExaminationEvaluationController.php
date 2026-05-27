@@ -1102,7 +1102,7 @@ class ExaminationEvaluationController extends Controller
                         ->first();
                     
                     if (!$current_teacher_student_assignment) {
-                        return response()->json(['error' => 'Teacher-student assignment not found']);
+                        return response()->json(['error' => 'Instructor-learner assignment not found']);
                     }
                     
                     $current_assign_exam_teacher_student_id = $current_teacher_student_assignment->assign_exam_teacher_student_id;
@@ -1403,7 +1403,7 @@ class ExaminationEvaluationController extends Controller
         $assign_exam_student = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
 
         if (!$assign_exam_student) {
-            $errorMsg = 'Assign exam student record not found';
+            $errorMsg = 'Assign exam learner record not found';
             \Log::error('🔴 Tab2 Debug - ' . $errorMsg, ['assign_exam_student_id' => $assign_exam_student_id]);
             throw new Exception($errorMsg);
         }
@@ -1439,7 +1439,7 @@ class ExaminationEvaluationController extends Controller
             ->first();
 
         if (!$current_assign_exam_teacher_student) {
-            $errorMsg = 'Teacher-student assignment not found for this examination';
+            $errorMsg = 'Instructor-learner assignment not found for this examination';
             \Log::error('🔴 Tab2 Debug - ' . $errorMsg, [
                 'assign_exam_student_id' => $assign_exam_student_id,
                 'assign_exam_teacher_id' => $current_teacher_assignment->assign_exam_teacher_id
@@ -1849,7 +1849,7 @@ class ExaminationEvaluationController extends Controller
                   // Fetch actual question
                   $exam_question = ExaminationQuestionModel::find($examination_question_id);
                   if (!$exam_question) {
-                      $detailed_errors[] = "Student {$assign_exam_student_id}: ExaminationQuestion {$examination_question_id} not found";
+                      $detailed_errors[] = "Learner {$assign_exam_student_id}: ExaminationQuestion {$examination_question_id} not found";
                       $total_skipped++;
                       continue;
                   }
@@ -1892,7 +1892,7 @@ class ExaminationEvaluationController extends Controller
                       $total_saved++;
                   } catch (\Exception $e) {
                       \Log::error('SaveRoleMarks - Database Exception', ['error' => $e->getMessage()]);
-                      $detailed_errors[] = "Student {$assign_exam_student_id}, Question {$actual_question_id}: {$e->getMessage()}";
+                      $detailed_errors[] = "Learner {$assign_exam_student_id}, Question {$actual_question_id}: {$e->getMessage()}";
                       $total_skipped++;
                       continue;
                   }
@@ -2033,7 +2033,7 @@ class ExaminationEvaluationController extends Controller
                 $teacher_student = $teacher_student_query->get($assign_exam_student_id);
                 
                 if (!$teacher_student) {
-                    $detailed_errors[] = "Teacher-student assignment not found for student {$assign_exam_student_id}";
+                    $detailed_errors[] = "Instructor-learner assignment not found for Learner {$assign_exam_student_id}";
                     $total_skipped++;
                     continue;
                 }

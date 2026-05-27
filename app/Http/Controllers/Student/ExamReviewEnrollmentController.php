@@ -354,7 +354,7 @@ class ExamReviewEnrollmentController extends Controller
                                             ->first();
         $current_program_id = $current_program ? $current_program->program_id : null;
         if (!$current_program_id) {
-            return redirect()->back()->with('error', 'No active program found for the student.');
+            return redirect()->back()->with('error', 'No active program found for the learner.');
         }
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
         ->join('adm_tran_examination_schedule_details_review as esdr', function($join) use ($examination_schedule_review_id) {

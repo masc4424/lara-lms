@@ -627,15 +627,15 @@ class StudentSummaryInvigilatorController extends Controller
                   ->delete();
               
               // Log for debugging (optional)
-              \Log::info("Deleted {$deleted} records from activity table for student ID: {$assignExamStudentId}");
+              \Log::info("Deleted {$deleted} records from activity table for Learner ID: {$assignExamStudentId}");
           }
           
           // Commit the transaction
           DB::commit();
           
           $message = $isEscalate === 'y' 
-              ? 'Student has been escalated successfully.' 
-              : 'Student has been de-escalated successfully.';
+              ? 'Learner has been escalated successfully.' 
+              : 'Learner has been de-escalated successfully.';
               
           return response()->json([
               'success' => true,

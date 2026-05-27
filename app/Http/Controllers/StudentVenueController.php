@@ -72,7 +72,7 @@ class StudentVenueController extends Controller
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
                       <div class="dropdown-menu dropdown-menu-end m-0">
-                        <a href="'.route('student_venue.assign_student',$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."Assign Student".'</a>
+                        <a href="'.route('student_venue.assign_student',$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."Assign Learner".'</a>
 
                         <div class="dropdown-divider"></div>
 
@@ -125,7 +125,7 @@ class StudentVenueController extends Controller
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="'.route('student_venue.assign_student',$row->examination_schedule_application_id).'" class="dropdown-item change-status" data-action=>'."Assign Student".'</a>
+                          <a href="'.route('student_venue.assign_student',$row->examination_schedule_application_id).'" class="dropdown-item change-status" data-action=>'."Assign Learner".'</a>
 
                           <div class="dropdown-divider"></div>
 
@@ -542,7 +542,7 @@ class StudentVenueController extends Controller
                 DB::commit();
 
                 Session::flash('success', trans('flash.Updated', ['module' => __('adminstaticword.Student')]));
-                Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => "Student"]));
+                Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => "Learner"]));
                 return redirect()->route('student_venue.index');
 
             } catch (Exception $e) {

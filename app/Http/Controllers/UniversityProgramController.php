@@ -158,7 +158,7 @@ class UniversityProgramController extends Controller
 
                               if($delete_from_system) {
                                 if($student_enroll_program) {
-                                  $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                                  $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Learner to Course </a>';
                                 }
 
                                 if($student_enroll_program) {

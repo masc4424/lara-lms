@@ -2532,7 +2532,7 @@ class UserController extends Controller
                               <div class="dropdown-divider"></div>';
                         }
                         if($student_enroll) {
-                          $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                          $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Learner to Course </a>';
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
                         if($student_delete) {
@@ -2713,7 +2713,7 @@ class UserController extends Controller
                               <div class="dropdown-divider"></div>';
                         }
                         if($student_enroll) {
-                          $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                          $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Learner to Course </a>';
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
                         if($student_delete) {
@@ -2817,7 +2817,7 @@ class UserController extends Controller
             User::where('id',$user_id)->update(['verified' => 1,'email_verified_at'=> \Carbon\Carbon::now()->toDateTimeString()]);
           }
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Student')]), 'success_details'=> 'Student verified successfully.']);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Student')]), 'success_details'=> 'Learner verified successfully.']);
         }
         catch(Exception $e) {
           DB::rollback(); 

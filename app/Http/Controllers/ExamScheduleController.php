@@ -185,9 +185,9 @@ class ExamScheduleController extends Controller
                             if($exam_schedule_allow_for_enrollment){
                                 if($exam_enrolment_student_method == 'paba'){
                                     if($row->is_enrollment_finalise === 'y') {
-                                        $btn.= '<span class="dropdown-item disabled" data-title="Allow Student for Enrollment">Allow Student for Enrollment</span>';
+                                        $btn.= '<span class="dropdown-item disabled" data-title="Allow Learner for Enrollment">Allow Learner for Enrollment</span>';
                                     } else {
-                                        $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Allow Student for Enrollment">Allow Student for Enrollment</a>';
+                                        $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Allow Learner for Enrollment">Allow Learner for Enrollment</a>';
                                     }
                                     // $btn .= '<div class="dropdown-divider"></div>';
                                 }  
@@ -198,7 +198,7 @@ class ExamScheduleController extends Controller
                                 $btn.= '<form class="form-finalise" id="form_finalise_'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.finalise",$row->examination_schedule_id).'" method="post">
                                             '.csrf_field().'
                                             <button type="submit" class="dropdown-item" '.$disabled.'>
-                                                Finalise Student Application Process
+                                                Finalise Learner Application Process
                                             </button>
                                         </form>';
                             }
@@ -1094,7 +1094,7 @@ class ExamScheduleController extends Controller
             }
 
             DB::commit();
-            return \Response::json(['status' => 'true', 'success'=> 'Student successfully freezed for exam enrollment']);
+            return \Response::json(['status' => 'true', 'success'=> 'Learner successfully freezed for exam enrollment']);
 
         //   return redirect()->back()->with('success', 'Student successfully freezed for exam enrollment');
         } catch (\Exception $e) {
@@ -1388,7 +1388,7 @@ class ExamScheduleController extends Controller
         
                  
 
-      $this->data['title'] = 'Allow Student for Exam Enrollment';
+      $this->data['title'] = 'Allow Learner for Exam Enrollment';
       $this->data['terms'] = Terms::getClientTerms();    
 
         
@@ -1628,7 +1628,7 @@ class ExamScheduleController extends Controller
             
         }            
 
-        $this->data['title'] = 'Allow Student for Regular Exam Enrollment';
+        $this->data['title'] = 'Allow Learner for Regular Exam Enrollment';
         $this->data['terms'] = Terms::getClientTerms();
 
         return view(view_admin . '.exam_schedule.student_enrollment_backlog', $this->data);     

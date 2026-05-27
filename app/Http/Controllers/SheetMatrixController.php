@@ -95,10 +95,10 @@ class SheetMatrixController extends Controller
       ->addColumn('action', function($row) use($view_sheet_matrix, $create_sheet_matrix){
         $btn = '';
         if($view_sheet_matrix) {
-            $btn = '<a href="'.route('sheet_matrix.view',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
+            $btn = '<a href="'.route('sheet_matrix.view',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Learner Attendance"><i class="text-primary ti ti-eye"></i></a>';
         }
         if($create_sheet_matrix) {
-            $btn .= '<a href="'.route('sheet_matrix.create',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-plus"></i></a>';
+            $btn .= '<a href="'.route('sheet_matrix.create',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Learner Attendance"><i class="text-primary ti ti-plus"></i></a>';
           }
           return $btn;
         })

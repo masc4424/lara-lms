@@ -130,7 +130,7 @@
             <div class="card m-1">
               <div class="card-body px-2 py-2">
                 <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-                  <label class="form-label" for="is_student_assign_semester_split">Is Student Assigned in Semester Split? <span class="text-danger">*</span></label>
+                  <label class="form-label" for="is_student_assign_semester_split">Is Learner Assigned in Semester Split? <span class="text-danger">*</span></label>
                   <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
                     <input type="radio" class="btn-check" name="is_student_assign_semester_split" id="is_student_assign_semester_split1" value="on" {{ $row->is_student_assign_semester_split == "y" ? "checked" : '' }}>
                     <label class="btn btn-outline-primary btn-sm waves-effect" for="is_student_assign_semester_split1">Yes</label>

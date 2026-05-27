@@ -744,7 +744,7 @@ class ExaminationSegrigationController extends Controller
 
             DB::commit();
 
-            $successMessage = "Marks saved successfully for {$successCount} student(s).";
+            $successMessage = "Marks saved successfully for {$successCount} learner(s).";
             $successDetails = "Segregated marks entry updated.";
 
             if (!empty($errorStudents)) {

@@ -72,6 +72,10 @@
       </select>
     </div>
   </div>
+  <div class="col mb-4">
+    <label for="courrse_duration_months" class="form-label">Duration Months <span class="text-danger">*</span></label>
+    <input type="text" id="courrse_duration_months" name="courrse_duration_months" class="form-control" placeholder="Enter course duration months" value="{{isset($row) ? $row->courrse_duration_months : ''}}">
+  </div>
 </div>
 <div class="row g-2">
   <div class="col">

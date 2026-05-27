@@ -374,8 +374,8 @@ class User extends Authenticatable implements MustVerifyEmail
       if(checkMailConfiguration('bulk_user_onboarding_mail') == 'y') {
         try{
           $client = DB::table('adm_mst_client')->where('client_id', Auth::User()->client_id)->first();
-          if($user_type=='teacher') $fname = 'Professor';
-          elseif($user_type=='student') $fname = 'Student';
+          if($user_type=='teacher') $fname = 'Instructor';
+          elseif($user_type=='student') $fname = 'Learner';
           else $fname = 'Admin';
           $mail_data = [
             'fname' => $fname,
@@ -399,8 +399,8 @@ class User extends Authenticatable implements MustVerifyEmail
       //if(checkMailConfiguration('bulk_user_onboarding_mail') == 'y') {
         try{
           //$client = DB::table('adm_mst_client')->where('client_id', Auth::User()->client_id)->first();
-          if($user_type=='teacher') $fname = 'Professor';
-          elseif($user_type=='student') $fname = 'Student';
+          if($user_type=='teacher') $fname = 'Instructor';
+          elseif($user_type=='student') $fname = 'Learner';
           else $fname = 'Admin';
           $mail_data = [
             'fname' => $fname,

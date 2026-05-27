@@ -1339,7 +1339,7 @@ ON
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
 
-        $this->data['title'] = "Student Marks";
+        $this->data['title'] = "Learner Marks";
 
 
 
@@ -1439,7 +1439,7 @@ ON
   {
 
    
-    $this->data['title'] = "Student Attendence Log";
+    $this->data['title'] = "Learner Attendence Log";
     $this->data['examination_id'] = $examination_id;
 
     $costom_condition = '';
@@ -1497,7 +1497,7 @@ ON
 
     $this->data['examination_id'] = $examination_id;
 
-    $this->data['title'] = "Student Marks of Examination";
+    $this->data['title'] = "Learner Marks of Examination";
 
     $costom_condition = '';
 
@@ -1795,7 +1795,7 @@ ON
 
   public function student_deatils($examination_id,$student_id)
   {
-    $this->data['title'] = "Student Examination Summary";
+    $this->data['title'] = "Learner Examination Summary";
 
 
 

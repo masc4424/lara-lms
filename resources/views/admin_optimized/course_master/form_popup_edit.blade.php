@@ -82,6 +82,12 @@
 </div>
 <div class="row">
   <div class="col mb-4">
+    <label for="courrse_duration_months" class="form-label">Duration Months <span class="text-danger">*</span></label>
+    <input type="text" id="courrse_duration_months" name="courrse_duration_months" class="form-control" placeholder="Enter course duration months" value="{{isset($row) ? $row->courrse_duration_months : ''}}">
+  </div>
+</div>
+<div class="row">
+  <div class="col mb-4">
     <div class="form-group">
       <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
       <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{$per_info->course_name}}">

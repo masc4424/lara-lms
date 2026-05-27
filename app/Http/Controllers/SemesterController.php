@@ -83,7 +83,7 @@ class SemesterController extends Controller
                               <div class="dropdown-divider"></div>';
                               }
 
-                              $btn.= '<a href="'.route('coursesemester.assignStudent',$row->semester_id).'" class="dropdown-item change-status"  data-action="'.route('coursesemester.assignStudent',$row->semester_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.semester').'">Assign Student</a>
+                              $btn.= '<a href="'.route('coursesemester.assignStudent',$row->semester_id).'" class="dropdown-item change-status"  data-action="'.route('coursesemester.assignStudent',$row->semester_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.semester').'">Assign Learner</a>
                               <div class="dropdown-divider"></div>';
                               
                               if($course_semester_delete){

@@ -2962,7 +2962,7 @@ class RapaExamController extends Controller
       {
         if($total_assign_student < $teacher_student_intrgrate)
         {
-          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Student Not Matching on count of Assigned Student');   
+          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Learner Not Matching on count of Assigned Learner');   
         }
          
       });
@@ -3876,7 +3876,7 @@ class RapaExamController extends Controller
         }
         else
         {
-          return \Response::json(['errors'=>'Please check atleast one student']);
+          return \Response::json(['errors'=>'Please check atleast one learner']);
         }
       }
       catch(Exception $e) {
@@ -3911,7 +3911,7 @@ class RapaExamController extends Controller
         if($counter>0) {
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Students'])]);
         } else {
-          return \Response::json(['errors'=>'Please uncheck atleast one student']);
+          return \Response::json(['errors'=>'Please uncheck atleast one learner']);
         }
       }
       catch(Exception $e) {
@@ -4250,7 +4250,7 @@ class RapaExamController extends Controller
 
    
                     $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Learner Result</a>';                    
                   
 
 
@@ -4891,7 +4891,7 @@ class RapaExamController extends Controller
         } else {
           //return \Response::json(['errors'=>'Please uncheck atleast one student']);
 
-            Session::flash('error',trans('Please uncheck atleast one student'));
+            Session::flash('error',trans('Please uncheck atleast one learner'));
             return redirect()->route('testGuard.RemoveAttendanceInCenterNew',$examination_id);
 
 
@@ -5010,7 +5010,7 @@ class RapaExamController extends Controller
         {
           //return \Response::json(['errors'=>'Please check atleast one student']);
 
-          Session::flash('error',trans('Please check atleast one student'));
+          Session::flash('error',trans('Please check atleast one learner'));
           return redirect()->route('testGuard.AttendanceInCenterNew',$examination_id);
         }
       }
