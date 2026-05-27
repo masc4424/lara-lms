@@ -247,6 +247,7 @@ class CourseMasterController extends Controller
         // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'course_template_header_id' => 'required',
+        'courrse_duration_months' => 'required',
         'section_create_methode' => 'required',
       );
 
@@ -375,6 +376,7 @@ class CourseMasterController extends Controller
         // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'course_template_header_id' => 'required',
+        'courrse_duration_months' => 'required',
         'section_create_methode' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
@@ -634,6 +636,7 @@ class CourseMasterController extends Controller
       'academic_group_id' => 'required',
       'academic_struct_id' => 'required',
       'course_template_header_id' => 'required',
+      'courrse_duration_months' => 'required',
     ]);
 
     $course = Course::findOrFail($id);
@@ -826,7 +829,7 @@ class CourseMasterController extends Controller
     } 
     else if($module == "term"){
       if($result){
-        Session::flash('success',"Auto Assign Student to Active Course");
+        Session::flash('success',"Auto Assign Learner to Active Course");
         return redirect()->route('terms.index');
       } else {
         Session::flash('error',"Course has not been Assigned Successfully");
@@ -835,7 +838,7 @@ class CourseMasterController extends Controller
     }
     else if($module == "program"){
       if($result){
-        Session::flash('success',"Auto Assign Student to Active Course");
+        Session::flash('success',"Auto Assign Learner to Active Course");
         return redirect()->route('universityprogram.index');
       } else {
         Session::flash('error',"Course has not been Assigned Successfully");

@@ -55,7 +55,7 @@ class StudentPasswordChangeController extends Controller
 {
     public function aisPasswordChange(Request $request)
     {
-      dd('Please do not remove the dd. If you want to replace student password with dob. then remove this dd');
+      dd('Please do not remove the dd. If you want to replace learner password with dob. then remove this dd');
       $list_data = User::where('user_type','s')->get();
 
       //DB::beginTransaction();

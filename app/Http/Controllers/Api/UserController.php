@@ -394,7 +394,7 @@ class UserController extends BaseController
                             ->first();
 
             if (!$student) {
-                return $this->sendError('Student not found with given username', 404);
+                return $this->sendError('Learner not found with given username', 404);
             }
 
             // Get section_id from student's program enrollment

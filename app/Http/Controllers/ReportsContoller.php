@@ -2739,7 +2739,7 @@ ON
   public function list_marks(Request $request)
   {
         
-        $this->data['title'] = "Student Marks";
+        $this->data['title'] = "Learner Marks";
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -2921,7 +2921,7 @@ ON
 
     public function attendence_exam(Request $request, $examination_id)
     {
-        $this->data['title'] = "Student Attendance Log";
+        $this->data['title'] = "Learner Attendance Log";
         $this->data['examination_id'] = $examination_id;
 
         $custom_condition = '';
@@ -3066,7 +3066,7 @@ ON
 
     $this->data['examination_id'] = $examination_id;
 
-    $this->data['title'] = "Student Marks of Examination";
+    $this->data['title'] = "Learner Marks of Examination";
 
     $costom_condition = '';
 
@@ -3384,7 +3384,7 @@ ON
 
   public function student_deatils($examination_id,$student_id)
   {
-    $this->data['title'] = "Student Examination Summary";
+    $this->data['title'] = "Learner Examination Summary";
 
 
 
@@ -3826,7 +3826,7 @@ ON
   {
 
     $this->data['course_info'] = Course::find($course_id);
-    $this->data['title'] = "Student List of ".$this->data['course_info'] ->title;
+    $this->data['title'] = "Learner List of ".$this->data['course_info'] ->title;
     $costom_condition = '';
     if($request->input('mobile'))
     {
@@ -3907,7 +3907,7 @@ ON
   public function attendence_course_list(Request $request)
   {
 
-    $this->data['title'] = "Student Attendance";
+    $this->data['title'] = "Learner Attendance";
 
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;

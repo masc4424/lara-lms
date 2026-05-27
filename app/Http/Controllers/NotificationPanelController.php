@@ -612,11 +612,11 @@ class NotificationPanelController extends Controller
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" value="y" name="select_data['.$accountId.'][is_teacher]" id="'.$chkAccTeacherId.'" checked>
-                                <label class="form-check-label" for="'.$chkAccTeacherId.'"> Teacher </label>
+                                <label class="form-check-label" for="'.$chkAccTeacherId.'"> Instructor </label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" value="y" name="select_data['.$accountId.'][is_student]" id="'.$chkAccStudentId.'" checked>
-                                <label class="form-check-label" for="'.$chkAccStudentId.'"> Student </label>
+                                <label class="form-check-label" for="'.$chkAccStudentId.'"> Learner </label>
                             </div>
                         </div>
                     </li>';

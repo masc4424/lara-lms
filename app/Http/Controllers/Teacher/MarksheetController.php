@@ -95,10 +95,10 @@ class MarksheetController extends Controller
 											<i class="ti ti-printer"></i>Print
 										</a>';
 					} else {
-							$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="View" title="The marksheet for this student hasn\' t been generated yet. Please contact admin.">
+							$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="View" title="The marksheet for this Learner hasn\' t been generated yet. Please contact admin.">
 												<i class="ti ti-eye"></i>View
 											</a>';
-							$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="Print" title="The marksheet for this student hasn\' t been generated yet. Please contact admin.">
+							$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="Print" title="The marksheet for this Learner hasn\' t been generated yet. Please contact admin.">
 												<i class="ti ti-printer"></i>Print
 											</a>';
 					}

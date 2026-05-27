@@ -617,10 +617,10 @@ class ExaminationModel extends Model
 									'created_by' => Auth::user()->id,
 							]);
 						} catch (\Exception $e) {
-								\Log::error("Insert failed for student ID $assign_exam_student_id: " . $e->getMessage());
+								\Log::error("Insert failed for learner ID $assign_exam_student_id: " . $e->getMessage());
 						}
 					} else {
-							\Log::warning("No invigilator available for student ID: $assign_exam_student_id");
+							\Log::warning("No invigilator available for learner ID: $assign_exam_student_id");
 					}
 				}
 			}

@@ -123,7 +123,7 @@ class CertificatePublicController extends Controller
                     $cert->client_id
                 );
                 $signatureReplacement = '<img src="' . $signatureUrl . '" 
-                                            alt="Student Signature" 
+                                            alt="Learner Signature" 
                                             style="max-height:60px; max-width:150px;" />';
             }
 

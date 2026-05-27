@@ -330,7 +330,7 @@ class QuestionPaperPrintController extends Controller
 
    
                     $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Learner Result</a>';                    
                   
 
 

@@ -644,15 +644,15 @@ class StudentSummaryInvigilatorAdminController extends Controller
                   ->delete();
               
               // Log for debugging (optional)
-              \Log::info("Deleted {$deleted} records from activity table for student ID: {$assignExamStudentId}");
+              \Log::info("Deleted {$deleted} records from activity table for Learner ID: {$assignExamStudentId}");
           }
           
           // Commit the transaction
           DB::commit();
           
           $message = $isEscalate === 'y' 
-              ? 'Student has been escalated successfully.' 
-              : 'Student has been de-escalated successfully.';
+              ? 'Learner has been escalated successfully.' 
+              : 'Learner has been de-escalated successfully.';
               
           return response()->json([
               'success' => true,
@@ -784,7 +784,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
           
           if (!$assignExamStudent) {
               return response()->json([
-                  'error' => 'Student assignment not found!'
+                  'error' => 'Learner assignment not found!'
               ], 404);
           }
           
@@ -827,7 +827,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
               
               return response()->json([
                   'success' => $emailSent 
-                      ? 'Link regenerated and sent to student email successfully!' 
+                      ? 'Link regenerated and sent to learner email successfully!' 
                       : 'Link regenerated successfully but email sending failed!',
                   'link' => $link,
                   'count' => $newCount
@@ -852,7 +852,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
               
               return response()->json([
                   'success' => $emailSent 
-                      ? 'Link generated and sent to student email successfully!' 
+                      ? 'Link generated and sent to learner email successfully!' 
                       : 'Link generated successfully but email sending failed!',
                   'link' => $link,
                   'count' => 1
@@ -912,7 +912,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
               ->first();
           
           if (!$examination || !$student) {
-              abort(404, 'Exam or student information not found');
+              abort(404, 'Exam or learner information not found');
           }
           
           // Pass data to view
@@ -984,7 +984,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
               if (!$user) {
                   return response()->json([
                       'success' => false,
-                      'message' => 'Student record not found. Please contact the Administrator.'
+                      'message' => 'Learner record not found. Please contact the Administrator.'
                   ], 404);
               }
               
@@ -1085,7 +1085,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
           $assignExamStudent = AssignExamStudentModel::find($assign_exam_student_id);
           
           if (!$assignExamStudent) {
-              return response()->json(['success' => false, 'message' => 'Student not found']);
+              return response()->json(['success' => false, 'message' => 'Learner not found']);
           }
           
           // Delete the uploaded file if exists
@@ -1106,7 +1106,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
           
           return response()->json([
               'success' => true, 
-              'message' => 'Answer sheet has been reset successfully. Student can now re-upload.'
+              'message' => 'Answer sheet has been reset successfully. Learner can now re-upload.'
           ]);
           
       } catch (\Exception $e) {

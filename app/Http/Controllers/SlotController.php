@@ -697,7 +697,7 @@ class SlotController extends Controller
       {
         if($total_assign_student < $teacher_student_intrgrate)
         {
-          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Student Not Matching on count of Assigned Student');   
+          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Learner Not Matching on count of Assigned Learner');   
         }
          
       });

@@ -15,11 +15,11 @@ class DatatableController extends Controller
 {
   public function index(Request $request)
   {
-    $this->data['table_header'] = ['Student ID', 'Name', 'Email', 'Mobile', 'Status'];
+    $this->data['table_header'] = ['Learner ID', 'Name', 'Email', 'Mobile', 'Status'];
     $statuses = ['Active', 'Inactive', 'Pending'];
     for ($i = 1; $i <= 20; $i++) {
       $studentId = 'S' . str_pad($i, 3, '0', STR_PAD_LEFT);
-      $name = 'Student' . $i;
+      $name = 'Learner' . $i;
       $email = strtolower($name) . '@example.com';
       $mobile = '09' . rand(100000000, 999999999);
       $status = $statuses[array_rand($statuses)];
@@ -33,7 +33,7 @@ class DatatableController extends Controller
     }
     for ($i = 31; $i <= 50; $i++) {
       $studentId = 'S' . str_pad($i, 3, '0', STR_PAD_LEFT);
-      $name = 'Student' . $i;
+      $name = 'Learner' . $i;
       $email = strtolower($name) . '@example.com';
       $mobile = '09' . rand(100000000, 999999999);
       $status = $statuses[array_rand($statuses)];

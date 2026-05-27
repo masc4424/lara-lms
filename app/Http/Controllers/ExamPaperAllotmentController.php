@@ -660,7 +660,7 @@ class ExamPaperAllotmentController extends Controller
 
                   if($admin_assign_evaluator_student_result_button){
                     $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Learner Result</a>';                    
                   }
 
                            
@@ -3771,7 +3771,7 @@ class ExamPaperAllotmentController extends Controller
       {
         if($total_assign_student < $teacher_student_intrgrate)
         {
-          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Student Not Matching on count of Assigned Student');   
+          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Learner Not Matching on count of Assigned Learner');   
         }
          
       });

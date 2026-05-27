@@ -1260,7 +1260,7 @@ public function delete_courses(Request $request, $mch_id)
       $hasCustomMarkingData = DB::table('adm_mst_ind_student_custom_marking_scheme_val')->whereIn('mst_courses_id', $mstCourseIds)->where('client_id', Auth::user()->client_id)->exists();
 
       if ($hasCustomMarkingData) {
-        $errors[] = 'You can not delete courses because student custom marks data already exists for this course.';
+        $errors[] = 'You can not delete courses because Learner custom marks data already exists for this course.';
       }
 
       $hasPresentStudent = DB::table('adm_gc_marking_scheme_mst_course as mc')

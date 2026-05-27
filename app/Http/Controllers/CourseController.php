@@ -274,11 +274,11 @@ class CourseController extends Controller
                           }
 
                           if($course_student_view) {
-                            $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
+                            $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Learner View</a>';
                           }
                           // Assign Students//
                           if($course_student_assign) {
-                            $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
+                            $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Learners</a>';
                           }
 
                        //   if(permissionCheck(['view_co_po','All Permission'])) {
@@ -1337,7 +1337,7 @@ class CourseController extends Controller
 
           }
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->course_student_id)])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Learners')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->course_student_id)])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -2320,9 +2320,9 @@ class CourseController extends Controller
               $update = CourseStudentModel::where(['course_id' => $course_id, 'section_id' => $section_id, 'course_student_id' => $val, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
             }
 
-            return response()->json(['status' => 'true', 'success' => 'Students has been added to ' . $group_name . ' .','redirect' => null]);
+            return response()->json(['status' => 'true', 'success' => 'Learners have been added to ' . $group_name . ' .','redirect' => null]);
           } else {
-            return response()->json(['status' => 'false', 'error' => 'There is no new student to assign into the group']);
+            return response()->json(['status' => 'false', 'error' => 'There is no new learner to assign into the group']);
           }
           
         } 
@@ -2452,7 +2452,7 @@ class CourseController extends Controller
             
           $update = CourseStudentModel::where(['course_student_id' => $course_student_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
 
-          return response()->json(['status' => 'true', 'success' => 'Student group has been changed to ' . $group_name . '.','redirect' => null]);
+          return response()->json(['status' => 'true', 'success' => 'Learner group has been changed to ' . $group_name . '.','redirect' => null]);
           
         } 
         else 

@@ -377,7 +377,7 @@ class ExamEnrollmentController extends Controller
                                                         ->where('student_id', Auth::user()->id)
                                                         ->where('program_id', $current_program_id)->first();
         if (!$exam_application) {
-            return redirect()->back()->with('error', 'Student is not allowed to enroll');
+            return redirect()->back()->with('error', 'Learner is not allowed to enroll');
         }
         $exam_application_id = $exam_application->examination_schedule_application_id;
         
@@ -463,7 +463,7 @@ class ExamEnrollmentController extends Controller
         $current_program_id = $current_program ? $current_program->program_id : null;
         
         if (!$current_program_id) {
-            return redirect()->back()->with('error', 'No active term category found for the student.');
+            return redirect()->back()->with('error', 'No active term category found for the learner.');
         }
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
         ->join('adm_tran_examination_schedule_details as esd', function($join) use ($examination_schedule_id) {
@@ -663,7 +663,7 @@ class ExamEnrollmentController extends Controller
         $current_program_id = $current_program ? $current_program->program_id : null;
         
         if (!$current_program_id) {
-            return redirect()->back()->with('error', 'No active term category found for the student.');
+            return redirect()->back()->with('error', 'No active term category found for the learner.');
         }           
 
         $exam_application= ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
@@ -671,7 +671,7 @@ class ExamEnrollmentController extends Controller
                                                         ->where('program_id', $current_program_id)->first();
 
         if (!$exam_application) {
-            return redirect()->back()->with('error', 'Student is not allowed to enroll');
+            return redirect()->back()->with('error', 'Learner is not allowed to enroll');
         }
 
         $exam_application_id = $exam_application->examination_schedule_application_id;

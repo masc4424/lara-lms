@@ -691,7 +691,7 @@ class StudentSummaryController extends Controller
         
     } catch (Exception $e) {
       // Log the error but don't break the main functionality
-      \Log::error('Error updating student end time: ' . $e->getMessage());
+      \Log::error('Error updating learner end time: ' . $e->getMessage());
     }
   }
 

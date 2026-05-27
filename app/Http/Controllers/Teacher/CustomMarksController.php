@@ -1336,7 +1336,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
                         if (!$assessment_exists) {
                             $student = $students->where('id', $student_id)->first();
-                            $student_name = $student->student_name ?? 'Student ID: ' . $student_id;
+                            $student_name = $student->student_name ?? 'Learner ID: ' . $student_id;
 
                             $rubric_name = $rubrics->where('rubric_id', $rubric_id)->first()->name ?? 'Rubric ID: '.$rubric_id;
 
@@ -1346,7 +1346,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 }
 
                 if (!empty($missing_assessments)) {
-                    return redirect()->back()->with('error', 'You cannot submit without giving all the marks for a student.');
+                    return redirect()->back()->with('error', 'You cannot submit without giving all the marks for a learner.');
                 }
 
                 DB::beginTransaction();

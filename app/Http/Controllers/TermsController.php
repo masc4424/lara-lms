@@ -144,7 +144,7 @@ class TermsController extends Controller
                           // }
                           if($student_enroll) {
                             $btn.= '<div class="dropdown-divider"></div>';
-                            $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>
+                            $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Learner to Course </a>
                                     <div class="dropdown-divider"></div>';
                           }
                           if($ecom) {
@@ -760,7 +760,7 @@ class TermsController extends Controller
                             
 
                               if($student_enroll) {
-                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term',$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term',$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Learner to Course </a>';
                               }
 
                               if($student_enroll) {
@@ -887,7 +887,7 @@ class TermsController extends Controller
 
 
                               if($student_enroll) {
-                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term_semester',$row->university_program_id,$row->program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term_semester',$row->university_program_id,$row->program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Learner to Course </a>';
                               }
 
 
@@ -896,7 +896,7 @@ class TermsController extends Controller
                               }
 
                               if($course_wise_students) {
-                                $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id,$row->program_id]).'" class="dropdown-item change-status">Course wise student</a>';
+                                $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id,$row->program_id]).'" class="dropdown-item change-status">Course wise learner</a>';
                               }
 
                             $btn.= '</div>

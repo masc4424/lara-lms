@@ -313,7 +313,7 @@ class StudentController extends Controller
                               <div class="dropdown-divider"></div>';
                         }
                         if($student_enroll) {
-                          $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                          $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Learner to Course </a>';
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
                         if($student_delete) {

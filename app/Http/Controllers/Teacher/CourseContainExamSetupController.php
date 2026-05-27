@@ -3936,7 +3936,7 @@ class CourseContainExamSetupController extends Controller
       {
         if($total_assign_student < $teacher_student_intrgrate)
         {
-          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Student Not Matching on count of Assigned Student');   
+          $validator->errors()->add('student_count', 'Mismatch ! Your Integrate Learner Not Matching on count of Assigned Learner');   
         }
          
       });
@@ -4321,7 +4321,7 @@ class CourseContainExamSetupController extends Controller
   public function reAllocateStudentExam(Request $request, $examination_id, $cid, $lid){ //  Quiz & Assignment
     $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
     DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
-    Session::flash('success',"Student Assigned Successfully");
+    Session::flash('success',"Learner Assigned Successfully");
     return redirect()->back();
   }
   

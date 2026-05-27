@@ -605,7 +605,7 @@ class MentorController extends Controller
           DB::commit();
           return redirect()
               ->route('mentors.students', $mentor_id)
-              ->with('success', 'Student(s) assigned successfully.');
+              ->with('success', 'Learner(s) assigned successfully.');
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -917,7 +917,7 @@ class MentorController extends Controller
         ActivityLog::create_activity_log(
             'update',
             'Change Mentor',
-            "Student ID $student_id reassigned from Mentor $mentor_id to Mentor $newMentorId"
+            "Learner ID $student_id reassigned from Mentor $mentor_id to Mentor $newMentorId"
         );
 
         DB::commit();

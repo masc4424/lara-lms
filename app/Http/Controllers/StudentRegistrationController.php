@@ -344,11 +344,11 @@ class StudentRegistrationController extends Controller
 
           }
 
-          return redirect()->route('student-registration.index')->with('success', 'Student registered successfully.');
+          return redirect()->route('student-registration.index')->with('success', 'Learner registered successfully.');
 
         } else {
 
-          return redirect()->back()->with('error', 'Please select atleast one student.');
+          return redirect()->back()->with('error', 'Please select atleast one learner.');
         }       
       }
       catch(Exception $e)
@@ -832,9 +832,9 @@ class StudentRegistrationController extends Controller
       //dd($student_id);
       $result = ProgramStudentModel::studentUnRegistration($student_id);
       if($result){
-        return \Response::json(['status' => 'true', 'message'=> 'Student has been unregistered.']);
+        return \Response::json(['status' => 'true', 'message'=> 'Learner has been unregistered.']);
       } else {
-        return \Response::json(['status' => 'false', 'message'=> 'Student has not been unregistered.']);
+        return \Response::json(['status' => 'false', 'message'=> 'Learner has not been unregistered.']);
       }
 
     }
