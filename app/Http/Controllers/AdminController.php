@@ -494,6 +494,11 @@ class AdminController extends Controller
                 \DB::raw("group_concat(DISTINCT CONCAT(u.full_name)) as instructors")
             );
          
+            $clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+                ->where('is_active','y')
+                ->first();
+
+            $studentCardDisplayUptoMonth = $clientSetting->student_card_display_upto_month ?? null;
             $this->data['upcoming_course'] = array();
             $upcoming_course = $teacher_course->get();
             // foreach($upcoming_course as $key=>$value)
@@ -505,8 +510,8 @@ class AdminController extends Controller
             // }
             foreach($upcoming_course as $key=>$value)
             {
-                $per_formance = DB::select('call test_student_course_performance_course_id('.$value->id.','.Auth::User()->id.')');
-                $value->total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage;
+                $per_formance = DB::select('call test_student_course_performance_course_id('.$value->id.','.$userId.')');
+                $value->total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage ?? 0;
 
                 $courseInfo = DB::table('adm_mst_courses')
                     ->where('mst_courses_id', $value->mst_courses_id)
@@ -516,12 +521,27 @@ class AdminController extends Controller
                 $value->course_info = $courseInfo;
                 $value->resume_url = $this->getResumeUrl($value->id, $userId);
 
+                /*
+                * Course Reactivation visibility logic:
+                * If student_card_display_upto_month = 3,
+                * show all cards whose due date is less than or equal to today + 3 months.
+                * This includes old/past due dates also.
+                */
+                if (!empty($studentCardDisplayUptoMonth)) {
+
+                    if (empty($courseInfo) || empty($courseInfo->course_due_date)) {
+                        continue;
+                    }
+
+                    $maxDueDate = \Carbon\Carbon::today()->addMonths((int) $studentCardDisplayUptoMonth);
+                    $courseDueDate = \Carbon\Carbon::parse($courseInfo->course_due_date);
+
+                    if ($courseDueDate->gt($maxDueDate)) {
+                        continue;
+                    }
+                }
+
                 $this->data['upcoming_course'][] = $value;
-                // Only add courses that are not 100% complete
-                // if(round($value->total_red_performance_percentage) < 100)
-                // {
-                //     $this->data['upcoming_course'][] = $value;
-                // }
             }
 
             
@@ -611,9 +631,10 @@ class AdminController extends Controller
                     ->keyBy('course_id')
                     ->toArray();
 
-                $clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
-                    ->where('is_active','y')
-                    ->first();
+                // $clientSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+                //     ->where('is_active','y')
+                //     ->first();
+                // $studentCardDisplayUptoMonth = $clientSetting->student_card_display_upto_month ?? null;
 
                 $this->data['student_course_card_layout'] = 
                     $clientSetting->student_course_card_layout ?? 'list';

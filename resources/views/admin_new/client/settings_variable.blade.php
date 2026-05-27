@@ -1200,12 +1200,37 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                           </select>
                                         </div>
                                       </div>
+                                      <div class="row mt-4">
+                                        <div class="col-md-12">
+                                          <h5 class="mb-3">Course Reactivation</h5>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                          <label for="student_card_display_upto_month" class="form-label">
+                                            Student Card Display Upto Month
+                                          </label>
+
+                                          <input
+                                            type="number"
+                                            min="1"
+                                            max="120"
+                                            class="form-control"
+                                            id="student_card_display_upto_month"
+                                            name="student_card_display_upto_month"
+                                            placeholder="Enter month count"
+                                            value="{{ old('student_card_display_upto_month', $settings->student_card_display_upto_month ?? '') }}">
+
+                                          @error('student_card_display_upto_month')
+                                            <span class="text-danger">{{ $message }}</span>
+                                          @enderror
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
-                        </div>
+                          </div>
                       </div>
 
                       <div class="col-12">

@@ -942,6 +942,7 @@ class CourseController extends Controller
                 'course_due_date'      => $request->input('course_due_date') ?: null,
                 'course_duration'      => $request->input('course_duration') ?: null,
                 'reactivate_course_yr' => $request->input('reactivate_course_yr') ?: null,
+                'course_due_date_reset_month'  => $request->input('course_due_date_reset_month') ?: 0,
                 'updated_by'           => Auth::User()->id,
                 'updated_at'           => now(),
             ];
@@ -949,7 +950,8 @@ class CourseController extends Controller
             unset(
                 $input['course_due_date'],
                 $input['course_duration'],
-                $input['reactivate_course_yr']
+                $input['reactivate_course_yr'],
+                $input['course_due_date_reset_month']
             );
             $input['client_id'] = Auth::User()->client_id;
             if(!isset($request->featured)) {
@@ -1049,6 +1051,7 @@ class CourseController extends Controller
                 $cor->course_due_date = $mstCourse->course_due_date;
                 $cor->course_duration = $mstCourse->course_duration;
                 $cor->reactivate_course_yr = $mstCourse->reactivate_course_yr;
+                $cor->course_due_date_reset_month = $mstCourse->course_due_date_reset_month;
             }
         }
 

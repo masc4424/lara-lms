@@ -131,10 +131,12 @@
           </div>
         </div>
 
-        <div class="row">
-          <div class="col-md-4 mb-3">
+        <div class="row align-items-end">
+          <div class="col-md-3 mb-3">
             <div class="form-group">
-              <label for="course_due_date" class="form-label">Course Due Date</label>
+              <label for="course_due_date" class="form-label d-block mb-1" style="min-height: 38px;">
+                Course Due Date
+              </label>
               <input 
                 type="date" 
                 id="course_due_date" 
@@ -145,9 +147,9 @@
             </div>
           </div>
 
-          <div class="col-md-4 mb-3">
+          <div class="col-md-3 mb-3">
             <div class="form-group">
-              <label for="course_duration" class="form-label">
+              <label for="course_duration" class="form-label d-block mb-1" style="min-height: 38px;">
                 Course Duration <small class="text-muted">(in minutes)</small>
               </label>
               <input 
@@ -163,9 +165,11 @@
             </div>
           </div>
 
-          <div class="col-md-4 mb-3">
+          <div class="col-md-3 mb-3">
             <div class="form-group">
-              <label for="reactivate_course_yr" class="form-label">Reactivate Course After Years</label>
+              <label for="reactivate_course_yr" class="form-label d-block mb-1" style="min-height: 38px;">
+                Reactivate Course After Years
+              </label>
               <input 
                 type="number" 
                 id="reactivate_course_yr" 
@@ -175,6 +179,24 @@
                 min="0"
                 step="0.1"
                 value="{{ isset($row->reactivate_course_yr) ? $row->reactivate_course_yr : '' }}"
+              >
+            </div>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <div class="form-group">
+              <label for="course_due_date_reset_month" class="form-label d-block mb-1" style="min-height: 38px;">
+                Course Due Date Reset <small class="text-muted">(in months)</small>
+              </label>
+              <input 
+                type="number" 
+                id="course_due_date_reset_month" 
+                name="course_due_date_reset_month" 
+                class="form-control" 
+                placeholder="Example: 12"
+                min="0"
+                step="1"
+                value="{{ isset($row->course_due_date_reset_month) ? $row->course_due_date_reset_month : '' }}"
               >
             </div>
           </div>
