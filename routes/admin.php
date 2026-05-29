@@ -2729,6 +2729,55 @@ Route::prefix('question')->group(function (){
 
             });
 
+            Route::prefix('curriculum-certificates')->group(function () {
+                    Route::any('/index', 'CurriculumCertificatesController@index')->name('curriculum-certificate.certificates.index');
+                    Route::get('/scheme-details-info/{result_formate_header_id}/{course_id}', 'CurriculumCertificatesController@schemeDetailsInfo')->name('curriculum-certificate.certificates.scheme-details-info');
+                    Route::get('/scheme-info/{course_id}', 'CurriculumCertificatesController@schemeInfo')->name('curriculum-certificate.certificates.scheme-info');
+                    
+                    Route::post('/certificate-change-status', 'CurriculumCertificatesController@certificateChangeStatus')->name('curriculum-certificate.change_status');
+                
+                    Route::prefix('template')->group(function () {
+                        Route::any('/', 'CurriculumCertificatesController@index')->name('curriculum-certificate.certificates.template');
+                        Route::any('/program-create', 'CurriculumCertificatesController@template_create')->name('curriculum-certificate.certificates.template.program_create');
+                        Route::any('/details-info', 'CurriculumCertificatesController@templateDetailsInfo')->name('curriculum-certificate.certificates.template-details-info');
+                        Route::any('/settings/{template_id}', 'CurriculumCertificatesController@settings')->name('curriculum-certificate.certificates.settings');
+                        Route::any('/set-paramters/{template_id}', 'CurriculumCertificatesController@set_parameters')->name('curriculum-certificate.certificates.set_parameters');
+                        Route::any('/preview/{template_id}', 'CurriculumCertificatesController@preview')->name('curriculum-certificate.certificates.preview');
+
+                        Route::any('/course-create', 'CurriculumCertificatesController@course_template_create')->name('curriculum-certificate.certificates.template.course_create');
+                        Route::any('/course-set-paramters/{template_id}', 'CurriculumCertificatesController@course_set_parameters')->name('curriculum-certificate.certificates.course_set_parameters');
+                        Route::any('/course-preview/{template_id}', 'CurriculumCertificatesController@course_preview')->name('curriculum-certificate.certificates.course_preview');
+
+                        Route::get('/certificate-demo', 'CurriculumCertificatesController@certificate_demo')->name('curriculum-certificate.certificates.certificate_demo');
+
+                        Route::any('/delete/{id}', 'CurriculumCertificatesController@template_delete')->name('curriculum-certificate.template_delete');
+                        Route::post('/change-status','CurriculumCertificatesController@template_change_status')->name('curriculum-certificate.template_change_status');
+
+                    });
+
+                    Route::prefix('program_certificate')->group(function () {
+                        Route::any('/', 'CertificatesController@program_certificate')->name('grading-certificate.certificates.program_certificate');
+                        Route::any('/generate_certificate', 'CertificatesController@generate_program_certificate')->name('grading-certificate.certificates.program_certificate.generate_program_certificate');
+                        Route::any('/view_students/{university_program_id}', 'CertificatesController@view_program_students')->name('grading-certificate.certificates.program_certificate.view_students');
+                        Route::any('/view_non_published_program_students', 'CertificatesController@view_non_published_program_students')->name('grading-certificate.certificates.program_certificate.view_non_published_program_students');
+                        Route::any('/transcript/{program_student_id}', 'CertificatesController@transcript')->name('grading-certificate.certificates.program_certificate.transcript');
+                        Route::any('/generate/{ind_student_certification_id}', 'CertificatesController@program_certificate_preview')->name('grading-certificate.certificates.program_certificate_preview');
+                        Route::get('/get_certificate_template', 'CertificatesController@getProgramTemplate')->name('grading-certificate.get-program-certificate-template');
+                    });
+
+                    Route::prefix('course_certificate')->group(function () {
+                        Route::any('/', 'CertificatesController@course_certificate')->name('grading-certificate.certificates.course_certificate');
+                        Route::any('/generate_certificate', 'CertificatesController@generate_certificate')->name('grading-certificate.certificates.course_certificate.generate_certificate');
+                        Route::any('/view_published_course_students', 'CertificatesController@view_non_published_course_students')->name('grading-certificate.certificates.course_certificate.view_published_course_students');
+                        Route::get('/unpublish_view_students/{course_id}', 'CertificatesController@view_unpublish_course_students')->name('grading-certificate.certificates.course_certificate.unpublish_view_students');
+                        Route::get('/publish_view_students/{course_id}', 'CertificatesController@view_publish_course_students')->name('grading-certificate.certificates.course_certificate.publish_view_students');
+                        Route::any('/generate/{ind_student_certification_id}', 'CertificatesController@course_certificate_preview')->name('grading-certificate.certificates.course_certificate_preview');
+                        Route::get('/get_certificate_template', 'CertificatesController@getCourseTemplate')->name('grading-certificate.get-course-certificate-template');
+                        Route::post('/change_status', 'CertificatesController@coursecertificateChangeStatus')->name('certificate.course.change_status');
+                    });
+
+                });
+
 
             // ================== Application Course For Student Panel ================
 

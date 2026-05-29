@@ -265,7 +265,7 @@
 
   <!-- Curriculum -->
   @if(permissionCheck(['course_template_list','course_master_list','active_course_list','student_registration','application_course_list','student_enroll','course_enrollment_list','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','student-program-swapping','course-enrollment', 'semester_subject_application'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','student-program-swapping','course-enrollment', 'semester_subject_application', 'curriculum-certificates'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-writing"></i>
       <div data-i18n="{{ __('adminstaticword.Curriculum') }}">{{ __('adminstaticword.Curriculum') }}</div>
@@ -341,6 +341,15 @@
           <div data-i18n="{{  __('adminstaticword.ApplyForCourse') }}">{{ __('adminstaticword.ApplicationCourseForStudent') }}</div>
         </a>
       </li>
+      @endif
+
+      @if(permissionCheck(['certificate_list','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['curriculum-certificates']) }}">
+          <a href="{{route('curriculum-certificate.certificates.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="{{ __('adminstaticword.certificates') }}">{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Templates') }}</div>
+          </a>
+        </li>
       @endif
 
     </ul>

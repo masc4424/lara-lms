@@ -1807,5 +1807,7 @@ return [
     'CourseContent' => 'Course Material',
     'Learners' => 'Learners',
     'Learner' => 'Learner',
+    'Certificate' => 'Certificate',
+    'Templates' => 'Templates',
 
 ];
