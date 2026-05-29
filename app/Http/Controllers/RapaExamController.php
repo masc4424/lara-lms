@@ -5213,7 +5213,7 @@ class RapaExamController extends Controller
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? ''.$row->total_student.' '.__('adminstaticword.Assigned').'' : '0 Student');
+                  $btn = ($row->total_student ? ''.$row->total_student.' '.__('adminstaticword.Assigned').'' : '0 Learner');
                 }
                 return $btn;
               })

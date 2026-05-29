@@ -2023,7 +2023,7 @@ public function todays_course(Request $request)
   {
 
     $this->data['course_info'] = Course::find($course_id);
-    $this->data['title'] = "Student List of ".$this->data['course_info'] ->title;
+    $this->data['title'] = "Learner List of ".$this->data['course_info'] ->title;
 
 
 
