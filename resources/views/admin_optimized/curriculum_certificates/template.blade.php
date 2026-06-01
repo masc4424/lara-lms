@@ -45,7 +45,7 @@
     </ul>
 </div>
 @endif
-<div class="col-xl-12 mb-2">
+<!-- <div class="col-xl-12 mb-2">
   <div class="nav-align-top nav-tabs-shadow">
     <ul class="nav nav-tabs nav-fill" role="tablist">
       <li class="nav-item">
@@ -93,7 +93,7 @@
       </li>  
     </ul>
   </div>
-</div>
+</div> -->
 
 @if ($templates->isNotEmpty())
   <div class="row">
