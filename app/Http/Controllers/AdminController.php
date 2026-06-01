@@ -513,9 +513,19 @@ class AdminController extends Controller
                 $per_formance = DB::select('call test_student_course_performance_course_id('.$value->id.','.$userId.')');
                 $value->total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage ?? 0;
 
-                $courseInfo = DB::table('adm_mst_courses')
-                    ->where('mst_courses_id', $value->mst_courses_id)
-                    ->select('course_duration', 'course_due_date', 'course_display_order')
+                $courseInfo = DB::table('adm_mst_courses as mc')
+                    ->leftJoin('adm_tran_course_user_due_date as cdd', function ($join) use ($value, $userId) {
+                        $join->on('cdd.mst_course_id', '=', 'mc.mst_courses_id')
+                            ->where('cdd.course_id', '=', $value->id)
+                            ->where('cdd.student_id', '=', $userId)
+                            ->where('cdd.is_active', '=', 'y');
+                    })
+                    ->where('mc.mst_courses_id', $value->mst_courses_id)
+                    ->select(
+                        'mc.course_duration',
+                        'mc.course_display_order',
+                        'cdd.course_due_date'
+                    )
                     ->first();
 
                 $value->course_info = $courseInfo;

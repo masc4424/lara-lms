@@ -162,6 +162,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/mark-complete', [App\Http\Controllers\Api\MarkCourseCompleteController::class, 'markComplete']);
     Route::post('/reset-course', [App\Http\Controllers\Api\ResetCourseController::class, 'resetCourse']);
     Route::post('/reactivate-course', [App\Http\Controllers\Api\ReactivateCourseController::class, 'reactivate']);
+
+    Route::get('/course-reactivation-demo-data', [App\Http\Controllers\Api\ReactivateCourseController::class, 'demoData']);
 });
 
 Route::prefix('arivoo-testguard')->group(function (){

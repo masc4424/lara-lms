@@ -939,12 +939,11 @@ class CourseController extends Controller
           try {
             $input = $request->all();
             $mstCourseInput = [
-                'course_due_date'      => $request->input('course_due_date') ?: null,
-                'course_duration'      => $request->input('course_duration') ?: null,
-                'reactivate_course_yr' => $request->input('reactivate_course_yr') ?: null,
+                'course_duration'              => $request->input('course_duration') ?: null,
+                'reactivate_course_yr'         => $request->input('reactivate_course_yr') ?: null,
                 'course_due_date_reset_month'  => $request->input('course_due_date_reset_month') ?: 0,
-                'updated_by'           => Auth::User()->id,
-                'updated_at'           => now(),
+                'updated_by'                   => Auth::User()->id,
+                'updated_at'                   => now(),
             ];
 
             unset(
@@ -992,6 +991,63 @@ class CourseController extends Controller
             $mstCourseId = $data->mst_courses_id ?? $id;
 
             MstCourse::where('mst_courses_id', $mstCourseId)->update($mstCourseInput);
+
+            $courseDueDate = $request->input('course_due_date') ?: null;
+
+            $courseStudents = DB::table('adm_tran_course_student')
+                ->where('course_id', $data->id)
+                ->get();
+
+            foreach ($courseStudents as $courseStudent) {
+
+                DB::table('adm_tran_course_user_due_date')->updateOrInsert(
+                    [
+                        'student_id' => $courseStudent->user_id,
+                        'course_id'  => $data->id,
+                        'client_id'  => Auth::User()->client_id,
+                    ],
+                    [
+                        'course_student_id' => $courseStudent->course_student_id,
+                        'mst_course_id'     => $mstCourseId,
+                        'course_due_date'   => $courseDueDate,
+                        'is_active'         => 'y',
+                        'updated_by'        => Auth::User()->id,
+                        'updated_at'        => now(),
+                        'created_by'        => Auth::User()->id,
+                        'created_at'        => now(),
+                    ]
+                );
+
+                /*
+                * Create/update reactivation record for every enrolled student.
+                * This is required even if the student has not completed the course.
+                */
+                if (!empty($courseDueDate) && !empty($request->input('reactivate_course_yr'))) {
+
+                    $calculatedReactivateDate = \Carbon\Carbon::parse($courseDueDate)
+                        ->addMonths((int) ($request->input('reactivate_course_yr') * 12))
+                        ->toDateString();
+
+                    DB::table('adm_tran_course_student_reactive')->updateOrInsert(
+                        [
+                            'course_student_id' => $courseStudent->course_student_id,
+                            'mst_course_id'     => $mstCourseId,
+                            'student_id'        => $courseStudent->user_id,
+                            'client_id'         => Auth::User()->client_id,
+                        ],
+                        [
+                            'calculated_reactivate_date' => $calculatedReactivateDate,
+                            'completion_date'            => null,
+                            'reactivate_course_yr'       => $request->input('reactivate_course_yr'),
+                            'is_reactivated'             => 'n',
+                            'reactivated_at'             => null,
+                            'created_by'                 => Auth::User()->id,
+                            'created_at'                 => now(),
+                            'updated_at'                 => now(),
+                        ]
+                    );
+                }
+            }
 
             ActivityLog::create_activity_log('update', 'Active Course', $id);
 
@@ -1048,7 +1104,14 @@ class CourseController extends Controller
             $mstCourse = MstCourse::where('mst_courses_id', $mstCourseId)->first();
 
             if ($mstCourse) {
-                $cor->course_due_date = $mstCourse->course_due_date;
+                $courseUserDueDate = DB::table('adm_tran_course_user_due_date')
+                    ->where('course_id', $cor->id)
+                    ->where('client_id', Auth::User()->client_id)
+                    ->where('is_active', 'y')
+                    ->orderBy('course_user_due_date_id', 'desc')
+                    ->first();
+
+                $cor->course_due_date = $courseUserDueDate->course_due_date ?? null;
                 $cor->course_duration = $mstCourse->course_duration;
                 $cor->reactivate_course_yr = $mstCourse->reactivate_course_yr;
                 $cor->course_due_date_reset_month = $mstCourse->course_due_date_reset_month;
@@ -1170,34 +1233,90 @@ class CourseController extends Controller
    * @return \Illuminate\Http\Response
    */
 
-   public function delete_student(Request $request, $id, $sid)
-   {
-       if ($request->isMethod('post')) {
-           $rule = array(
-               'course_student_id' => 'required|array',
-           );
-           $validator = Validator::make($request->all(), $rule);
-           if ($validator->fails()) {
-               return response()->json(['errors' => $validator->errors()]);
-           } else {
-               DB::beginTransaction();
-               try {
-                   $data = CourseStudentModel::where('course_id', $id)
-                       ->where('section_id', $sid)
-                       ->where('client_id', Auth::User()->client_id)
-                       ->whereIn('course_student_id', $request->course_student_id);
-                   $data->delete();
-                   ActivityLog::create_activity_log('delete', 'Course Student', '-100');         
-                   DB::commit();
-                   $remaining_students = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)->count();
-                   return response()->json(['status' => 'true', 'success' => count($request->course_student_id) . ' students have been removed.','section_id'=> $sid, 'total_student' => $remaining_students]);
-               } catch (Exception $e) {
-                   DB::rollback();
-                   return response()->json(['status' => 'false', 'error' => 'Failed to delete students.']);
-               }
-           }
-       }
-   }
+  public function delete_student(Request $request, $id, $sid)
+  {
+      if ($request->isMethod('post')) {
+          $rule = array(
+              'course_student_id' => 'required|array',
+          );
+
+          $validator = Validator::make($request->all(), $rule);
+
+          if ($validator->fails()) {
+              return response()->json(['errors' => $validator->errors()]);
+          } else {
+              DB::beginTransaction();
+
+              try {
+
+                  /*
+                  * Get students before deleting from adm_tran_course_student.
+                  * We need user_id and course_student_id for cleanup.
+                  */
+                  $courseStudents = CourseStudentModel::where('course_id', $id)
+                      ->where('section_id', $sid)
+                      ->where('client_id', Auth::User()->client_id)
+                      ->whereIn('course_student_id', $request->course_student_id)
+                      ->get();
+
+                  $courseStudentIds = $courseStudents->pluck('course_student_id')->toArray();
+                  $studentIds = $courseStudents->pluck('user_id')->toArray();
+
+                  /*
+                  * Delete user-wise due date records.
+                  */
+                  DB::table('adm_tran_course_user_due_date')
+                      ->where('course_id', $id)
+                      ->where('client_id', Auth::User()->client_id)
+                      ->whereIn('course_student_id', $courseStudentIds)
+                      ->whereIn('student_id', $studentIds)
+                      ->delete();
+
+                  /*
+                  * Delete reactivation records.
+                  */
+                  DB::table('adm_tran_course_student_reactive')
+                      ->where('client_id', Auth::User()->client_id)
+                      ->whereIn('course_student_id', $courseStudentIds)
+                      ->whereIn('student_id', $studentIds)
+                      ->delete();
+
+                  /*
+                  * Now delete course students.
+                  */
+                  CourseStudentModel::where('course_id', $id)
+                      ->where('section_id', $sid)
+                      ->where('client_id', Auth::User()->client_id)
+                      ->whereIn('course_student_id', $request->course_student_id)
+                      ->delete();
+
+                  ActivityLog::create_activity_log('delete', 'Course Student', '-100');
+
+                  DB::commit();
+
+                  $remaining_students = CourseStudentModel::where('course_id', $id)
+                      ->where('section_id', $sid)
+                      ->where('client_id', Auth::User()->client_id)
+                      ->count();
+
+                  return response()->json([
+                      'status'        => 'true',
+                      'success'       => count($request->course_student_id) . ' students have been removed.',
+                      'section_id'    => $sid,
+                      'total_student' => $remaining_students
+                  ]);
+
+              } catch (Exception $e) {
+                  DB::rollback();
+
+                  return response()->json([
+                      'status' => 'false',
+                      'error'  => 'Failed to delete students.'
+                  ]);
+              }
+          }
+      }
+  }
    
   public function destroy(Request $request, $id)
   {
@@ -1350,23 +1469,107 @@ class CourseController extends Controller
           //$term_id = 1;
           foreach($request->course_student_id as $user_id)
           {
-            $term_id = ProgramStudentModel::where(['user_id' => $user_id,  'is_active'=>'y', 'client_id' => Auth::user()->client_id])->select('term_id')->first();
-            $input = array(
-              'course_id' => $id,
-              'section_id' => $sid,
-              'university_program_id' => $up_id ? $up_id : null,
-              'user_id' => $user_id,
-              'term_id' => $term_id->term_id,
-              'client_id' => Auth::User()->client_id,
-              'created_by' => Auth::User()->id
-            );
+              $term_id = ProgramStudentModel::where([
+                      'user_id'   => $user_id,
+                      'is_active' => 'y',
+                      'client_id' => Auth::user()->client_id
+                  ])
+                  ->select('term_id')
+                  ->first();
 
-            //dd($input);
-            $data = CourseStudentModel::create($input);
-            $data->save();
-            $insertId = $data->course_student_id;
-            ActivityLog::create_activity_log('create', 'Active Course Student', $insertId);
+              $input = array(
+                  'course_id'             => $id,
+                  'section_id'            => $sid,
+                  'university_program_id' => $up_id ? $up_id : null,
+                  'user_id'               => $user_id,
+                  'term_id'               => $term_id->term_id,
+                  'client_id'             => Auth::User()->client_id,
+                  'created_by'            => Auth::User()->id
+              );
 
+              $data = CourseStudentModel::create($input);
+              $data->save();
+
+              $insertId = $data->course_student_id;
+
+              ActivityLog::create_activity_log('create', 'Active Course Student', $insertId);
+
+              /*
+              * Create due-date and reactivation records
+              * when a new student is assigned to this course.
+              */
+              $course = Course::find($id);
+
+              if ($course) {
+                  $mstCourseId = $course->mst_courses_id ?? null;
+
+                  $mstCourse = DB::table('adm_mst_courses')
+                      ->where('mst_courses_id', $mstCourseId)
+                      ->select(
+                          'mst_courses_id',
+                          'reactivate_course_yr',
+                          'course_due_date_reset_month'
+                      )
+                      ->first();
+
+                  /*
+                  * Get course due date from any existing course-user due date
+                  * for same course/client. This is the admin-set due date.
+                  */
+                  $existingDueDate = DB::table('adm_tran_course_user_due_date')
+                      ->where('course_id', $id)
+                      ->where('client_id', Auth::User()->client_id)
+                      ->where('is_active', 'y')
+                      ->orderBy('course_user_due_date_id', 'desc')
+                      ->value('course_due_date');
+
+                  if (!empty($mstCourseId) && !empty($existingDueDate)) {
+
+                      DB::table('adm_tran_course_user_due_date')->updateOrInsert(
+                          [
+                              'student_id' => $user_id,
+                              'course_id'  => $id,
+                              'client_id'  => Auth::User()->client_id,
+                          ],
+                          [
+                              'course_student_id' => $insertId,
+                              'mst_course_id'     => $mstCourseId,
+                              'course_due_date'   => $existingDueDate,
+                              'is_active'         => 'y',
+                              'updated_by'        => Auth::User()->id,
+                              'updated_at'        => now(),
+                              'created_by'        => Auth::User()->id,
+                              'created_at'        => now(),
+                          ]
+                      );
+
+                      if (!empty($mstCourse) && !empty($mstCourse->reactivate_course_yr)) {
+
+                          $calculatedReactivateDate = \Carbon\Carbon::parse($existingDueDate)
+                              ->addMonths((int) ($mstCourse->reactivate_course_yr * 12))
+                              ->toDateString();
+
+                          DB::table('adm_tran_course_student_reactive')->updateOrInsert(
+                              [
+                                  'course_student_id' => $insertId,
+                                  'mst_course_id'     => $mstCourseId,
+                                  'student_id'        => $user_id,
+                                  'client_id'         => Auth::User()->client_id,
+                              ],
+                              [
+                                  'calculated_reactivate_date' => $calculatedReactivateDate,
+                                  'completion_date'            => null,
+                                  'reactivate_course_yr'       => $mstCourse->reactivate_course_yr,
+                                  'is_reactivated'             => 'n',
+                                  'reactivated_at'             => null,
+                                  'created_by'                 => Auth::User()->id,
+                                  'created_at'                 => now(),
+                                  'updated_at'                 => now(),
+                              ]
+                          );
+                      }
+                  }
+              }
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Learners')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->course_student_id)])]);
